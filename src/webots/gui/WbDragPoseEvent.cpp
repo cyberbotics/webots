@@ -30,6 +30,7 @@
 
 #include <QtGui/QScreen>
 #include <QtWidgets/QApplication>
+#include <cmath>
 
 #define DRAG_HORIZONTAL_MIN_COS 0.25
 
@@ -385,7 +386,7 @@ void WbDragRotateAroundAxisEvent::apply(const QPoint &currentMousePosition) {
                          .dot((mInitialPosition - mViewpoint->position()->value()).normalized()) > 0 ?
                      1 :
                      -1;
-  if (isnan(mInitialAngle)) {
+  if (std::isnan(mInitialAngle)) {
     const double distance = sqrt(pow(mObjectScreenPosition.x() - currentMousePosition.x(), 2) +
                                  pow(mObjectScreenPosition.y() - currentMousePosition.y(), 2));
     if (distance < 8)
