@@ -2,6 +2,7 @@
 
 ## Versions
 
+- [Webots R2027](changelog-r2027.md)
 - [Webots R2025](changelog-r2025.md)
 - [Webots R2023](changelog-r2023.md)
 - [Webots R2022](changelog-r2022.md)

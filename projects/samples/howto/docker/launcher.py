@@ -1,4 +1,4 @@
-# Copyright 1996-2025 Cyberbotics Ltd.
+# Copyright 1996-2026 Cyberbotics Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -39,7 +39,7 @@ controllers = {
     "MyBot": "controllers/docker/docker"
 }
 port = 1234
-docker_image = 'cyberbotics/webots:R2023b-ubuntu22.04'  # this should correspond to the current version of Webots
+docker_image = 'cyberbotics/webots:R2027a-ubuntu22.04'  # this should correspond to the current version of Webots
 
 subprocess.run(['xhost', '+local:root'])
 with open('simulation/.env', 'w+') as env_file:

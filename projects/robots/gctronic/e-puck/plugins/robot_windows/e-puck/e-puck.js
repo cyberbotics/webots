@@ -3,7 +3,7 @@
 /* exported wifiConnect */
 /* exported wifiDisconnect */
 
-import RobotWindow from 'https://cyberbotics.com/wwi/R2025b/RobotWindow.js';
+import RobotWindow from 'https://cyberbotics.com/wwi/R2027a/RobotWindow.js';
 
 window.onload = function() {
   let progressBar = document.getElementById('uploadProgressBar');
