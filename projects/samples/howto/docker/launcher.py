@@ -39,7 +39,7 @@ controllers = {
     "MyBot": "controllers/docker/docker"
 }
 port = 1234
-docker_image = 'cyberbotics/webots:R2027a-ubuntu22.04'  # this should correspond to the current version of Webots
+docker_image = 'cyberbotics/webots:R2027a-ubuntu26.04'  # this should correspond to the current version of Webots
 
 subprocess.run(['xhost', '+local:root'])
 with open('simulation/.env', 'w+') as env_file:
