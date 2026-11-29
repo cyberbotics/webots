@@ -33,7 +33,7 @@ install_ubuntu_packages() {
 
 # Function to install packages on Fedora
 install_fedora_packages() {
-    dnf install -y git cmake swig mesa-libGLU-devel glib2-devel freeimage freetype-devel.x86_64 freetype-devel.i686 glibc-devel.x86_64 glibc-devel.i686 libxml2-devel boost-devel libssh-devel libzip-devel readline-devel pbzip2 wget zip unzip python3 python3-pip openal-soft-devel glm-devel stb-devel
+    dnf install -y git cmake swig mesa-libGLU-devel glib2-devel freeimage freetype-devel.x86_64 freetype-devel.i686 glibc-devel.x86_64 glibc-devel.i686 libxml2-devel boost-devel libssh-devel libzip-devel readline-devel pbzip2 wget zip unzip python3 python3-pip python3-devel openal-soft-devel glm-devel stb-devel
 }
 
 # Determine the operating system and call the appropriate function
@@ -42,7 +42,18 @@ case "$OS" in
         install_ubuntu_packages
         ;;
     fedora)
+        # Check if this is an atomic Fedora variant
+        if [[ "$VARIANT_ID" == "silverblue" || "$VARIANT_ID" == "kinoite" || \
+              "$VARIANT_ID" == "sericea" || "$VARIANT_ID" == "onyx" || \
+              "$VARIANT_ID" == "cosmic-atomic" ]]; then
+            echo "Detected atomic Fedora variant ($VARIANT_ID) - delegating to atomic_build.sh..."
+            exec "$(pwd)/scripts/install/atomic_build_env.sh"
+        fi
         install_fedora_packages
+        ;;
+    bazzite|steamos)
+        echo "Detected atomic/immutable OS ($OS) - delegating to atomic_build.sh..."
+        exec "$(pwd)/scripts/install/atomic_build_env.sh"
         ;;
     *)
         echo "Unsupported operating system: $OS"
