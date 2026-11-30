@@ -23,7 +23,7 @@
   - Bug Fixes
     - Fixed extern controllers being disconnected and reported as exited after calling `wb_joystick_set_force_axis` ([#7136](https://github.com/cyberbotics/webots/pull/7136)).
     - Fixed the origins of [Connector](connector.md) nodes not meeting after snapping when the connectors had to be rotated to be aligned ([#7125](https://github.com/cyberbotics/webots/pull/7125)).
-    - Fixed the x-axes of [Connector](connector.md) nodes being misaligned after snapping when one of the connectors is static ([#PRNUM](https://github.com/cyberbotics/webots/pull/PRNUM)).
+    - Fixed the x-axes of [Connector](connector.md) nodes being misaligned after snapping when one of the connectors is static ([#7143](https://github.com/cyberbotics/webots/pull/7143)).
     - Fixed Python controllers hanging at exit on Windows when stdout or stderr redirection is enabled ([#7123](https://github.com/cyberbotics/webots/pull/7123)).
     - Fixed controllers with stdout or stderr redirection blocking for good on Windows when printing more between two steps than the 1 KB their redirection pipe could hold, and getting only 1 KB of their output displayed per step on all platforms ([#7123](https://github.com/cyberbotics/webots/pull/7123)).
     - Fixed a crash on Windows when changing the `projection` field of a [Camera](camera.md) node while its controller is running ([#7122](https://github.com/cyberbotics/webots/pull/7122)).
