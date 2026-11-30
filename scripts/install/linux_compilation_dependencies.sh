@@ -46,14 +46,15 @@ case "$OS" in
         if [[ "$VARIANT_ID" == "silverblue" || "$VARIANT_ID" == "kinoite" || \
               "$VARIANT_ID" == "sericea" || "$VARIANT_ID" == "onyx" || \
               "$VARIANT_ID" == "cosmic-atomic" ]]; then
-            echo "Detected atomic Fedora variant ($VARIANT_ID) - delegating to atomic_build.sh..."
-            exec "$(pwd)/scripts/install/atomic_build_env.sh"
+            echo "Detected atomic Fedora variant ($VARIANT_ID)..."
+            echo "Instead, run `sudo scripts/install/atomic_build_env.sh` directly."
         fi
         install_fedora_packages
         ;;
     bazzite|steamos)
-        echo "Detected atomic/immutable OS ($OS) - delegating to atomic_build.sh..."
-        exec "$(pwd)/scripts/install/atomic_build_env.sh"
+        echo "Detected atomic/immutable OS ($OS)..."
+        echo "Instead, run `sudo scripts/install/atomic_build_env.sh` directly."
+        exit 1
         ;;
     *)
         echo "Unsupported operating system: $OS"
