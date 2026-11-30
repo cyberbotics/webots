@@ -42,18 +42,17 @@ case "$OS" in
         install_ubuntu_packages
         ;;
     fedora)
-        # Check if this is an atomic Fedora variant
-        if [[ "$VARIANT_ID" == "silverblue" || "$VARIANT_ID" == "kinoite" || \
-              "$VARIANT_ID" == "sericea" || "$VARIANT_ID" == "onyx" || \
-              "$VARIANT_ID" == "cosmic-atomic" ]]; then
+        # Check if Fedora variant
+        if [[ -e /run/ostree-booted ]]; then
             echo "Detected atomic Fedora variant ($VARIANT_ID)..."
-            echo "Instead, run `sudo scripts/install/atomic_build_env.sh` directly."
+            echo "Instead, run 'scripts/install/atomic_build_env.sh' directly."
+            exit 1
         fi
         install_fedora_packages
         ;;
     bazzite|steamos)
         echo "Detected atomic/immutable OS ($OS)..."
-        echo "Instead, run `sudo scripts/install/atomic_build_env.sh` directly."
+        echo "Instead, run 'scripts/install/atomic_build_env.sh' directly."
         exit 1
         ;;
     *)
