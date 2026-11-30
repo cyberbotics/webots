@@ -270,8 +270,10 @@ void WbConnector::snapXAxes(WbConnector *other, dQuaternion q, const dBodyID b1,
   WbVector3 w = x1.cross(x2);
 
   // if x1 and x2 are collinear we are already x-aligned
-  if (w.isNull())
+  if (w.isNull()) {
+    dQSetIdentity(q);
     return;  // nothing to do
+  }
 
   if (upperSolid()->bodyMerger() && other->upperSolid()->bodyMerger())  // rotate b1 and b2 towards each other halfway
     dQFromAxisAndAngle(q, w[0], w[1], w[2], unitVectorsAngle(x1, x2) / 2.0);
@@ -415,9 +417,12 @@ void WbConnector::snapNow(WbConnector *other, const dBodyID b1, const dBodyID b2
   // aq = inversion of qa rotation
   dQuaternion aq = {qa[0], -qa[1], -qa[2], -qa[3]};
 
-  // rotate y vectors to take into account previous rotation carried out by snapXAxes()
-  rotateVector(qa, z1);
-  rotateVector(aq, z2);
+  // rotate z vectors to take into account previous rotation carried out by snapXAxes()
+  // only the vectors of dynamic connectors are rotated: a static connector doesn't move
+  if (b1)
+    rotateVector(qa, z1);
+  if (b2)
+    rotateVector(aq, z2);
 
   // now mSnap rotational alignement (z-axes)
   snapRotation(other, z1, z2, b1, b2);
