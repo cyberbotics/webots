@@ -2,9 +2,7 @@
 
 # Setup and reason behind this file:
 # 	An immutable desktop environment such as Bazzite, SteamOS or Silverblue (Fedora),
-#	will be unable to install the required dependencies for webots. As a fellow user
-#	of an immutable desktop environment, I wanted to be able to build the application
-#	and run locally without having to rely on Ubuntu or a standard version of Fedora.
+#	will be unable to install the required dependencies for webots.
 #
 #	This setup requires distrobox - most of the immutable desktop environments should
 #	have this installed but added to the file is a failsafe to request the user to
