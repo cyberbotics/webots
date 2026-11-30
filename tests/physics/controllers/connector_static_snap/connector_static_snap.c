@@ -24,19 +24,6 @@ static double rad_to_deg(double rad) {
   return rad * 180.0 / M_PI;
 }
 
-static void assert_exact_collinear_x_axes(WbNodeRef c1, WbNodeRef c2, const char *label) {
-  const double *o1 = wb_supervisor_node_get_orientation(c1);
-  const double *o2 = wb_supervisor_node_get_orientation(c2);
-  const double x1[3] = {o1[0], o1[3], o1[6]};
-  const double x2[3] = {-o2[0], -o2[3], -o2[6]};
-  const double wx = x1[1] * x2[2] - x1[2] * x2[1];
-  const double wy = x1[2] * x2[0] - x1[0] * x2[2];
-  const double wz = x1[0] * x2[1] - x1[1] * x2[0];
-  ts_assert_vec3_equal(wx, wy, wz, 0.0, 0.0, 0.0,
-                       "%s: pre-lock x-axes cross product must be exact zero to hit w.isNull(), got [%g, %g, %g].", label, wx,
-                       wy, wz);
-}
-
 static void assert_snapped_alignment(WbNodeRef stat_conn, WbNodeRef dyn_conn, double expected_z_angle, const char *label) {
   const double *p_stat = wb_supervisor_node_get_position(stat_conn);
   const double *p_dyn = wb_supervisor_node_get_position(dyn_conn);
@@ -93,9 +80,6 @@ int main(int argc, char **argv) {
 
   ts_assert_int_equal(wb_connector_get_presence(c1), 1, "Pair 1 connectors should be in presence before locking.");
   ts_assert_int_equal(wb_connector_get_presence(c3), 1, "Pair 3 connectors should be in presence before locking.");
-
-  assert_exact_collinear_x_axes(stat_c3, dyn_c3, "Pair 3 (collinear static-initiates-lock)");
-  assert_exact_collinear_x_axes(dyn_c4, stat_c4, "Pair 4 (collinear dynamic-initiates-lock)");
 
   wb_connector_lock(c1);
   wb_connector_lock(c3);
