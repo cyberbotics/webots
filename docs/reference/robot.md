@@ -208,14 +208,6 @@ period = wb_robot_step_end()
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/time_step` | `service` | [`webots_ros::set_int`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -244,10 +236,10 @@ If the `synchronization` field is TRUE, this function always returns 0 (or -1 to
 If the `synchronization` field is FALSE, the return value can be different from 0: Let `controller_time` be the current time of the controller and let `dt` be the return value.
 Then `dt` may be interpreted as follows:
 
-- if `dt` = 0, then the asynchronous behavior was equivalent to the synchronous behavior.
-- if 0 <= `dt` <= `duration`, then the actuator values were set at `controller_time` + `dt`, and the sensor values were measured at `controller_time` + `duration`, as requested.
+- If `dt` = 0, then the asynchronous behavior was equivalent to the synchronous behavior.
+- If 0 <= `dt` <= `duration`, then the actuator values were set at `controller_time` + `dt`, and the sensor values were measured at `controller_time` + `duration`, as requested.
 It means that the step actually lasted the requested number of milliseconds, but the actuator commands could not be executed on time.
-- if `dt` > `duration`, then the actuators values were set at `controller_time` + `dt`, and the sensor values were also measured at `controller_time` + `dt`.
+- If `dt` > `duration`, then the actuators values were set at `controller_time` + `dt`, and the sensor values were also measured at `controller_time` + `dt`.
 It means that the requested step duration could not be respected.
 
 When using `wb_robot_step`, the controller code is executed sequentially with the Webots simulation step, i.e., not in parallel.
@@ -295,24 +287,25 @@ Any subsequent Webots API function call will give unpredictable results.
 #include <webots/distance_sensor.h>
 #include <webots/led.h>
 
-#define TIME_STEP 32
-
 static WbDeviceTag my_sensor, my_led;
 
 int main() {
   /* initialize the webots controller library */
   wb_robot_init();
 
+  /* get the time step of the current world. */
+  const int time_step = (int) wb_robot_get_basic_time_step();
+
   // get device tags
   my_sensor = wb_robot_get_device("my_distance_sensor");
   my_led = wb_robot_get_device("my_led");
 
   /* enable sensors to read data from them */
-  wb_distance_sensor_enable(my_sensor, TIME_STEP);
+  wb_distance_sensor_enable(my_sensor, time_step);
 
-  /* main control loop: perform simulation steps of 32 milliseconds */
+  /* main control loop: perform simulation steps of time_step milliseconds */
   /* and leave the loop when the simulation is over */
-  while (wb_robot_step(TIME_STEP) != -1) {
+  while (wb_robot_step(time_step) != -1) {
 
     /* Read and process sensor data */
     double val = wb_distance_sensor_get_value(my_sensor);
@@ -341,7 +334,7 @@ int main() {
 class MyController : public Robot {
 public:
   MyController() {
-    timeStep = 32;  // set the control time step
+    timeStep = (int) getBasicTimeStep();  // set the control time step
 
     // get device tags
     distanceSensor = getDistanceSensor("my_distance_sensor");
@@ -351,7 +344,7 @@ public:
   }
 
   void run() {
-    // main control loop: perform simulation steps of 32 milliseconds
+    // main control loop: perform simulation steps of timeStep milliseconds
     // and leave the loop when the simulation is over
     while (step(timeStep) != -1) {
       double val = distanceSensor->getValue();  // Read and process sensor data
@@ -363,7 +356,7 @@ private:
   int timeStep;
   DistanceSensor *distanceSensor;
   Led *led;
-}
+};
 
 // main C++ program
 int main() {
@@ -385,15 +378,15 @@ from controller import Robot
 class MyController(Robot):
     def __init__(self):
         super(MyController, self).__init__()
-        self.timeStep = 32  # set the control time step
+        self.timeStep = int(self.getBasicTimeStep())  # set the control time step
 
         # get device tags
         self.distanceSensor = self.getDistanceSensor('my_distance_sensor')
         self.led = self.getLed('my_led')
-        self.distanceSensor.enable(timeStep)  # enable sensors to read data from them
+        self.distanceSensor.enable(self.timeStep)  # enable sensors to read data from them
 
     def run(self):
-        # main control loop: perform simulation steps of 32 milliseconds
+        # main control loop: perform simulation steps of timeStep milliseconds
         # and leave the loop when the simulation is over
         while self.step(self.timeStep) != -1:
             val = self.distanceSensor.getValue()  # Read and process sensor data
@@ -415,7 +408,7 @@ import com.cyberbotics.webots.controller.Led;
 
 public class MyController extends Robot {
   public MyController() {
-    timeStep = 32;  // set the control time step
+    timeStep = (int) getBasicTimeStep();  // set the control time step
 
     // get device tags
     distanceSensor = getDistanceSensor("my_distance_sensor");
@@ -425,7 +418,7 @@ public class MyController extends Robot {
   }
 
   public void run() {
-    // main control loop: perform simulation steps of 32 milliseconds
+    // main control loop: perform simulation steps of timeStep milliseconds
     // and leave the loop when the simulation is over
     while (step(timeStep) != -1) {
       double val = distanceSensor.getValue();  // Read and process sensor data
@@ -451,7 +444,7 @@ public class MyController extends Robot {
 
 ```MATLAB
 
-TIME_STEP = 32; % control time step
+TIME_STEP = wb_robot_get_basic_time_step(); % control time step
 
 % get device tags
 distanceSensor = wb_robot_get_device("my_distance_sensor");
@@ -460,7 +453,7 @@ led = wb_robot_get_device("my_led");
 % enable sensors to read data from them
 wb_distance_sensor_enable(distanceSensor, TIME_STEP);
 
-% main control loop: perform simulation steps of 32 milliseconds
+% main control loop: perform simulation steps of timeStep milliseconds
 % and leave the loop when the simulation is over
 while wb_robot_step(TIME_STEP) ~= -1
   val = wb_distance_sensor_get_value(distanceSensor);  % Read and process sensor data
@@ -484,30 +477,31 @@ end
 #include <webots/distance_sensor.h>
 #include <webots/led.h>
 
-#define TIME_STEP 32
-
 static WbDeviceTag my_sensor, my_led;
 
 int main() {
   /* initialize the webots controller library */
   wb_robot_init();
 
+  /* get the time step of the current world. */
+  const int time_step = (int) wb_robot_get_basic_time_step();
+
   // get device tags
   my_sensor = wb_robot_get_device("my_distance_sensor");
   my_led = wb_robot_get_device("my_led");
 
   /* enable sensors to read data from them */
-  wb_distance_sensor_enable(my_sensor, TIME_STEP);
+  wb_distance_sensor_enable(my_sensor, time_step);
 
   /* with a parallelized control loop, it may be necessary to run an initial step to initialize sensor values */
-  wb_robot_step(TIME_STEP);
+  wb_robot_step(time_step);
 
   /* main control loop */
   do {
 
     /* begin simulation step computation: send command values to Webots for update */
     /* leave the loop when the simulation is over */
-    if (wb_robot_step_begin(TIME_STEP) == -1)
+    if (wb_robot_step_begin(time_step) == -1)
       break;
 
     /* the following code (until wb_robot_step_end) is executed in parallel with the Webots simulation step */
@@ -544,7 +538,7 @@ int main() {
 class MyController : public Robot {
 public:
   MyController() {
-    timeStep = 32;  // set the control time step
+    timeStep = (int) getBasicTimeStep();  // set the control time step
 
     // get device tags
     distanceSensor = getDistanceSensor("my_distance_sensor");
@@ -603,12 +597,12 @@ from controller import Robot
 class MyController(Robot):
     def __init__(self):
         super(MyController, self).__init__()
-        self.timeStep = 32  # set the control time step
+        self.timeStep = int(self.getBasicTimeStep())  # set the control time step
 
         # get device tags
         self.distanceSensor = self.getDistanceSensor('my_distance_sensor')
         self.led = self.getLed('my_led')
-        self.distanceSensor.enable(timeStep)  # enable sensors to read data from them
+        self.distanceSensor.enable(self.timeStep)  # enable sensors to read data from them
 
     def run(self):
         # with a parallelized control loop, it may be necessary to run an initial step to initialize sensor values
@@ -650,7 +644,7 @@ import com.cyberbotics.webots.controller.Led;
 
 public class MyController extends Robot {
   public MyController() {
-    timeStep = 32;  // set the control time step
+    timeStep = (int) getBasicTimeStep();  // set the control time step
 
     // get device tags
     distanceSensor = getDistanceSensor("my_distance_sensor");
@@ -701,7 +695,7 @@ public class MyController extends Robot {
 
 ```MATLAB
 
-TIME_STEP = 32; % control time step
+TIME_STEP = wb_robot_get_basic_time_step(); % control time step
 
 % get device tags
 distanceSensor = wb_robot_get_device("my_distance_sensor");
@@ -766,11 +760,12 @@ WbDeviceTag wb_robot_get_device(const char *name);
 namespace webots {
   class Robot {
     Accelerometer *getAccelerometer(const std::string &name);
-    Altimeter *getAltimeter(const std::string &name);    
+    Altimeter *getAltimeter(const std::string &name);
     Brake *getBrake(const std::string &name);
     Camera *getCamera(const std::string &name);
     Compass *getCompass(const std::string &name);
     Connector *getConnector(const std::string &name);
+    Device *getDevice(const std::string &name);
     Display *getDisplay(const std::string &name);
     DistanceSensor *getDistanceSensor(const std::string &name);
     Emitter *getEmitter(const std::string &name);
@@ -826,6 +821,7 @@ public class Robot {
   public Camera getCamera(String name);
   public Compass getCompass(String name);
   public Connector getConnector(String name);
+  public Device getDevice(String name);
   public Display getDisplay(String name);
   public DistanceSensor getDistanceSensor(String name);
   public Emitter getEmitter(String name);
@@ -861,20 +857,13 @@ tag = wb_robot_get_device('name')
 
 %tab-end
 
-%tab "ROS"
-
-> **Note**: this function has no equivalent for ROS.
-Devices are available through their services.
-
-%tab-end
-
 %end
 
 ##### Description
 
 *get a unique identifier to a device*
 
-The `wb_robot_get_device` function (available in C, Python and MATLAB) returns a unique identifier for a device corresponding to a specified `name`.
+The `wb_robot_get_device` function returns a unique identifier for a device corresponding to a specified `name`.
 For example, if a robot contains a [DistanceSensor](distancesensor.md) node whose `name` field is "ds1", the function will return the unique identifier of that device.
 This `WbDeviceTag` identifier will be used subsequently for enabling, sending commands to, or reading data from this device.
 If the specified device is not found, the function returns 0 in C and MATLAB or `None` in Python.
@@ -884,6 +873,8 @@ These functions return a reference to an object corresponding to a specified `na
 Depending on the called function, this object can be an instance of a `Device` subclass.
 For example, if a robot contains a [DistanceSensor](distancesensor.md) node whose `name` field is "ds1", the function `getDistanceSensor` will return a reference to a [DistanceSensor](distancesensor.md) object.
 If the specified device is not found, the function returns `NULL` in C++ or `null` in Java.
+
+Note that if any two devices share the same name, `wb_robot_get_device` will return the first one it finds. In order to distinguish between devices with the same name, users should consider iterating over a robot's devices using `wb_robot_get_device_by_index` and `wb_robot_get_number_of_devices`.
 
 ---
 
@@ -952,15 +943,6 @@ public class Robot {
 size = wb_robot_get_number_of_devices()
 tag = wb_robot_get_device_by_index(index)
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_number_of_devices` | `service` | [`webots_ros::get_int`](ros-api.md#common-services) | |
-| `/robot/get_device_list` | `service` | `webots_ros::robot_get_device_list` | `uint8 ask`<br/>`---`<br/>`string[] list` |
 
 %tab-end
 
@@ -1087,14 +1069,6 @@ event_type = wb_robot_wait_for_user_input_event(event_type, timeout)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/wait_for_user_input_event` | `service` | `webots_ros::robot_wait_for_user_input_event` | `int32 eventType`<br/>`int32 timeout`<br/>`---`<br/>`int32 event` |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -1216,16 +1190,6 @@ value = wb_robot_battery_sensor_get_value()
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/battery_sensor/value` | `topic` | webots_ros::Float64Stamped | [`Header`](http://docs.ros.org/api/std_msgs/html/msg/Header.html) `header`<br/>`float64 data` |
-| `/battery_sensor/enable` | `service` | [`webots_ros::set_int`](ros-api.md#common-services) | |
-| `/battery_sensor/get_sampling_period` | `service` | [`webots_ros::get_int`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -1303,14 +1267,6 @@ public class Robot {
 ```MATLAB
 step = wb_robot_get_basic_time_step()
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_basic_time_step` | `service` | [`webots_ros::get_float`](ros-api.md#common-services) | |
 
 %tab-end
 
@@ -1407,15 +1363,6 @@ WB_MODE_SIMULATION, WB_MODE_CROSS_COMPILATION, WB_MODE_REMOTE_CONTROL
 mode = wb_robot_get_mode()
 wb_robot_set_mode(mode, arg)
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_mode` | `service` | [`webots_ros::get_int`](ros-api.md#common-services) | |
-| `/robot/set_mode` | `service` | `webots_ros::robot_set_mode` | `char[] arg`<br/>`int32 mode`<br/>`---`<br/>`int8 success` |
 
 %tab-end
 
@@ -1584,14 +1531,6 @@ model = wb_robot_get_model()
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_model` | `service` | [`webots_ros::get_string`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -1673,15 +1612,6 @@ wb_robot_set_custom_data('data')
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_custom_data` | `service` | [`webots_ros::get_string`](ros-api.md#common-services) | |
-| `/robot/set_custom_data` | `service` | [`webots_ros::set_string`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -1753,14 +1683,6 @@ public class Robot {
 ```MATLAB
 path = wb_robot_get_project_path()
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_project_path` | `service` | [`webots_ros::get_string`](ros-api.md#common-services) | |
 
 %tab-end
 
@@ -1839,14 +1761,6 @@ path = wb_robot_get_world_path()
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_world_path` | `service` | [`webots_ros::get_string`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -1918,14 +1832,6 @@ public class Robot {
 ```MATLAB
 sync = wb_robot_get_supervisor()
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_supervisor` | `service` | [`webots_ros::get_bool`](ros-api.md#common-services) | |
 
 %tab-end
 
@@ -2002,14 +1908,6 @@ sync = wb_robot_get_synchronization()
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_synchronization` | `service` | [`webots_ros::get_bool`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -2079,14 +1977,6 @@ public class Robot {
 ```MATLAB
 time = wb_robot_get_time()
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_time` | `service` | [`webots_ros::get_float`](ros-api.md#common-services) | |
 
 %tab-end
 
@@ -2235,14 +2125,6 @@ wb_robot_get_urdf(prefix)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/get_urdf` | `service` | `webots_ros::get_urdf` | `string prefix`<br/>`---`<br/>`string value` |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -2259,6 +2141,7 @@ URDF joints are named after position sensor in the corresponding Webots joints.
 > **Note**: Exported URDF is not complete.
 Currently, the generated URDF consists of a minimal number of elements to be used with [`robot_state_publisher`](http://wiki.ros.org/robot_state_publisher).
 Only the [Box](box.md), [Capsule](capsule.md), [Cylinder](cylinder.md) and [Sphere](sphere.md) nodes in the `boundingObject` field of [Solid](solid.md) nodes will be exported (both for `visual` and `collision`), the URDF file can therefore be visualized in [RViz](http://wiki.ros.org/rviz).
+The mass properties of the [Solid](solid.md) nodes having a [Physics](physics.md) node are exported in the `inertial` element: the mass, the center of mass and the inertia matrix about the center of mass, as used by the physics engine (i.e. given in the [Physics](physics.md) node or computed from the `boundingObject`).
 Also note that [Hinge2Joint](./hinge2joint.md) and [BallJoint](./balljoint.md) are not supported.
 The URDF joints are named according to the [Joint](joint.md) [Motor](motor.md) names (or [PositionSensor](positionsensor.md) if the [Joint](joint.md) has no [Motor](motor.md)).
 
@@ -2338,15 +2221,6 @@ text = wb_robot_wwi_receive_text()
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/robot/wwi_receive_text` | `service` | [`webots_ros::get_string`](ros-api.md#common-services) | |
-| `/robot/wwi_send_text` | `service` | [`webots_ros::set_string`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -2373,4 +2247,4 @@ while ((message = wb_robot_wwi_receive_text())) {
 ```
 The reading head will be reset to the beginning of the buffer of received messages each time a time step is performed.
 
-> **note** [Java, Python, MATLAB, ROS]: `wb_robot_wwi_receive` and `wb_robot_window_send` functions are not available in the Java, Python, MATLAB, or ROS API.
+> **note** [Java, Python, MATLAB]: `wb_robot_wwi_receive` and `wb_robot_window_send` functions are not available in the Java, Python, or MATLAB API.

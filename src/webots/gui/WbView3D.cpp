@@ -1,4 +1,4 @@
-// Copyright 1996-2023 Cyberbotics Ltd.
+// Copyright 1996-2024 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -252,7 +252,7 @@ void WbView3D::onSelectionChanged(WbAbstractPose *selectedPose) {
     return;
 
   WbSolid *const selectedSolid = dynamic_cast<WbSolid *>(selectedPose);
-  WbViewpoint *const viewpoint = mWorld->viewpoint();
+  const WbViewpoint *const viewpoint = mWorld->viewpoint();
 
   if (selectedSolid) {
     setCheckedShowSupportPolygonAction(selectedSolid);
@@ -332,7 +332,7 @@ void WbView3D::refresh() {
   const WbSimulationState *const sim = WbSimulationState::instance();
   mPhysicsRefresh = true;
   if (mScreenshotRequested)
-    renderNow();
+    renderNow(true, true);
   else if (sim->isPaused())
     renderLater();
   else if (WbVideoRecorder::instance()->isRecording()) {
@@ -1087,7 +1087,7 @@ void WbView3D::setWorld(WbSimulationWorld *w) {
 
   // connect supervisor scene tree modifications to graphical updates
   const QList<WbRobot *> &robots = mWorld->robots();
-  foreach (WbRobot *const robot, robots) {
+  foreach (const WbRobot *const robot, robots) {
     if (robot->supervisor())
       connect(robot->supervisorUtilities(), &WbSupervisorUtilities::worldModified, this,
               &WbView3D::handleWorldModificationFromSupervisor);
@@ -1111,8 +1111,9 @@ void WbView3D::setWorld(WbSimulationWorld *w) {
 
   WbWrenOpenGlContext::doneWren();
 
-  // first rendering without culling to make sure every meshes/textures are actually loaded on the GPU
-  renderNow(false);
+  // first rendering is offscreen without culling to make sure every meshes/textures are actually
+  // loaded on the GPU
+  renderNow(false, true);
 }
 
 void WbView3D::restoreOptionalRendering(const QStringList &enabledCenterOfMassNodeNames,
@@ -1441,7 +1442,7 @@ void WbView3D::resizeWren(int width, int height) {
   emit resized();
 }
 
-void WbView3D::renderNow(bool culling) {
+void WbView3D::renderNow(bool culling, bool offScreen) {
   if (!wr_gl_state_is_initialized())
     initialize();
 
@@ -1461,7 +1462,7 @@ void WbView3D::renderNow(bool culling) {
       WbWrenOpenGlContext::doneWren();
     } else
 #endif
-      WbWrenWindow::renderNow(culling);
+      WbWrenWindow::renderNow(culling, offScreen);
     mLastRefreshTimer.start();
     emit mainRenderingEnded(mPhysicsRefresh);
 
@@ -1928,6 +1929,36 @@ void WbView3D::mouseMoveEvent(QMouseEvent *event) {
     return;
   }
 
+  // Optional Blender-style viewpoint navigation (discussion #6966).
+  // When enabled, the middle mouse button drives the camera regardless of Shift/Ctrl
+  // modifiers, matching the Blender / FreeCAD industry convention:
+  //   middle drag       -> orbit (rotate viewpoint)
+  //   Shift+middle drag -> pan   (translate viewpoint)
+  //   Ctrl+middle drag  -> zoom  (zoom + rotate, since no zoom-only drag class exists)
+  // Left/right buttons keep their Webots semantics (selection, force/torque, Shift+left
+  // to move solids, etc.) so existing object-manipulation shortcuts are preserved.
+  const bool blenderMouseMode =
+    WbPreferences::instance()->value("View3d/mouseMode").toString().compare("blender", Qt::CaseInsensitive) == 0;
+  if (blenderMouseMode && (event->buttons() & Qt::MiddleButton) &&
+      !mDisabledUserInteractionsMap.value(WbAction::LOCK_VIEWPOINT, false)) {
+    double distanceToPickPosition;
+    if (mPicker->selectedId() != -1)
+      distanceToPickPosition = (viewpoint->position()->value() - viewpoint->rotationCenter()).length();
+    else
+      distanceToPickPosition = viewpoint->position()->value().length();
+    if (distanceToPickPosition < 0.001)
+      distanceToPickPosition = 0.001;
+    const double scale = distanceToPickPosition * 2 * tan(viewpoint->fieldOfView()->value() / 2) / std::max(width(), height());
+
+    if (event->modifiers() & Qt::ShiftModifier)
+      mDragKinematics = new WbTranslateViewpointEvent(position, viewpoint, scale);
+    else if (event->modifiers() & Qt::ControlModifier)
+      mDragKinematics = new WbZoomAndRotateViewpointEvent(position, viewpoint, 5 * scale);
+    else
+      mDragKinematics = new WbRotateViewpointEvent(position, viewpoint, mPicker->selectedId() != -1);
+    return;
+  }
+
   // Cases 1 SHIFT + CLICK
   // - LEFT CLICK  -> move the selected solid along horizontal plane
   // - RIGHT CLICK -> rotate the selected solid around world vertical axis
@@ -2196,6 +2227,7 @@ void WbView3D::keyPressEvent(QKeyEvent *event) {
 #endif
                         (((event->modifiers() & Qt::ALT) == 0) ? 0 : WbRobot::mapSpecialKey(Qt::ALT));
 
+  // cppcheck-suppress constVariablePointer
   WbRobot *const currentRobot = getCurrentRobot();
   QList<WbRobot *> robotList;
   if (currentRobot)
@@ -2218,6 +2250,7 @@ void WbView3D::keyReleaseEvent(QKeyEvent *event) {
 
   // pass key event to robots
   if (mWorld) {
+    // cppcheck-suppress constVariablePointer
     WbRobot *const currentRobot = getCurrentRobot();
     QList<WbRobot *> robotList;
     if (currentRobot)

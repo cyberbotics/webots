@@ -1,5 +1,5 @@
 /*
- * Copyright 1996-2023 Cyberbotics Ltd.
+ * Copyright 1996-2024 Cyberbotics Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
 
 #include <ctype.h>
 #include <dirent.h>
+#include <errno.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -73,11 +74,37 @@ static void remove_comment(char *string) {
 
 // Replaces all occurrences of a character in a string with a different character.
 static void replace_char(char *string, char occurrence, char replace) {
-  char *current_pos = strchr(string, occurrence);
-  while (current_pos) {
-    *current_pos = replace;
-    current_pos = strchr(current_pos + 1, occurrence);
+  for (char *current_pos = string; *current_pos; ++current_pos) {
+    if (*current_pos == occurrence)
+      *current_pos = replace;
   }
+}
+
+// Runs the controller and returns its exit status, which becomes the launcher's own: whoever started the launcher, a
+// script starting an extern controller for instance, is told what the controller ended with, not merely that the
+// launcher managed to start it. On Windows the controller is a child process that is waited for, a process there being
+// unable to replace itself; elsewhere the launcher becomes the controller and this only returns if that failed.
+static int run_controller(char **argv) {
+#ifdef _WIN32
+  // The controller is started and then waited for, in two calls: asked to do both with _P_WAIT, _spawnvpe() returns the
+  // exit status of the controller, and so -1 for a controller that ended with -1, as exit(-1) does, just as for one that
+  // could not be started.
+  const intptr_t process = _spawnvpe(_P_NOWAIT, argv[0], (const char *const *)argv, NULL);
+  if (process == -1) {
+    fprintf(stderr, "Cannot start '%s': %s\n", argv[0], strerror(errno));
+    return 1;
+  }
+  int status;
+  if (_cwait(&status, process, _WAIT_CHILD) == -1) {
+    fprintf(stderr, "Cannot wait for '%s': %s\n", argv[0], strerror(errno));
+    return 1;
+  }
+  return status;
+#else
+  execvp(argv[0], argv);
+  fprintf(stderr, "Cannot start '%s': %s\n", argv[0], strerror(errno));
+  return 1;
+#endif
 }
 
 // Removes all occurrences of a character from a string.
@@ -136,7 +163,7 @@ static void replace_substring(char **string, const char *substring, const char *
 }
 
 // Inserts a string into another string at a specified index.
-static void insert_string(char **string, char *insert, int index) {
+static void insert_string(char **string, const char *insert, int index) {
   const size_t new_size = strlen(*string) + strlen(insert) + 1;
   char *tmp = strdup(*string);
   *string = realloc(*string, new_size);
@@ -168,7 +195,7 @@ static bool get_webots_home() {
 
 // Gets and stores the path to the latest installed version of Matlab on the system.
 static bool get_matlab_path() {
-  struct dirent *directory_entry;  // Pointer for directory entry
+  const struct dirent *directory_entry;  // Pointer for directory entry
 
 #ifdef __APPLE__
   const char *matlab_directory = "/Applications/";
@@ -333,7 +360,7 @@ static bool parse_options(int nb_arguments, char **arguments) {
 
   // Write WEBOTS_CONTROLLER_URL in function of given options
   const char *robot_separator = robot_name ? "/" : "";
-  char *robot_name_string = robot_name ? robot_name : "";
+  const char *robot_name_string = robot_name ? robot_name : "";
   if (strncmp(protocol, "tcp", 3) == 0) {
     if (!ip_address) {
       fprintf(stderr, "Specify the IP address of the Webots machine to connect to with '--ip-address=' option.\n");
@@ -403,17 +430,17 @@ static void add_lib_controller_to_path() {
 This function sets the environment variable for java and executable controllers execution.
 
 On Windows, the function adds a new path to the "Path" environment variable by concatenating the WEBOTS_HOME constant, the
-'msys64\mingw64\bin' and 'msys64\mingw64\bin\cpp' directories to the current "Path" value.
+'msys64\ucrt64\bin' and 'msys64\ucrt64\bin\cpp' directories to the current "Path" value.
 
 The function also adds the controller library directory to the Path on all platforms.
 */
 static void exec_java_config_environment() {
 #ifdef _WIN32
-  const size_t new_windows_path_size = snprintf(NULL, 0, "Path=%s\\msys64\\mingw64\\bin;%s\\msys64\\mingw64\\bin\\cpp;%s",
+  const size_t new_windows_path_size = snprintf(NULL, 0, "Path=%s\\msys64\\ucrt64\\bin;%s\\msys64\\ucrt64\\bin\\cpp;%s",
                                                 WEBOTS_HOME, WEBOTS_HOME, getenv("Path")) +
                                        1;
   new_windows_path = malloc(new_windows_path_size);
-  sprintf(new_windows_path, "Path=%s\\msys64\\mingw64\\bin;%s\\msys64\\mingw64\\bin\\cpp;%s", WEBOTS_HOME, WEBOTS_HOME,
+  sprintf(new_windows_path, "Path=%s\\msys64\\ucrt64\\bin;%s\\msys64\\ucrt64\\bin\\cpp;%s", WEBOTS_HOME, WEBOTS_HOME,
           getenv("Path"));
   putenv(new_windows_path);
 #endif
@@ -423,7 +450,7 @@ static void exec_java_config_environment() {
 /*
 This function sets the environment variable for python controllers execution.
 
-For Windows it adds "\lib\controller\python;" to PYTHONPATH and adds "\msys64\mingw64\bin\cpp;" to the Path environment
+For Windows it adds "\lib\controller\python;" to PYTHONPATH and adds "\msys64\ucrt64\bin\cpp;" to the Path environment
 variable. For Linux, it adds "/lib/controller/python:" to PYTHONPATH. For macOS it adds "/Contents/lib/controller/python:" to
 PYTHONPATH and adds "/Contents/lib/controller:" to DYLD_LIBRARY_PATH. It sets PYTHONIOENCODING to "UTF-8" on all platforms.
 */
@@ -447,9 +474,9 @@ static void python_config_environment() {
 // On Windows add libCppController to Path (useful for C++ controllers, robot windows and remote control plugins)
 // On macOS add libController to DYLD_LIBRARY_PATH (useful for generic robot window library)
 #ifdef _WIN32
-  const size_t new_path_size = snprintf(NULL, 0, "Path=%s\\msys64\\mingw64\\bin\\cpp;%s", WEBOTS_HOME, getenv("Path")) + 1;
+  const size_t new_path_size = snprintf(NULL, 0, "Path=%s\\msys64\\ucrt64\\bin\\cpp;%s", WEBOTS_HOME, getenv("Path")) + 1;
   new_path = malloc(new_path_size);
-  sprintf(new_path, "Path=%s\\msys64\\mingw64\\bin\\cpp;%s", WEBOTS_HOME, getenv("Path"));
+  sprintf(new_path, "Path=%s\\msys64\\ucrt64\\bin\\cpp;%s", WEBOTS_HOME, getenv("Path"));
   putenv(new_path);
 #elif defined __APPLE__
   const size_t new_path_size =
@@ -564,7 +591,7 @@ static void format_ini_paths(char **string) {
 
   // Add absolute path to runtime.ini in front of all relative paths
   char *tmp = strdup(*string);
-  char *ptr = strtok(tmp, "=");
+  const char *ptr = strtok(tmp, "=");
   int offset = 0;
   while (ptr != NULL) {
     int index = ptr - tmp + offset;
@@ -695,7 +722,7 @@ static void parse_runtime_ini() {
 }
 
 // Add a single string argument to the argument 'argv' array
-static char **add_single_argument(char **argv, size_t *current_size, char *str) {
+static char **add_single_argument(char **argv, size_t *current_size, const char *str) {
   (*current_size)++;
   argv = realloc(argv, *current_size * sizeof(char *));
   if (!argv)
@@ -769,6 +796,9 @@ int main(int argc, char **argv) {
   replace_char(controller, '/', '\\');
 #endif
 
+  // The controller's exit status, returned as the launcher's own
+  int status = 0;
+
   // ROS 2 controller doesn't refer to a file but on the webots_ros2_driver package
   if (strcmp(controller, "ros2") == 0) {
     // Add the controller library to the Path.
@@ -783,14 +813,9 @@ int main(int argc, char **argv) {
     new_argv = add_single_argument(new_argv, &current_size, "driver");
     new_argv = add_controller_arguments(new_argv, argv, &current_size, false);
     new_argv = add_single_argument(new_argv, &current_size, NULL);
-#ifdef _WIN32
-    const char *const *windows_argv = (const char **)new_argv;
-    _spawnvpe(_P_WAIT, windows_argv[0], windows_argv, NULL);
-#else
-    execvp(new_argv[0], new_argv);
-#endif
+    status = run_controller(new_argv);
     free_memory();
-    return 0;
+    return status;
   }
 
   // Check if controller file exists
@@ -858,12 +883,7 @@ int main(int argc, char **argv) {
     new_argv = add_single_argument(new_argv, &current_size, controller);
     new_argv = add_controller_arguments(new_argv, argv, &current_size, false);
     new_argv = add_single_argument(new_argv, &current_size, NULL);
-#ifdef _WIN32
-    const char *const *windows_argv = (const char **)new_argv;
-    _spawnvpe(_P_WAIT, windows_argv[0], windows_argv, NULL);
-#else
-    execvp(new_argv[0], new_argv);
-#endif
+    status = run_controller(new_argv);
   }
   // Python controller
   else if (strcmp(controller_extension, ".py") == 0) {
@@ -889,12 +909,7 @@ int main(int argc, char **argv) {
 #endif
     new_argv = add_controller_arguments(new_argv, argv, &current_size, false);
     new_argv = add_single_argument(new_argv, &current_size, NULL);
-#ifdef _WIN32
-    const char *const *windows_argv = (const char **)new_argv;
-    _spawnvpe(_P_WAIT, windows_argv[0], windows_argv, NULL);
-#else
-    execvp(new_argv[0], new_argv);
-#endif
+    status = run_controller(new_argv);
   }
   // MATLAB controller
   else if (strcmp(controller_extension, ".m") == 0) {
@@ -934,12 +949,7 @@ int main(int argc, char **argv) {
       new_argv = add_controller_arguments(new_argv, argv, &current_size, true);
     new_argv = add_single_argument(new_argv, &current_size, NULL);
 
-#ifdef _WIN32
-    const char *const *windows_argv = (const char **)new_argv;
-    _spawnvpe(_P_WAIT, windows_argv[0], windows_argv, NULL);
-#else
-    execvp(new_argv[0], new_argv);
-#endif
+    status = run_controller(new_argv);
     free(matlab_command);
   }
   // Java controller
@@ -998,26 +1008,24 @@ int main(int argc, char **argv) {
     new_argv = add_single_argument(new_argv, &current_size, "-classpath");
     new_argv = add_single_argument(new_argv, &current_size, classpath);
     new_argv = add_single_argument(new_argv, &current_size, java_library);
+    new_argv = add_single_argument(new_argv, &current_size, "--enable-native-access=ALL-UNNAMED");
     new_argv = add_single_argument(new_argv, &current_size, controller_name + 1);
     new_argv = add_controller_arguments(new_argv, argv, &current_size, false);
     new_argv = add_single_argument(new_argv, &current_size, NULL);
-#ifdef _WIN32
-    const char *const *windows_argv = (const char **)new_argv;
-    _spawnvpe(_P_WAIT, windows_argv[0], windows_argv, NULL);
-#else
-    execvp(new_argv[0], new_argv);
-#endif
+    status = run_controller(new_argv);
 
     free(lib_controller);
     free(short_controller_path);
     free(classpath);
     free(java_library);
-  } else
+  } else {
     fprintf(stderr,
             "The file extension '%s' is not supported as webots controller. Supported file types are executable files, '.py', "
             "'.jar', '.class' and '.m'.\n",
             controller_extension);
+    status = 1;
+  }
 
   free_memory();
-  return 0;
+  return status;
 }

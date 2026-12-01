@@ -1,4 +1,4 @@
-#VRML_SIM R2023b utf8
+#VRML_SIM R2025a utf8
 # license: Apache License 2.0.
 # license url: https://www.apache.org/licenses/LICENSE-2.0
 # documentation url: https://webots.cloud/run?url=https://github.com/cyberbotics/webots/blob/released/projects/robots/pal_robotics/tiago_extensions/protos/TiagoFrontArm.proto
@@ -58,7 +58,7 @@ PROTO TiagoFrontArm [
           ]
           endPoint DEF ARM_1 Solid {
             translation 0.0251 0.194 -0.171
-            rotation 0 0 1 0.01
+            rotation 0 0 1 0.071
             children [
               DEF ARM_1_SH1 Shape {
                 appearance GlossyPaint {
@@ -369,6 +369,11 @@ PROTO TiagoFrontArm [
                                                       density -1
                                                       mass 0.1
                                                     }
+                                                  }
+                                                  Solid {
+                                                    translation 0 0 0.001873
+                                                    rotation -0.5774 -0.5774 -0.5774 2.0944
+                                                    name "arm_tool_link"
                                                   }
                                                 ]
                                                 name "arm_7_link"

@@ -307,16 +307,6 @@ period = wb_camera_get_sampling_period(tag)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/image` | `topic` | [`sensor_msgs::Image`](http://docs.ros.org/api/sensor_msgs/html/msg/Image.html) | [`Header`](http://docs.ros.org/api/std_msgs/html/msg/Header.html) `header`<br/>`uint32 height`<br/>`uint32 width`<br/>`string encoding`<br/>`uint8 is_bigendian`<br/>`uint32 step`<br/>`uint8[] data` |
-| `/<device_name>/enable` | `service` | [`webots_ros::set_int`](ros-api.md#common-services) | |
-| `/<device_name>/get_sampling_period` | `service` | [`webots_ros::get_int`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -415,16 +405,6 @@ wb_camera_set_fov(tag, fov)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/get_info` | `service` | `webots_ros::camera_get_info` | `uint8 ask`<br/>`---`<br/>`uint32 width`<br/>`uint32 height`<br/>`float64 Fov`<br/>`float64 nearRange` |
-| `/<device_name>/set_fov` | `service` | [`webots_ros::set_float`](ros-api.md#common-services) | |
-| `/<device_name>/get_zoom_info` | `service` | `webots_ros::camera_get_zoom_info` | `uint8 ask`<br/>`---`<br/>`float64 minFov`<br/>`float64 maxFov` |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -503,15 +483,6 @@ public class Camera extends Device {
 exposure = wb_camera_get_exposure(tag)
 wb_camera_set_exposure(tag, exposure)
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/get_exposure` | `service` | [`webots_ros::get_float`](ros-api.md#common-services) | |
-| `/<device_name>/set_exposure` | `service` | [`webots_ros::set_float`](ros-api.md#common-services) | |
 
 %tab-end
 
@@ -612,15 +583,6 @@ wb_camera_set_focal_distance(tag, focal_distance)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/get_focus_info` | `service` | `webots_ros::camera_get_focus_info` | `uint8 ask`<br/>---<br/>`float64 focalLength`<br/>`float64 focalDistance`<br/>`float64 maxFocalDistance`<br/>`float64 minFocalDistance` |
-| `/<device_name>/set_focal_distance` | `service` | [`webots_ros::set_float`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -700,14 +662,6 @@ height = wb_camera_get_height(tag)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/get_info` | `service` | `webots_ros::camera_get_info` | `uint8 ask`<br/>`---`<br/>`uint32 width`<br/>`uint32 height`<br/>`float64 Fov`<br/>`float64 nearRange` |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -780,14 +734,6 @@ near = wb_camera_get_near(tag)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/get_info` | `service` | `webots_ros::camera_get_info` | `uint8 ask`<br/>`---`<br/>`uint32 width`<br/>`uint32 height`<br/>`float64 Fov`<br/>`float64 nearRange` |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -845,16 +791,16 @@ namespace webots {
 from controller import Camera
 
 class Camera (Device):
-    def getImage(self):
-    def getImageArray(self):
+    def getImage(self) -> bytes:
+    def getImageArray(self) -> list[list[list[int]]]:
     @staticmethod
-    def imageGetRed(image, width, x, y):
+    def imageGetRed(image: bytes, width: int, x: int, y: int) -> int:
     @staticmethod
-    def imageGetGreen(image, width, x, y):
+    def imageGetGreen(image: bytes, width: int, x: int, y: int) -> int:
     @staticmethod
-    def imageGetBlue(image, width, x, y):
+    def imageGetBlue(image: bytes, width: int, x: int, y: int) -> int:
     @staticmethod
-    def imageGetGray(image, width, x, y):
+    def imageGetGray(image: bytes, width: int, x: int, y: int) -> int:
     # ...
 ```
 
@@ -886,14 +832,6 @@ public class Camera extends Device {
 ```MATLAB
 image = wb_camera_get_image(tag)
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/image` | `topic` | `sensor_msgs::Image` | [`Header`](http://docs.ros.org/api/std_msgs/html/msg/Header.html) `header`<br/>`uint32 height`<br/>`uint32 width`<br/>`string encoding`<br/>`uint8 is_bigendian`<br/>`uint32 step`<br/>`uint8[] data` |
 
 %tab-end
 
@@ -957,8 +895,8 @@ Here is an example:
 
 <!-- -->
 
-> **Note** [Python]: The `getImage` function returns a `string`.
-This `string` is closely related to the `const char *` of the C API.
+> **Note** [Python]: The `getImage` function returns a byte array (`bytes`).
+This `bytes` is closely related to the `const char *` of the C API.
 `imageGet*`-like functions can be used to get the channels of the camera Here is an example:
 
 > ```python
@@ -1073,14 +1011,6 @@ public class Camera extends Device {
 ```MATLAB
 success = wb_camera_save_image(tag, 'filename', quality)
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/save_image` | `service` | `webots_ros::save_image` | `string filename`<br/>`int32 quality`<br/>`---`<br/>`int8 success` |
 
 %tab-end
 
@@ -1238,23 +1168,6 @@ success = wb_camera_recognition_save_segmentation_image(tag, 'filename', quality
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/has_recognition` | `service`| `webots_ros::get_bool` | |
-| `/<device_name>/recognition_enable` | `service`| `webots_ros::set_int` | |
-| `/<device_name>/recognition_get_sampling_period` | `service`| `webots_ros::get_int` | |
-| `/<device_name>/recognition_objects` | `topic`| `webots_ros::RecognitionObjects` | [`Header`](http://docs.ros.org/api/std_msgs/html/msg/Header.html) `header`<br/>[`RecognitionObject`](ros-api.md#webots-messages)`[]` `objects` |
-| `/<device_name>/recognition_has_segmentation` | `service`| `webots_ros::get_bool` | |
-| `/<device_name>/recognition_enable_segmentation` | `service`| `webots_ros::get_bool` | |
-| `/<device_name>/recognition_disable_segmentation` | `service`| `webots_ros::get_bool` | |
-| `/<device_name>/recognition_is_segmentation_enabled` | `service`| `webots_ros::get_bool` | |
-| `/<device_name>/recognition_segmentation_image` | `topic` | `sensor_msgs::Image` | [`Header`](http://docs.ros.org/api/std_msgs/html/msg/Header.html) `header`<br/>`uint32 height`<br/>`uint32 width`<br/>`string encoding`<br/>`uint8 is_bigendian`<br/>`uint32 step`<br/>`uint8[] data` |
-| `/<device_name>/save_recognition_segmentation_image` | `service` | `webots_ros::save_image` | `string filename`<br/>`int32 quality`<br/>`---`<br/>`int8 success` |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -1407,17 +1320,13 @@ structs.WbCameraRecognitionObject.members = struct(
 
 %tab-end
 
-%tab "ROS"
-
-> `CameraRecognitionObject` data is directly accessible from the related [`/<device_name>/recognition_objects`](#wb_camera_recognition_get_objects) topic.
-
-%tab-end
-
 %end
 
 The `id` represents the node id corresponding to the object, and it is possible to use this id directly in the [`wb_supervisor_node_get_from_id`](supervisor.md#wb_supervisor_node_get_from_def) supervisor function.
 The `position` and `orientation` are expressed relatively to the camera (the relative position is the one of the center of the object which can differ from its origin) and the units are meter and radian.
 The `size` represents the Y and Z sizes in meters relatively to the camera (it is of course impossible to know the depth of the object along the [Camera](camera.md) X axis).
 The `position_on_image` and `size_on_image` can be used to determine the bounding box of the object in the camera image, the units are pixels.
-The `number_of_colors` and `colors` returns respectively the number of colors of the objects and pointer to the colors array, each color is represented by 3 doubles (R, G and B), therefore the size of the array is equal to 3 * `number_of_colors`.
+The `colors` array contains the RGB triples from the recognized [Solid](solid.md) node's `recognitionColors` field, in the order they appear in that field.
+The `number_of_colors` field gives the number of triples, so the array contains `3 * number_of_colors` doubles.
+To read pixel colors as seen by the camera, use the [camera image](#wb_camera_get_image).
 Finally `model` returns the `model` field of the [Solid](solid.md) node.

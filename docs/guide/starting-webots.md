@@ -17,7 +17,7 @@ On Windows 10 and Windows 7, open the `Start` menu, go to the `Program Files / C
 On Windows 8, open the `Start` screen, scroll to the screen's right until you spot the Cyberbotics section and click on the `Webots` icon.
 
 You can also start Webots from a DOS console (`cmd.exe`) by typing `webots` or `webots.exe`.
-This command works only if executed from the `C:\Program Files\Webots\msys64\mingw64\bin` directory (assuming Webots was installed in `C:\Program Files`).
+This command works only if executed from the `C:\Program Files\Webots\msys64\ucrt64\bin` directory (assuming Webots was installed in `C:\Program Files`).
 It can also work from any directory if the above directory was added to your `Path` environment variable.
 **Note:** Calling `webots-bin.exe` from a DOS console may not work, as some settings may be missing.
 **Note:** Calling `webotsw.exe` from a DOS console launches Webots in the background and returns immediately.
@@ -70,7 +70,7 @@ Options:
 
   --stream[=<mode>]
     Start the Webots streaming server. The <mode> argument should be either
-    x3d (default) or mjpeg.
+    w3d (default) or mjpeg.
 
   --extern-urls
     Print on stdout the URL of extern controllers that should be started.
@@ -110,7 +110,7 @@ Note that the *stderr* stream may also contain Webots error or warning messages.
 
 The `--port` option changes the default TCP port used by Webots for serving robot windows, web streaming and extern controllers. By default, Webots sets up its TCP server on port 1234. When starting multiple Webots instances, the ports are configured with consecutive values of 1234.
 
-The `--stream` option enables the Webots streaming server in either `x3d` (default) or `mjpeg` mode.
+The `--stream` option enables the Webots streaming server in either `w3d` (default) or `mjpeg` mode.
 You can get more information about web streaming in [this section](web-streaming.md).
 
 For example, the following command will start Webots with the streaming server enabled on the TCP port '1235' in 'mjpeg' mode: `webots --port=1235 --stream=mjpeg`

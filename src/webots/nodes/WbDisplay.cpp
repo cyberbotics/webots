@@ -1,4 +1,4 @@
-// Copyright 1996-2023 Cyberbotics Ltd.
+// Copyright 1996-2024 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -38,7 +38,13 @@
 #include "../../../include/controller/c/webots/display.h"  // contains the definitions of the image format
 #include "../../controller/c/messages.h"  // contains the definitions for the macros C_DISPLAY_SET_COLOR, C_DISPLAY_SET_ALPHA, C_DISPLAY_SET_OPACITY, ...
 
+#include <QtCore/QByteArray>
 #include <QtCore/QDataStream>
+#include <QtCore/QVector>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #define SHIFT(value, shift) (((value) >> (shift)) & 0xFF)
 
@@ -163,15 +169,17 @@ void WbDisplay::findImageTextures() {
     return;
 
   WbNode *firstChild = children().item(0);
-  WbShape *shape = dynamic_cast<WbShape *>(firstChild);
+  const WbShape *shape = dynamic_cast<WbShape *>(firstChild);
   if (shape) {
-    WbAppearance *appearance = shape->appearance();
-    WbPbrAppearance *pbrAppearance = shape->pbrAppearance();
+    const WbAppearance *appearance = shape->appearance();
+    const WbPbrAppearance *pbrAppearance = shape->pbrAppearance();
     if (appearance) {
+      // cppcheck-suppress constVariablePointer
       WbImageTexture *theTexture = appearance->texture();
       if (theTexture)
         mImageTextures.push_back(theTexture);
     } else if (pbrAppearance) {
+      // cppcheck-suppress constVariablePointer
       WbImageTexture *theTexture = pbrAppearance->baseColorMap();
       if (theTexture)
         mImageTextures.push_back(theTexture);
@@ -206,15 +214,17 @@ void WbDisplay::findImageTextures(WbGroup *group) {
   WbMFNode::Iterator i(group->children());
   while (i.hasNext()) {
     WbNode *node = i.next();
-    WbShape *shape = dynamic_cast<WbShape *>(node);
+    const WbShape *shape = dynamic_cast<WbShape *>(node);
     if (shape) {
-      WbAppearance *appearance = shape->appearance();
-      WbPbrAppearance *pbrAppearance = shape->pbrAppearance();
+      const WbAppearance *appearance = shape->appearance();
+      const WbPbrAppearance *pbrAppearance = shape->pbrAppearance();
       if (appearance) {
+        // cppcheck-suppress constVariablePointer
         WbImageTexture *theTexture = appearance->texture();
         if (theTexture)
           mImageTextures.push_back(theTexture);
       } else if (pbrAppearance) {
+        // cppcheck-suppress constVariablePointer
         WbImageTexture *theTexture = pbrAppearance->baseColorMap();
         if (theTexture)
           mImageTextures.push_back(theTexture);
@@ -273,9 +283,9 @@ void WbDisplay::handleMessage(QDataStream &stream) {
       // cppcheck-suppress knownConditionTrueFalse
       mAntiAliasing = antiAliasing == 1;
       stream >> size;
-      char font[size];
-      stream.readRawData(font, size);
-      setFont(font, fontSize);
+      QByteArray font(size, Qt::Uninitialized);
+      stream.readRawData(font.data(), size);
+      setFont(font.data(), fontSize);
       break;
     }
     case C_DISPLAY_DRAW_PIXEL:
@@ -400,7 +410,7 @@ void WbDisplay::writeAnswer(WbDataStream &stream) {
     stream.writeRawData(reinterpret_cast<const char *>(mImage), 4 * width() * height());
 
     for (unsigned i = 0; i < number; i++) {
-      WbDisplayImage *di = mImages.at(i);
+      const WbDisplayImage *di = mImages.at(i);
       stream << (qint32)di->id();
       stream << (quint16)di->width();
       stream << (quint16)di->height();
@@ -532,6 +542,7 @@ void WbDisplay::drawRectangle(int x, int y, int w, int h, bool fill) {
   int displayWidth = width();
   int displayHeight = height();
 #ifndef NDEBUG
+  // cppcheck-suppress variableScope
   int size = displayWidth * displayHeight;
 #endif
   if (fill) {
@@ -660,8 +671,8 @@ void WbDisplay::drawOval(int cx, int cy, int a, int b, bool fill) {
   my1 = cy;
   mx2 = cx + a;
   my2 = cy;
-  aq = a * a;
-  bq = b * b;
+  aq = (qint64)a * a;
+  bq = (qint64)b * b;
   dx = aq << 1;
   dy = bq << 1;
   r = a * bq;
@@ -819,8 +830,10 @@ void WbDisplay::drawPolygon(const int *px, const int *py, int size, bool fill) {
   if (minX >= width() || minY >= height() || maxX < 0 || maxY < 0)
     return;  // out of bounds
 
-  int nodeX[size], pixelY, swap;
-  int horizontalEdgesCounter = 0, horizontalEdges[3 * size];
+  QVector<int> nodeX(size);
+  QVector<int> horizontalEdges(3 * size);
+  int pixelY, swap;
+  int horizontalEdgesCounter = 0;
 
   // Loop through visible rows of the polygon
   for (pixelY = qMax(0, minY); pixelY <= qMin(height() - 1, maxY); pixelY++) {
@@ -896,19 +909,18 @@ unsigned int *WbDisplay::imageCopy(short int x, short int y, short int &w, short
   if (mAttachedCamera) {
     // blend camera background image and display image
     const unsigned int *const cameraImage = reinterpret_cast<const unsigned int *>(mAttachedCamera->constImage());
-    int destIndex = 0;
     int displayPixel, displayAlpha, oneMinusDisplayAlpha, cameraPixel;
     for (int j = 0; j < h; j++) {
       int srcRowIndex = (clippedY + j) * width();
-      for (int i = 0; i < w; i++, destIndex++) {
+      for (int i = 0; i < w; i++) {
         int srcPixelIndex = srcRowIndex + clippedX + i;
         displayPixel = mImage[srcPixelIndex];
         displayAlpha = SHIFT(displayPixel, 24);
         oneMinusDisplayAlpha = 0xFF - displayAlpha;
         cameraPixel = cameraImage[srcPixelIndex];
-        clippedImage[srcPixelIndex] = 0xFF000000;
+        clippedImage[j * w + i] = 0xFF000000;
         for (int k = 0; k < 3; k++)
-          clippedImage[srcPixelIndex] +=
+          clippedImage[j * w + i] +=
             (((oneMinusDisplayAlpha * SHIFT(cameraPixel, 8 * k) + displayAlpha * SHIFT(displayPixel, 8 * k)) / 0xFF) << 8 * k);
       }
     }
@@ -930,7 +942,7 @@ unsigned int *WbDisplay::imageCopy(short int x, short int y, short int &w, short
 void WbDisplay::imagePaste(int id, int x, int y, bool blend) {
   if (x >= width() || y >= height())
     return;
-  WbDisplayImage *subImage = NULL;
+  const WbDisplayImage *subImage = NULL;
   for (int i = 0; i < mImages.size(); i++)
     if (mImages.at(i)->id() == id) {
       subImage = mImages.at(i);

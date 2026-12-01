@@ -1,4 +1,4 @@
-// Copyright 1996-2023 Cyberbotics Ltd.
+// Copyright 1996-2024 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -66,12 +66,10 @@ void WbMultimediaStreamingServer::start(int port) {
   connect(&mLimiterTimer, &QTimer::timeout, this, &WbMultimediaStreamingServer::processLimiterTimeout);
 }
 
-void WbMultimediaStreamingServer::sendTcpRequestReply(const QString &requestedUrl, const QString &etag, const QString &host,
+bool WbMultimediaStreamingServer::sendTcpRequestReply(const QString &requestedUrl, const QString &etag, const QString &host,
                                                       QTcpSocket *socket) {
-  if (requestedUrl != "mjpeg") {
-    WbTcpServer::sendTcpRequestReply(requestedUrl, etag, host, socket);
-    return;
-  }
+  if (requestedUrl != "mjpeg")
+    return WbTcpServer::sendTcpRequestReply(requestedUrl, etag, host, socket);
   socket->readAll();
 
   static const QByteArray &contentType = ("HTTP/1.0 200 OK\r\nServer: Webots\r\nConnection: close\r\nMax-Age: 0\r\n"
@@ -89,6 +87,7 @@ void WbMultimediaStreamingServer::sendTcpRequestReply(const QString &requestedUr
 
   if (!mLimiterTimer.isActive())
     mLimiterTimer.start(1000);
+  return false;  // the images are written to this socket for as long as the client remains connected
 }
 
 int WbMultimediaStreamingServer::bytesToWrite() {
@@ -99,7 +98,7 @@ int WbMultimediaStreamingServer::bytesToWrite() {
 }
 
 void WbMultimediaStreamingServer::removeTcpClient() {
-  QTcpSocket *client = qobject_cast<QTcpSocket *>(sender());
+  const QTcpSocket *client = qobject_cast<QTcpSocket *>(sender());
   if (client)
     mTcpClients.removeAll(client);
   if (mTcpClients.isEmpty())
@@ -387,9 +386,9 @@ void WbMultimediaStreamingServer::processTextMessage(QString message) {
       viewpoint->setFollowType(mode.toInt());
       viewpoint->startFollowUp(solid, true);
     }
-  } else if (message.startsWith("x3d")) {
-    WbLog::error(tr("Streaming server received unsupported X3D message: '%1'. You should run Webots with the "
-                    "'--stream=\"mode=x3d\"' command line option.")
+  } else if (message.startsWith("w3d")) {
+    WbLog::error(tr("Streaming server received unsupported W3D message: '%1'. You should run Webots with the "
+                    "'--stream=\"mode=w3d\"' command line option.")
                    .arg(message));
     return;
   } else

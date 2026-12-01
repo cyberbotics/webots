@@ -1,4 +1,4 @@
-// Copyright 1996-2023 Cyberbotics Ltd.
+// Copyright 1996-2024 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -159,8 +159,8 @@ bool WbNewProtoWizard::generateProto() {
   if (mBaseNode != "") {
     if (mIsProtoNode) {
       // define header
-      QString url = WbProtoManager::instance()->protoUrl(mBaseNode, mCategory);
-      externPath = QString("EXTERNPROTO \"%1\"\n").arg(url.replace(WbStandardPaths::webotsHomePath(), "webots://"));
+      const QString url = WbProtoManager::instance()->protoUrl(mBaseNode, mCategory);
+      externPath = QString("EXTERNPROTO \"%1\"\n").arg(WbUrl::localPathToWebotsUrl(url));
       // define interface
       const WbProtoInfo *const info = WbProtoManager::instance()->protoInfo(mBaseNode, mCategory);
       assert(info);
@@ -184,9 +184,9 @@ bool WbNewProtoWizard::generateProto() {
             const QString prefix = WbUrl::computePrefix(parentUrl);
             if (!prefix.isEmpty()) {
               if (!WbUrl::isWeb(nestedUrl)) {
-                if (WbUrl::isLocalUrl(nestedUrl))  // replace the prefix (webots://) based on the parent's prefix
-                  nestedUrl.replace("webots://", prefix);
-                else  // for relative URL manufacture a remote one based on the parent's path
+                if (nestedUrl.startsWith("webots://"))
+                  nestedUrl = prefix + nestedUrl.mid(WbUrl::webotsUrlPrefix().length());
+                else if (!WbUrl::isLocalUrl(nestedUrl))  // manufacture a remote URL for relative paths
                   nestedUrl = WbUrl::combinePaths(nestedUrl, parentUrl);
               }
             } else {
@@ -194,8 +194,7 @@ bool WbNewProtoWizard::generateProto() {
               if (WbUrl::isLocalUrl(parentUrl) && (!WbUrl::isWeb(nestedUrl) && QDir::isRelativePath(nestedUrl)))
                 nestedUrl = WbUrl::combinePaths(nestedUrl, parentUrl);
             }
-            const QString declaration =
-              QString("EXTERNPROTO \"%1\"\n").arg(nestedUrl.replace(WbStandardPaths::webotsHomePath(), "webots://"));
+            const QString declaration = QString("EXTERNPROTO \"%1\"\n").arg(WbUrl::localPathToWebotsUrl(nestedUrl));
             if (!externPath.contains(declaration))
               externPath += declaration;
           }
@@ -210,8 +209,8 @@ bool WbNewProtoWizard::generateProto() {
           QString asset = match.captured(0);
           asset.replace("\"", "");
           if (!WbUrl::isWeb(asset) && QDir::isRelativePath(asset)) {
-            QString newUrl = QString("\"%1\"").arg(WbUrl::combinePaths(asset, info->url()));
-            interface.replace(QString("\"%1\"").arg(asset), newUrl.replace(WbStandardPaths::webotsHomePath(), "webots://"));
+            const QString newUrl = WbUrl::localPathToWebotsUrl(WbUrl::combinePaths(asset, info->url()));
+            interface.replace(QString("\"%1\"").arg(asset), QString("\"%1\"").arg(newUrl));
           }
         }
       }
@@ -293,6 +292,7 @@ QWizardPage *WbNewProtoWizard::createIntroPage() {
   page->setTitle(tr("New PROTO creation"));
 
   QVBoxLayout *layout = new QVBoxLayout(page);
+  // cppcheck-suppress constVariablePointer
   QLabel *label = new QLabel(tr("This wizard will help you creating a new PROTO."), page);
   layout->addWidget(label);
 
@@ -489,7 +489,7 @@ void WbNewProtoWizard::updateBaseNode() {
   QStringList fieldNames;
   mCategory = topLevel->type();
   if (mCategory == WbProtoManager::BASE_NODE) {
-    WbNodeModel *nodeModel = WbNodeModel::findModel(mBaseNode);
+    const WbNodeModel *nodeModel = WbNodeModel::findModel(mBaseNode);
     fieldNames = nodeModel->fieldNames();
     mIsProtoNode = false;
   } else {
@@ -514,7 +514,11 @@ void WbNewProtoWizard::updateBaseNode() {
     selectAll->setText(tr("select all"));
     mExposedFieldCheckBoxes.push_back(selectAll);
     layout->addWidget(selectAll);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+    connect(selectAll, &QCheckBox::checkStateChanged, this, &WbNewProtoWizard::updateCheckBox);
+#else
     connect(selectAll, &QCheckBox::stateChanged, this, &WbNewProtoWizard::updateCheckBox);
+#endif
 
     foreach (const QString &name, fieldNames) {
       mExposedFieldCheckBoxes.push_back(new QCheckBox(name));

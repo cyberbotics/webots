@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-# Copyright 1996-2023 Cyberbotics Ltd.
+# Copyright 1996-2024 Cyberbotics Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -98,6 +98,8 @@ for f in files:
         basename = os.path.basename(path)
         try:
             shutil.copy(path, os.path.join(dstdirpath, basename))
+            if platform.system() != 'Windows':
+                os.chmod(os.path.join(dstdirpath, basename), 0o644)
         except IOError as e:
             raise RuntimeError("Unable to copy file. %s" % e)
 

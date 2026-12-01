@@ -107,16 +107,6 @@ altitude = wb_altimeter_get_value(tag)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/value` | `topic` | webots_ros::Float64stamped | [`Header`](https://docs.ros.org/api/std_msgs/html/msg/Header.html) `header`<br/>`float64 data` |
-| `/<device_name>/enable` | `service` | [`webots_ros::set_int`](ros-api.md#common-services) | | 
-| `/<device_name>/get_sampling_period` | `service` | [`webots_ros::get_int`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -125,7 +115,7 @@ altitude = wb_altimeter_get_value(tag)
 
 The `wb_altimeter_enable` function allows the user to enable altimeter measurements.
 
-The `sampling_period` arguement specifies the sampling period of the sensor and is expressed in milliseconds.
+The `sampling_period` argument specifies the sampling period of the sensor and is expressed in milliseconds.
 Note that the first measurement will be available only after the first sampling period has elapsed.
 
 The `wb_altimeter_disable` function turns the altimeter off, saving computation time.

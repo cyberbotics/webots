@@ -125,12 +125,6 @@ structs.WbLidarPoint.members = struct(
 
 %tab-end
 
-%tab "ROS"
-
-> `LidarPoint` data is directly accessible from the related [topics](#wb_lidar_get_point_cloud).
-
-%tab-end
-
 %end
 
 The X, Y and Z coordinates are relative to the [Lidar](#lidar) node origin.
@@ -282,15 +276,6 @@ period = wb_lidar_get_sampling_period(tag)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/enable` | `service` | [`webots_ros::set_int`](ros-api.md#common-services) | |
-| `/<device_name>/get_sampling_period` | `service` | [`webots_ros::get_int`](ros-api.md#common-services) | |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -383,15 +368,6 @@ state = wb_lidar_is_point_cloud_enabled(tag)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/enable_point_cloud` | `service` | [`webots_ros::set_bool`](ros-api.md#common-services) | |
-| `/<device_name>/is_point_cloud_enabled` | `service` | `webots_ros::node_get_status` | `uint8 ask`<br/>`---`<br/>`uint8 status` |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -477,14 +453,6 @@ range = wb_lidar_get_layer_range_image(tag, layer)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/range_image` | `topic` | [`sensor_msgs::Image`](http://docs.ros.org/api/sensor_msgs/html/msg/Image.html) | [`Header`](http://docs.ros.org/api/std_msgs/html/msg/Header.html) `header`<br/>`uint32 height`<br/>`uint32 width`<br/>`string encoding`<br/>`uint8 is_bigendian`<br/>`uint32 step`<br/>`uint8[] data` |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -513,6 +481,7 @@ The `wb_lidar_get_layer_range_image` function is a convenient way of getting dir
 > **Note** [Python]: The Lidar class has two methods for getting the lidar image.
 The `getRangeImage` function returns a one-dimensional list of floats, while the `getRangeImageArray` function returns a two-dimensional list of floats.
 Their content are identical but their handling is of course different.
+`getRangeImage`, `getRangeImageArray` and `getLayerRangeImage` return `None` if no range image is available, for example before the first step.
 
 ---
 
@@ -590,16 +559,6 @@ number_of_points = wb_lidar_get_number_of_points(tag)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/point_cloud` | `topic` | [`sensor_msgs::PointCloud`](http://docs.ros.org/api/sensor_msgs/html/msg/PointCloud.html) | [`Header`](http://docs.ros.org/api/std_msgs/html/msg/Header.html) `header`<br/>[`geometry_msgs/Point32[]`](http://docs.ros.org/api/geometry_msgs/html/msg/Point32.html) `points`<br/>[`sensor_msgs/ChannelFloat32[]`](http://docs.ros.org/api/sensor_msgs/html/msg/ChannelFloat32.html) `channels`<br/>Note: the first channel is filled with the corresponding layer id. |
-| `/<device_name>/laser_scan (only present if the lidar has exactly one layer)` | `topic` | [`sensor_msgs::LaserScan`](http://docs.ros.org/api/sensor_msgs/html/msg/LaserScan.html) | [`Header`](http://docs.ros.org/api/std_msgs/html/msg/Header.html) `header`<br/>`float32 angle_min`<br/>`float32 angle_max`<br/>`float32 angle_increment`<br/>`float32 time_increment`<br/>`float32 scan_time`<br/>`float32 range_min`<br/>`float32 range_max`<br/>`float32[] ranges`<br/>`float32[] intensities` |
-| `/<device_name>/get_layer_point_cloud` | `service` | `webots_ros::lidar_get_layer_point_cloud` | `int32 layer`<br/>`---`<br/>[`sensor_msgs::PointCloud`](http://docs.ros.org/api/sensor_msgs/html/msg/PointCloud.html) pointCloud |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -625,7 +584,18 @@ The `wb_lidar_get_number_of_points` function returns the total number of points 
 
 > **Note** [Python]: The `getPointCloud` and `getLayerPointCloud` methods have `data_type` parameter which can be `list` (default) or `buffer`.
 If `data_type` is equal to `list` then the function returns a list of points, but it is slow as it has to create a list of objects.
-If `data_type` is equal to `buffer` then the function returns `bytearray` and it is fast as there is no memory copying.
+If `data_type` is equal to `buffer` then the function returns `bytes` holding the points in the `WbLidarPoint` layout (20 bytes per point: `x`, `y`, `z`, `layer_id` and `time`), and it is fast as no Python object is created per point.
+Both methods return `None` if no point cloud is available, for example before the first step or when the point cloud is not enabled.
+Once a point cloud is available, the buffer can be viewed as a NumPy structured array without copying:
+
+```python
+import numpy as np
+
+points = np.frombuffer(lidar.getPointCloud(data_type='buffer'),
+                       dtype=[('x', 'f4'), ('y', 'f4'), ('z', 'f4'), ('layer_id', 'i4'), ('time', 'f4')])
+```
+
+The array is read-only because the buffer is immutable `bytes`; use `points.copy()` if a writable array is needed.
 
 ---
 
@@ -694,15 +664,6 @@ public class Lidar extends Device {
 frequency = wb_lidar_get_frequency(tag)
 wb_lidar_set_frequency(tag, frequency)
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/get_frequency_info` | `service` | `webots_ros::lidar_get_frequency_info` | `uint8 ask`<br/>`---`<br/>`float64 frequency`<br/>`float64 minFrequency`<br/>`float64 maxFrequency` |
-| `/<device_name>/set_frequency` | `service` | [`webots_ros::set_float`](ros-api.md#common-services) | |
 
 %tab-end
 
@@ -787,14 +748,6 @@ number_of_layers = wb_lidar_get_number_of_layers(tag)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/get_info` | `service` | `webots_ros::lidar_get_info` | `uint8 ask`<br/>`---`<br/>`uint32 horizontalResolution`<br/>`uint32 numberOfLayers`<br/>`float64 fov`<br/>`float64 verticalFov`<br/>`float64 minRange`<br/>`float64 maxRange` |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -872,14 +825,6 @@ public class Lidar extends Device {
 min_frequency = wb_lidar_get_min_frequency(tag)
 max_frequency = wb_lidar_get_max_frequency(tag)
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/get_frequency_info` | `service` | `webots_ros::lidar_get_frequency_info` | `uint8 ask`<br/>`---`<br/>`float64 frequency`<br/>`float64 minFrequency`<br/>`float64 maxFrequency` |
 
 %tab-end
 
@@ -961,14 +906,6 @@ vertical_fov = wb_lidar_get_vertical_fov(tag)
 
 %tab-end
 
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/get_info` | `service` | `webots_ros::lidar_get_info` | `uint8 ask`<br/>`---`<br/>`uint32 horizontalResolution`<br/>`uint32 numberOfLayers`<br/>`float64 fov`<br/>`float64 verticalFov`<br/>`float64 minRange`<br/>`float64 maxRange` |
-
-%tab-end
-
 %end
 
 ##### Description
@@ -1046,14 +983,6 @@ public class Lidar extends Device {
 min_range = wb_lidar_get_min_range(tag)
 max_range = wb_lidar_get_max_range(tag)
 ```
-
-%tab-end
-
-%tab "ROS"
-
-| name | service/topic | data type | data type definition |
-| --- | --- | --- | --- |
-| `/<device_name>/get_info` | `service` | `webots_ros::lidar_get_info` | `uint8 ask`<br/>`---`<br/>`uint32 horizontalResolution`<br/>`uint32 numberOfLayers`<br/>`float64 fov`<br/>`float64 verticalFov`<br/>`float64 minRange`<br/>`float64 maxRange` |
 
 %tab-end
 

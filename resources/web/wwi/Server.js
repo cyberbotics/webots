@@ -1,5 +1,4 @@
 import Stream from './Stream.js';
-import ImageLoader from './ImageLoader.js';
 import MeshLoader from './MeshLoader.js';
 import WbCadShape from './nodes/WbCadShape.js';
 
@@ -83,10 +82,9 @@ export default class Server {
     if (message.indexOf('webots:ws://') === 0 || message.indexOf('webots:wss://') === 0) {
       const url = message.substring(7);
       this.#httpServerUrl = url.replace(/ws/, 'http');
-      if (typeof this.#view.x3dScene !== 'undefined')
+      if (typeof this.#view.w3dScene !== 'undefined')
         this.#view.prefix = this.#httpServerUrl + '/';
       this.#view.stream = new Stream(url, this.#view, this.#onready);
-      ImageLoader.stream = true;
       MeshLoader.stream = true;
       WbCadShape.stream = true;
       this.#view.stream.connect();

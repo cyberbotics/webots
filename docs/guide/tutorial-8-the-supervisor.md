@@ -17,8 +17,8 @@ Just note that it is, however, not possible to access directly measurements reco
 2. Name the world file `my_supervisor.wbt` instead of the proposed `empty.wbt`.
 3. Click all the tick boxes, including the "Add a rectangle arena" which is not ticked by default.
 4. In order to have more space, enlarge the arena by setting the size to 10x10 meters by changing the `floorSize` field.
-5. Add a [BB-8](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/sphero/bb8/protos/BB-8.proto) robot to the scene, to do this click the `Add` button ![](images/add-button.png =26x26) and navigate to: `PROTO nodes (Webots projects) / robots / sphero / bb8`.
-6. For the purpose of this tutorial, remove the default controller of [BB-8](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/sphero/bb8/protos/BB-8.proto) by clicking the `controller` field, then the `Select` button, and pick `<none>` from the list.
+5. Add a [BB-8](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/sphero/bb8/protos/BB-8.proto) robot to the scene, to do this click the `Add` button ![](images/add-button.png =26x26) and navigate to: `PROTO nodes (Webots projects) / robots / sphero / bb8`.
+6. For the purpose of this tutorial, remove the default controller of [BB-8](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/sphero/bb8/protos/BB-8.proto) by clicking the `controller` field, then the `Select` button, and pick `<none>` from the list.
 7. Add a simple [Robot](../reference/robot.md) node to the scene, this will become our Supervisor.
 The [Robot](../reference/robot.md) node can be found in the `base nodes` category when clicking the `Add` button.
 To better keep track of it, change its `name` field to `supervisor`.
@@ -73,15 +73,15 @@ Save and compile it using the `Build` button.
 #include <webots/supervisor.h>
 #include <stdio.h>
 
-#define TIME_STEP 32
-
 int main(int argc, char **argv) {
   wb_robot_init();
+
+  const int time_step = (int)wb_robot_get_basic_time_step();
 
   // [CODE PLACEHOLDER 1]
 
   int i = 0;
-  while (wb_robot_step(TIME_STEP) != -1) {
+  while (wb_robot_step(time_step) != -1) {
     // [CODE PLACEHOLDER 2]
 
     i++;
@@ -102,8 +102,6 @@ Save and compile it using the `Build` button.
 ```cpp
 #include <webots/Supervisor.hpp>
 
-#define TIME_STEP 32
-
 // All the webots classes are defined in the "webots" namespace
 using namespace webots;
 
@@ -111,10 +109,12 @@ int main(int argc, char **argv) {
 
   Supervisor *robot = new Supervisor(); // create Supervisor instance
 
+  int timeStep = (int)robot->getBasicTimeStep();
+
   // [CODE PLACEHOLDER 1]
 
   int i = 0;
-  while (robot->step(TIME_STEP) != -1) {
+  while (robot->step(timeStep) != -1) {
     // [CODE PLACEHOLDER 2]
 
     i++;
@@ -134,14 +134,14 @@ Replace the contents of your controller with the following and save.
 ```python
 from controller import Supervisor
 
-TIME_STEP = 32
-
 robot = Supervisor()  # create Supervisor instance
+
+timestep = int(robot.getBasicTimeStep())
 
 # [CODE PLACEHOLDER 1]
 
 i = 0
-while robot.step(TIME_STEP) != -1:
+while robot.step(timestep) != -1:
   # [CODE PLACEHOLDER 2]
 
   i += 1
@@ -161,15 +161,14 @@ import com.cyberbotics.webots.controller.Field;
 public class SupervisorController {
 
   public static void main(String[] args) {
-
-    int TIME_STEP = 32;
-
     Supervisor robot = new Supervisor(); // create Supervisor instance
+
+    int timeStep = (int) robot.getBasicTimeStep();
 
     // [CODE PLACEHOLDER 1]
 
     int i = 0;
-    while (robot.step(TIME_STEP) != -1) {
+    while (robot.step(timeStep) != -1) {
       // [CODE PLACEHOLDER 2]
 
       i++;
@@ -186,7 +185,7 @@ Replace the contents of your controller with the following and save it.
 ```matlab
 function supervisor_controller
 
-TIME_STEP = 32;
+TIME_STEP = wb_robot_get_basic_time_step();
 
 % [CODE PLACEHOLDER 1]
 
@@ -380,7 +379,7 @@ It is just a matter of getting a node reference, from which a field reference ca
 ### Spawning and Removing Nodes
 
 Supervisors can also be used to populate the environment, allowing to dynamically setup the scene.
-This section focuses on how nodes can be added and removed, specifically we will remove [BB-8](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/sphero/bb8/protos/BB-8.proto) from this world, and replace it with a different robot, namely [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto).
+This section focuses on how nodes can be added and removed, specifically we will remove [BB-8](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/sphero/bb8/protos/BB-8.proto) from this world, and replace it with a different robot, namely [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto).
 
 %tab-component "language"
 
@@ -395,23 +394,23 @@ Add the following code in `CODE PLACEHOLDER 2`.
 > if (i == 10)
 >   wb_supervisor_node_remove(bb8_node);
 > ```
-After 10 time steps, [BB-8](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/sphero/bb8/protos/BB-8.proto) will be removed from the scene.
-Now, let's instead add the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot after 20 time steps.
+After 10 time steps, [BB-8](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/sphero/bb8/protos/BB-8.proto) will be removed from the scene.
+Now, let's instead add the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot after 20 time steps.
 In order to add a node, we must know where we wish to spawn it in the scene tree.
 Should it be added at the top level of the scene tree? Should it inserted as a field of a another node?
 These questions will change how the node will be inserted and which supervisor function needs to be used, but the constant factor among them is that we need a reference to this position.
-In this context, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot will be added at the last position in the scene tree, where BB-8 used to appear.
-First of all, we need to declare the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) to Webots as in importable PROTO for the world we created.
+In this context, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot will be added at the last position in the scene tree, where BB-8 used to appear.
+First of all, we need to declare the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) to Webots as in importable PROTO for the world we created.
 To proceed, click on the `IMPORTABLE EXTERNPROTO` button located at the top of the scene tree.
 The field editor, located below the scene tree, should display an `IMPORTABLE EXTERNPROTO` pane with a button named "Insert new".
-Click this button and select the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot from the `PROTO nodes (Webots Projects)` section.
+Click this button and select the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot from the `PROTO nodes (Webots Projects)` section.
 Press the "Insert" button.
-If you hover the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) item that appeared below the "Insert new" button, you will see in the tooltip the URL from where it is downloaded.
+If you hover the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) item that appeared below the "Insert new" button, you will see in the tooltip the URL from where it is downloaded.
 Save the world file, so that this information is stored.
 
 > Although not apparent, the scene tree is in fact a [Group](../reference/group.md) node, and each of the objects in the scene tree like `WorldInfo`, `Viewpoint`, `TexturedBackground` and so forth are nothing more than nodes defined as its children.
 We refer to this [Group](../reference/group.md) node containing everything as the `root` node.
-In order to insert the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot, the reference we require is actually a reference to the `children` field of the `root` node.
+In order to insert the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot, the reference we require is actually a reference to the `children` field of the `root` node.
 In the spot marked by `CODE PLACEHOLDER 1`, the following code allows to get this reference.
 > ```c
 > WbNodeRef root_node = wb_supervisor_node_get_root();
@@ -421,7 +420,7 @@ To spawn a node you should use the supervisor function [`wb_supervisor_field_imp
 The "mf\_node" and "sf\_node" components in the name of these functions specify what is the type of the node where the objects is inserted *into*.
 "mf\_node" stands for multi-field node whereas "sf\_node" stands for single-field node.
 
-> As previously mentioned, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) should be added to the `children` field of the `root` node, and as you might guess, this `children` field is of type multi-field.
+> As previously mentioned, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) should be added to the `children` field of the `root` node, and as you might guess, this `children` field is of type multi-field.
 
 > Let's add it from string after 20 time steps, add the following snippet in `CODE PLACEHOLDER 2`:
 > ```c
@@ -431,9 +430,9 @@ The "mf\_node" and "sf\_node" components in the name of these functions specify 
 The "-1" specifies in which position we wish to insert the node, in this case, to insert it at the last position.
 `"Nao { }"` is a string that describes what we wish to spawn.
 The way the object is described is by using the VRML97 format, this is the format used in the world files as well.
-After 20 timesteps, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot will spawn in the middle of the scene.
+After 20 timesteps, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot will spawn in the middle of the scene.
 
-> Let's assume we wanted the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) to be spawned in the position BB-8 used to be, we certainly could move it there following the procedure of hands-on 2, but that would not be smart.
+> Let's assume we wanted the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) to be spawned in the position BB-8 used to be, we certainly could move it there following the procedure of hands-on 2, but that would not be smart.
 In fact, we can simply specify the translation field directly in the string!
 Replace the string `"Nao { }"` with `"Nao { translation 2.5 0 0.334 }"` and it will spawn exactly at that location.
 It does not stop there, in the same fashion we could define its `controller` parameter, or the `cameraWidth` or any other of its parameters in the same fashion.
@@ -450,23 +449,23 @@ Add the following code in `CODE PLACEHOLDER 2`.
 > if (i == 10)
 >   bb8Node->remove();
 > ```
-After 10 time steps, [BB-8](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/sphero/bb8/protos/BB-8.proto) will be removed from the scene.
-Now, let's instead add the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot after 20 time steps.
+After 10 time steps, [BB-8](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/sphero/bb8/protos/BB-8.proto) will be removed from the scene.
+Now, let's instead add the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot after 20 time steps.
 In order to add a node, we must know where we wish to spawn it in the scene tree.
 Should it be added at the top level of the scene tree? Should it inserted as a field of a another node?
 These questions will change how the node will be inserted and which supervisor function needs to be used, but the constant factor among them is that we need a reference to this position.
-In this context, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot will be added at the last position in the scene tree, where BB-8 used to appear.
-First of all, we need to declare the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) to Webots as in importable PROTO for the world we created.
+In this context, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot will be added at the last position in the scene tree, where BB-8 used to appear.
+First of all, we need to declare the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) to Webots as in importable PROTO for the world we created.
 To proceed, click on the `IMPORTABLE EXTERNPROTO` button located at the top of the scene tree.
 The field editor, located below the scene tree, should display an `IMPORTABLE EXTERNPROTO` pane with a button named "Insert new".
-Click this button and select the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot from the `PROTO nodes (Webots Projects)` section.
+Click this button and select the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot from the `PROTO nodes (Webots Projects)` section.
 Press the "Insert" button.
-If you hover the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) item that appeared below the "Insert new" button, you will see in the tooltip the URL from where it is downloaded.
+If you hover the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) item that appeared below the "Insert new" button, you will see in the tooltip the URL from where it is downloaded.
 Save the world file, so that this information is stored.
 
 > Although not apparent, the scene tree is in fact a [Group](../reference/group.md) node, and each of the objects in the scene tree like `WorldInfo`, `Viewpoint`, `TexturedBackground` and so forth are nothing more than nodes defined as its children.
 We refer to this [Group](../reference/group.md) node containing everything as the `root` node.
-In order to insert the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot, the reference we require is actually a reference to the `children` field of the `root` node.
+In order to insert the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot, the reference we require is actually a reference to the `children` field of the `root` node.
 In the spot marked by `CODE PLACEHOLDER 1`, the following code allows to get this reference.
 > ```cpp
 > Node *rootNode = robot->getRoot();
@@ -476,7 +475,7 @@ To spawn a node you should use the supervisor function [`importMFNodeFromString`
 The "MFNode" and "SFNode" components in the name of these functions specify what is the type of the node where the objects is inserted *into*.
 "MFNode" stands for multi-field node whereas "SFNode" stands for single-field node.
 
-> As previously mentioned, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) should be added to the `children` field of the `root` node, and as you might guess, this `children` field is of type multi-field.
+> As previously mentioned, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) should be added to the `children` field of the `root` node, and as you might guess, this `children` field is of type multi-field.
 
 > Let's add it from string after 20 time steps, add the following snippet in `CODE PLACEHOLDER 2`:
 > ```cpp
@@ -486,9 +485,9 @@ The "MFNode" and "SFNode" components in the name of these functions specify what
 The "-1" specifies in which position we wish to insert the node, in this case, to insert it at the last position.
 `"Nao { }"` is a string that describes what we wish to spawn.
 The way the object is described is by using the VRML97 format, this is the format used in the world files as well.
-After 20 timesteps, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot will spawn in the middle of the scene.
+After 20 timesteps, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot will spawn in the middle of the scene.
 
-> Let's assume we wanted the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) to be spawned in the position BB-8 used to be, we certainly could move it there following the procedure of hands-on 2, but that would not be smart.
+> Let's assume we wanted the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) to be spawned in the position BB-8 used to be, we certainly could move it there following the procedure of hands-on 2, but that would not be smart.
 In fact, we can simply specify the translation field directly in the string!
 Replace the string `"Nao { }"` with `"Nao { translation 2.5 0 0.334 }"` and it will spawn exactly at that location.
 It does not stop there, in the same fashion we could define its `controller` parameter, or the `cameraWidth` or any other of its parameters in the same fashion.
@@ -505,23 +504,23 @@ Add the following code in `CODE PLACEHOLDER 2`.
 > if i == 10:
 >   bb8_node.remove()
 > ```
-After 10 time steps, [BB-8](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/sphero/bb8/protos/BB-8.proto) will be removed from the scene.
-Now, let's instead add the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot after 20 time steps.
+After 10 time steps, [BB-8](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/sphero/bb8/protos/BB-8.proto) will be removed from the scene.
+Now, let's instead add the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot after 20 time steps.
 In order to add a node, we must know where we wish to spawn it in the scene tree.
 Should it be added at the top level of the scene tree? Should it inserted as a field of a another node?
 These questions will change how the node will be inserted and which supervisor function needs to be used, but the constant factor among them is that we need a reference to this position.
-In this context, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot will be added at the last position in the scene tree, where BB-8 used to appear.
-First of all, we need to declare the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) to Webots as in importable PROTO for the world we created.
+In this context, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot will be added at the last position in the scene tree, where BB-8 used to appear.
+First of all, we need to declare the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) to Webots as in importable PROTO for the world we created.
 To proceed, click on the `IMPORTABLE EXTERNPROTO` button located at the top of the scene tree.
 The field editor, located below the scene tree, should display an `IMPORTABLE EXTERNPROTO` pane with a button named "Insert new".
-Click this button and select the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot from the `PROTO nodes (Webots Projects)` section.
+Click this button and select the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot from the `PROTO nodes (Webots Projects)` section.
 Press the "Insert" button.
-If you hover the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) item that appeared below the "Insert new" button, you will see in the tooltip the URL from where it is downloaded.
+If you hover the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) item that appeared below the "Insert new" button, you will see in the tooltip the URL from where it is downloaded.
 Save the world file, so that this information is stored.
 
 > Although not apparent, the scene tree is in fact a [Group](../reference/group.md) node, and each of the objects in the scene tree like `WorldInfo`, `Viewpoint`, `TexturedBackground` and so forth are nothing more than nodes defined as its children.
 We refer to this [Group](../reference/group.md) node containing everything as the `root` node.
-In order to insert the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot, the reference we require is actually a reference to the `children` field of the `root` node.
+In order to insert the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot, the reference we require is actually a reference to the `children` field of the `root` node.
 In the spot marked by `CODE PLACEHOLDER 1`, the following code allows to get this reference.
 > ```python
 > root_node = robot.getRoot()
@@ -531,7 +530,7 @@ To spawn a node you should use the supervisor function [`importMFNodeFromString`
 The "MFNode" and "SFNode" components in the name of these functions specify what is the type of the node where the objects is inserted *into*.
 "MFNode" stands for multi-field node whereas "sf_node" stands for single-field node.
 
-> As previously mentioned, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) should be added to the `children` field of the `root` node, and as you might guess, this `children` field is of type multi-field.
+> As previously mentioned, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) should be added to the `children` field of the `root` node, and as you might guess, this `children` field is of type multi-field.
 
 > Let's add it from string after 20 time steps, add the following snippet in `CODE PLACEHOLDER 2`:
 > ```python
@@ -541,9 +540,9 @@ The "MFNode" and "SFNode" components in the name of these functions specify what
 The "-1" specifies in which position we wish to insert the node, in this case, to insert it at the last position.
 `"Nao { }"` is a string that describes what we wish to spawn.
 The way the object is described is by using the VRML97 format, this is the format used in the world files as well.
-After 20 timesteps, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot will spawn in the middle of the scene.
+After 20 timesteps, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot will spawn in the middle of the scene.
 
-> Let's assume we wanted the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) to be spawned in the position BB-8 used to be, we certainly could move it there following the procedure of hands-on 2, but that would not be smart.
+> Let's assume we wanted the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) to be spawned in the position BB-8 used to be, we certainly could move it there following the procedure of hands-on 2, but that would not be smart.
 In fact, we can simply specify the translation field directly in the string!
 Replace the string `"Nao { }"` with `"Nao { translation 2.5 0 0.334 }"` and it will spawn exactly at that location.
 It does not stop there, in the same fashion we could define its `controller` parameter, or the `cameraWidth` or any other of its parameters in the same fashion.
@@ -560,23 +559,23 @@ Add the following code in `CODE PLACEHOLDER 2`.
 > if (i == 10)
 >   bb8Node.remove();
 > ```
-After 10 time steps, [BB-8](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/sphero/bb8/protos/BB-8.proto) will be removed from the scene.
-Now, let's instead add the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot after 20 time steps.
+After 10 time steps, [BB-8](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/sphero/bb8/protos/BB-8.proto) will be removed from the scene.
+Now, let's instead add the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot after 20 time steps.
 In order to add a node, we must know where we wish to spawn it in the scene tree.
 Should it be added at the top level of the scene tree? Should it inserted as a field of a another node?
 These questions will change how the node will be inserted and which supervisor function needs to be used, but the constant factor among them is that we need a reference to this position.
-In this context, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot will be added at the last position in the scene tree, where BB-8 used to appear.
-First of all, we need to declare the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) to Webots as in importable PROTO for the world we created.
+In this context, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot will be added at the last position in the scene tree, where BB-8 used to appear.
+First of all, we need to declare the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) to Webots as in importable PROTO for the world we created.
 To proceed, click on the `IMPORTABLE EXTERNPROTO` button located at the top of the scene tree.
 The field editor, located below the scene tree, should display an `IMPORTABLE EXTERNPROTO` pane with a button named "Insert new".
-Click this button and select the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot from the `PROTO nodes (Webots Projects)` section.
+Click this button and select the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot from the `PROTO nodes (Webots Projects)` section.
 Press the "Insert" button.
-If you hover the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) item that appeared below the "Insert new" button, you will see in the tooltip the URL from where it is downloaded.
+If you hover the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) item that appeared below the "Insert new" button, you will see in the tooltip the URL from where it is downloaded.
 Save the world file, so that this information is stored.
 
 > Although not apparent, the scene tree is in fact a [Group](../reference/group.md) node, and each of the objects in the scene tree like `WorldInfo`, `Viewpoint`, `TexturedBackground` and so forth are nothing more than nodes defined as its children.
 We refer to this [Group](../reference/group.md) node containing everything as the `root` node.
-In order to insert the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot, the reference we require is actually a reference to the `children` field of the `root` node.
+In order to insert the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot, the reference we require is actually a reference to the `children` field of the `root` node.
 In the spot marked by `CODE PLACEHOLDER 1`, the following code allows to get this reference.
 > ```java
 > Node rootNode = robot.getRoot();
@@ -586,7 +585,7 @@ To spawn a node you should use the supervisor function [`importMFNodeFromString`
 The "MFNode" and "sf_node" components in the name of these functions specify what is the type of the node where the objects is inserted *into*.
 "MFNode" stands for multi-field node whereas "SFNode" stands for single-field node.
 
-> As previously mentioned, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) should be added to the `children` field of the `root` node, and as you might guess, this `children` field is of type multi-field.
+> As previously mentioned, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) should be added to the `children` field of the `root` node, and as you might guess, this `children` field is of type multi-field.
 
 > Let's add it from string after 20 time steps, add the following snippet in `CODE PLACEHOLDER 2`:
 > ```java
@@ -596,9 +595,9 @@ The "MFNode" and "sf_node" components in the name of these functions specify wha
 The "-1" specifies in which position we wish to insert the node, in this case, to insert it at the last position.
 `"Nao { }"` is a string that describes what we wish to spawn.
 The way the object is described is by using the VRML97 format, this is the format used in the world files as well.
-After 20 timesteps, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot will spawn in the middle of the scene.
+After 20 timesteps, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot will spawn in the middle of the scene.
 
-> Let's assume we wanted the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) to be spawned in the position BB-8 used to be, we certainly could move it there following the procedure of hands-on 2, but that would not be smart.
+> Let's assume we wanted the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) to be spawned in the position BB-8 used to be, we certainly could move it there following the procedure of hands-on 2, but that would not be smart.
 In fact, we can simply specify the translation field directly in the string!
 Replace the string `"Nao { }"` with `"Nao { translation 2.5 0.334 }"` and it will spawn exactly at that location.
 It does not stop there, in the same fashion we could define its `controller` parameter, or the `cameraWidth` or any other of its parameters in the same fashion.
@@ -616,23 +615,23 @@ Add the following code in `CODE PLACEHOLDER 2`.
 >   wb_supervisor_node_remove(bb8_node);
 > end
 > ```
-After 10 time steps, [BB-8](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/sphero/bb8/protos/BB-8.proto) will be removed from the scene.
-Now, let's instead add the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot after 20 time steps.
+After 10 time steps, [BB-8](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/sphero/bb8/protos/BB-8.proto) will be removed from the scene.
+Now, let's instead add the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot after 20 time steps.
 In order to add a node, we must know where we wish to spawn it in the scene tree.
 Should it be added at the top level of the scene tree? Should it inserted as a field of a another node?
 These questions will change how the node will be inserted and which supervisor function needs to be used, but the constant factor among them is that we need a reference to this position.
-In this context, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot will be added at the last position in the scene tree, where BB-8 used to appear.
-First of all, we need to declare the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) to Webots as in importable PROTO for the world we created.
+In this context, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot will be added at the last position in the scene tree, where BB-8 used to appear.
+First of all, we need to declare the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) to Webots as in importable PROTO for the world we created.
 To proceed, click on the `IMPORTABLE EXTERNPROTO` button located at the top of the scene tree.
 The field editor, located below the scene tree, should display an `IMPORTABLE EXTERNPROTO` pane with a button named "Insert new".
-Click this button and select the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot from the `PROTO nodes (Webots Projects)` section.
+Click this button and select the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot from the `PROTO nodes (Webots Projects)` section.
 Press the "Insert" button.
-If you hover the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) item that appeared below the "Insert new" button, you will see in the tooltip the URL from where it is downloaded.
+If you hover the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) item that appeared below the "Insert new" button, you will see in the tooltip the URL from where it is downloaded.
 Save the world file, so that this information is stored.
 
 > Although not apparent, the scene tree is in fact a [Group](../reference/group.md) node, and each of the objects in the scene tree like `WorldInfo`, `Viewpoint`, `TexturedBackground` and so forth are nothing more than nodes defined as its children.
 We refer to this [Group](../reference/group.md) node containing everything as the `root` node.
-In order to insert the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot, the reference we require is actually a reference to the `children` field of the `root` node.
+In order to insert the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot, the reference we require is actually a reference to the `children` field of the `root` node.
 In the spot marked by `CODE PLACEHOLDER 1`, the following code allows to get this reference.
 > ```matlab
 > root_node = wb_supervisor_node_get_root()
@@ -642,7 +641,7 @@ To spawn a node you should use the supervisor function [`wb_supervisor_field_imp
 The "mf_node" and "sf_node" component in the name of these functions specify what is the type of the node where the objects is inserted *into*.
 "mf_node" stands for multi-field node whereas "sf_node" stands for single-field node.
 
-> As previously mentioned, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) should be added to the `children` field of the `root` node, and as you might guess, this `children` field is of type multi-field.
+> As previously mentioned, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) should be added to the `children` field of the `root` node, and as you might guess, this `children` field is of type multi-field.
 
 > Let's add it from string after 20 time steps, add the following snippet in `CODE PLACEHOLDER 2`:
 > ```matlab
@@ -653,9 +652,9 @@ The "mf_node" and "sf_node" component in the name of these functions specify wha
 The "-1" specifies in which position we wish to insert the node, in this case, to insert it at the last position.
 `"Nao { }"` is a string that describes what we wish to spawn.
 The way the object is described is by using the VRML97 format, this is the format used in the world files as well.
-After 20 timesteps, the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot will spawn in the middle of the scene.
+After 20 timesteps, the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot will spawn in the middle of the scene.
 
-> Let's assume we wanted the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) to be spawned in the position BB-8 used to be, we certainly could move it there following the procedure of hands-on 2, but that would not be smart.
+> Let's assume we wanted the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) to be spawned in the position BB-8 used to be, we certainly could move it there following the procedure of hands-on 2, but that would not be smart.
 In fact, we can simply specify the translation field directly in the string!
 Replace the string `"Nao { }"` with `"Nao { translation 2.5 0 0.334 }"` and it will spawn exactly at that location.
 It does not stop there, in the same fashion we could define its `controller` parameter, or the `cameraWidth` or any other of its parameters in the same fashion.
@@ -680,7 +679,7 @@ In this section, we will use the acquired knowledge to spawn a ball, and track i
 
 > **Hands-on #4**:
 We need to use the [`wb_supervisor_field_import_mf_node_from_string`](../reference/supervisor.md#wb_supervisor_field_import_mf_node_from_string) function to spawn the ball at location `0 1 1`, and since we are at it, let us get a reference to this node and to the `color` field of the `Ball`.
-But first, we have to declare the [Ball](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) as an `IMPORTABLE EXTERNPROTO` as we did it previously for the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot. Once done, in `CODE PLACEHOLDER 1` add:
+But first, we have to declare the [Ball](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) as an `IMPORTABLE EXTERNPROTO` as we did it previously for the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot. Once done, in `CODE PLACEHOLDER 1` add:
 > ```c
 > wb_supervisor_field_import_mf_node_from_string(children_field, -1, "DEF BALL Ball { translation 0 1 1 }");
 > WbNodeRef ball_node = wb_supervisor_node_get_from_def("BALL");
@@ -708,7 +707,7 @@ Since the ball has a radius of 0.2, we can change the `color` field when the "Y"
 %tab "C++"
 > **Hands-on #4**:
 We need to use the [`wb_supervisor_field_import_mf_node_from_string`](../reference/supervisor.md#wb_supervisor_field_import_mf_node_from_string) function to spawn the ball at location `0 1 1`, and since we are at it, let us get a reference to this node and to the `color` field of the `Ball`.
-But first, we have to declare the [Ball](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) as an `IMPORTABLE EXTERNPROTO` as we did it previously for the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot. Once done, in `CODE PLACEHOLDER 1` add:
+But first, we have to declare the [Ball](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) as an `IMPORTABLE EXTERNPROTO` as we did it previously for the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot. Once done, in `CODE PLACEHOLDER 1` add:
 > ```cpp
 > childrenField->importMFNodeFromString(-1, "DEF BALL Ball { translation 0 1 1 }");
 > Node *ballNode = robot->getFromDef("BALL");
@@ -735,7 +734,7 @@ Since the ball has a radius of 0.2, we can change the `color` field when the "Y"
 %tab "Python"
 > **Hands-on #4**:
 We need to use the [`wb_supervisor_field_import_mf_node_from_string`](../reference/supervisor.md#wb_supervisor_field_import_mf_node_from_string) function to spawn the ball at location `0 1 1`, and since we are at it, let us get a reference to this node and to the `color` field of the `Ball`.
-But first, we have to declare the [Ball](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) as an `IMPORTABLE EXTERNPROTO` as we did it previously for the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot. Once done, in `CODE PLACEHOLDER 1` add:
+But first, we have to declare the [Ball](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) as an `IMPORTABLE EXTERNPROTO` as we did it previously for the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot. Once done, in `CODE PLACEHOLDER 1` add:
 > ```python
 > children_field.importMFNodeFromString(-1, 'DEF BALL Ball { translation 0 1 1 }')
 > ball_node = robot.getFromDef('BALL')
@@ -762,7 +761,7 @@ Since the ball has a radius of 0.2, we can change the `color` field when the "Y"
 %tab "Java"
 > **Hands-on #4**:
 We need to use the [`wb_supervisor_field_import_mf_node_from_string`](../reference/supervisor.md#wb_supervisor_field_import_mf_node_from_string) function to spawn the ball at location `0 1 1`, and since we are at it, let us get a reference to this node and to the `color` field of the `Ball`.
-But first, we have to declare the [Ball](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) as an `IMPORTABLE EXTERNPROTO` as we did it previously for the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot. Once done, in `CODE PLACEHOLDER 1` add:
+But first, we have to declare the [Ball](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) as an `IMPORTABLE EXTERNPROTO` as we did it previously for the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot. Once done, in `CODE PLACEHOLDER 1` add:
 > ```java
 > childrenField.importMFNodeFromString(-1, "DEF BALL Ball { translation 0 1 1 }");
 > Node ballNode = robot.getFromDef("BALL");
@@ -790,7 +789,7 @@ Since the ball has a radius of 0.2, we can change the `color` field when the "Y"
 %tab "MATLAB"
 > **Hands-on #4**:
 We need to use the [`wb_supervisor_field_import_mf_node_from_string`](../reference/supervisor.md#wb_supervisor_field_import_mf_node_from_string) function to spawn the ball at location `0 1 1`, and since we are at it, let us get a reference to this node and to the `color` field of the `Ball`.
-But first, we have to declare the [Ball](https://webots.cloud/run?url={{ url.github_tree }}/projects/objects/balls/protos/Ball.proto) as an `IMPORTABLE EXTERNPROTO` as we did it previously for the [Nao](https://webots.cloud/run?url={{ url.github_tree }}/projects/robots/softbank/nao/protos/Nao.proto) robot. Once done, in `CODE PLACEHOLDER 1` add:
+But first, we have to declare the [Ball](https://webots.cloud/run?url={{ url.github_blob }}/projects/objects/balls/protos/Ball.proto) as an `IMPORTABLE EXTERNPROTO` as we did it previously for the [Nao](https://webots.cloud/run?url={{ url.github_blob }}/projects/robots/softbank/nao/protos/Nao.proto) robot. Once done, in `CODE PLACEHOLDER 1` add:
 > ```matlab
 > wb_supervisor_field_import_mf_node_from_string(children_field, -1, 'DEF BALL Ball { translation 0 1 1 }');
 > ball_node = wb_supervisor_node_get_from_def('BALL');
@@ -830,10 +829,10 @@ Here you can find the complete code of the controller.
 #include <webots/supervisor.h>
 #include <stdio.h>
 
-#define TIME_STEP 32
-
 int main(int argc, char **argv) {
   wb_robot_init();
+
+  const int time_step = (int) wb_robot_get_basic_time_step();
 
   // [CODE PLACEHOLDER 1]
   WbNodeRef bb8_node = wb_supervisor_node_get_from_def("BB-8");
@@ -847,7 +846,7 @@ int main(int argc, char **argv) {
   WbFieldRef color_field = wb_supervisor_node_get_field(ball_node, "color");
 
   int i = 0;
-  while (wb_robot_step(TIME_STEP) != -1) {
+  while (wb_robot_step(time_step) != -1) {
     // [CODE PLACEHOLDER 2]
     if (i == 0) {
       const double new_value[3] = {2.5, 0, 0};
@@ -884,14 +883,13 @@ int main(int argc, char **argv) {
 ```cpp
 #include <webots/Supervisor.hpp>
 
-#define TIME_STEP 32
-
 // All the webots classes are defined in the "webots" namespace
 using namespace webots;
 
 int main(int argc, char **argv) {
+  Supervisor *robot = new Supervisor();  // create Supervisor instance
 
-  Supervisor *robot = new Supervisor(); // create Supervisor instance
+  int timeStep = (int)robot->getBasicTimeStep();
 
   // [CODE PLACEHOLDER 1]
   Node *bb8Node = robot->getFromDef("BB-8");
@@ -905,7 +903,7 @@ int main(int argc, char **argv) {
   Field *colorField = ballNode->getField("color");
 
   int i = 0;
-  while (robot->step(TIME_STEP) != -1) {
+  while (robot->step(timeStep) != -1) {
     // [CODE PLACEHOLDER 2]
     if (i == 0) {
       const double newValue[3] = {2.5, 0, 0};
@@ -943,9 +941,9 @@ int main(int argc, char **argv) {
 ```python
 from controller import Supervisor
 
-TIME_STEP = 32
-
 robot = Supervisor()  # create Supervisor instance
+
+timeStep = int(robot.getBasicTimeStep())
 
 # [CODE PLACEHOLDER 1]
 bb8_node = robot.getFromDef('BB-8')
@@ -959,7 +957,7 @@ ball_node = robot.getFromDef('BALL')
 color_field = ball_node.getField('color')
 
 i = 0
-while robot.step(TIME_STEP) != -1:
+while robot.step(timeStep) != -1:
   # [CODE PLACEHOLDER 2]
   if (i == 0):
     new_value = [2.5, 0, 0]
@@ -992,10 +990,9 @@ import com.cyberbotics.webots.controller.Field;
 public class SupervisorController {
 
   public static void main(String[] args) {
+    Supervisor robot = new Supervisor();  // create Supervisor instance
 
-    int TIME_STEP = 32;
-
-    Supervisor robot = new Supervisor(); // create Supervisor instance
+    int timeStep = (int) robot.getBasicTimeStep();
 
     // [CODE PLACEHOLDER 1]
     Node bb8Node = robot.getFromDef("BB-8");
@@ -1009,7 +1006,7 @@ public class SupervisorController {
     Field colorField = ballNode.getField("color");
 
     int i = 0;
-    while (robot.step(TIME_STEP) != -1) {
+    while (robot.step(timeStep) != -1) {
       // [CODE PLACEHOLDER 2]
       if (i == 0) {
         double newValue[] = {2.5, 0, 0};
@@ -1042,7 +1039,7 @@ public class SupervisorController {
 ```matlab
 function supervisor_controller
 
-TIME_STEP = 32;
+TIME_STEP = wb_robot_get_basic_time_step();
 
 % [CODE PLACEHOLDER 1]
 bb8_node = wb_supervisor_node_get_from_def('BB-8');

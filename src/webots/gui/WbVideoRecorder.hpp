@@ -1,4 +1,4 @@
-// Copyright 1996-2023 Cyberbotics Ltd.
+// Copyright 1996-2024 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -37,7 +37,7 @@ public:
 
   static int displayRefresh() { return cDisplayRefresh; }
 
-  void setScreenPixelRatio(int ratio) { mScreenPixelRatio = ratio; }
+  void setScreenPixelRatio(double ratio) { mScreenPixelRatio = ratio; }
 
   // initialize recording parameters by GUI
   bool initRecording(WbSimulationView *view, double basicTimeStep);
@@ -72,7 +72,7 @@ private:
   int mLastFileNumber;
 
   QSize mVideoResolution;
-  int mScreenPixelRatio;
+  double mScreenPixelRatio;
   int mVideoQuality;
   double mVideoAcceleration;
   bool mShowCaption;

@@ -1,4 +1,4 @@
-// Copyright 1996-2023 Cyberbotics Ltd.
+// Copyright 1996-2024 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -17,14 +17,14 @@
 #include "WbDownloadManager.hpp"
 #include "WbDownloader.hpp"
 #include "WbNetwork.hpp"
-#include "WbStandardPaths.hpp"
 #include "WbUrl.hpp"
 
 #include <QtCore/QDir>
 #include <QtCore/QRegularExpression>
 
-WbProtoTreeItem::WbProtoTreeItem(const QString &url, WbProtoTreeItem *parent, bool importable) :
+WbProtoTreeItem::WbProtoTreeItem(const QString &url, WbProtoTreeItem *parent, bool importable, const QString &declarationUrl) :
   mUrl(url),
+  mDeclarationUrl(declarationUrl),
   mParent(parent),
   mImportable(importable),
   mIsReady(false),
@@ -99,7 +99,8 @@ void WbProtoTreeItem::parseItem() {
         continue;
       }
 
-      WbProtoTreeItem *child = new WbProtoTreeItem(subProtoUrl, this, hasImportableKeyword);
+      // cppcheck-suppress constVariablePointer
+      WbProtoTreeItem *child = new WbProtoTreeItem(subProtoUrl, this, hasImportableKeyword, subProto);
       mChildren.append(child);
     }
   }
@@ -126,12 +127,15 @@ void WbProtoTreeItem::download() {
     return;
   }
 
+  if (WbUrl::isHomeUrl(mUrl))
+    mUrl = WbUrl::resolveUrl(mUrl);
+
   if (WbUrl::isLocalUrl(mUrl)) {
     // note: this condition should only be possible in development mode when loading an old world since, during the
     // compilation, proto-list.xml urls will be local (webots://) and will be loaded as such by the backwards compatibility
     // mechanism; under any other circumstance, the on-the-fly URL manufacturing logic will convert any 'webots://' urls to
     // remote ones
-    mUrl = QDir::cleanPath(mUrl.replace("webots://", WbStandardPaths::webotsHomePath()));
+    mUrl = QDir::cleanPath(WbUrl::webotsUrlToLocalPath(mUrl));
   }
 
   if (WbUrl::isWeb(mUrl)) {
@@ -163,7 +167,7 @@ void WbProtoTreeItem::downloadUpdate() {
 
 void WbProtoTreeItem::readyCheck() {
   mIsReady = true;
-  foreach (WbProtoTreeItem *subProto, mChildren)
+  foreach (const WbProtoTreeItem *subProto, mChildren)
     mIsReady = mIsReady && subProto->isReady();
 
   if (mIsReady) {
@@ -199,6 +203,7 @@ void WbProtoTreeItem::generateSessionProtoList(QStringList &sessionList) {
 
 void WbProtoTreeItem::insert(const QString &url) {
   // since the insert function is used to inject missing declarations, by default they have to be considered as non-importable
+  // cppcheck-suppress constVariablePointer
   WbProtoTreeItem *child = new WbProtoTreeItem(url, this, false);
   mChildren.append(child);
 }

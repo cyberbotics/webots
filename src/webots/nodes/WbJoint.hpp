@@ -1,4 +1,4 @@
-// Copyright 1996-2023 Cyberbotics Ltd.
+// Copyright 1996-2024 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -34,7 +34,7 @@ class WbJoint : public WbBasicJoint {
   Q_OBJECT
 
 public:
-  virtual ~WbJoint();
+  virtual ~WbJoint() override;
 
   void downloadAssets() override;
   void preFinalize() override;
@@ -70,6 +70,10 @@ public slots:
 
 protected:
   void writeExport(WbWriter &writer) const override;
+  // URDF: frame of the joint at its zero position, also stores the offset of the child link in the writer
+  // returns false with a warning if the joint cannot be exported
+  bool computeUrdfJointFrame(WbWriter &writer, const WbNode *parentRoot, WbVector3 &translation, WbVector3 &rotationAxis,
+                             WbVector3 &eulerRotation) const;
 
   WbJoint(const QString &modelName, WbTokenizer *tokenizer = NULL);
   WbJoint(const WbJoint &other);

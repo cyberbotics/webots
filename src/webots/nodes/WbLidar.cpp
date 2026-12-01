@@ -1,4 +1,4 @@
-// Copyright 1996-2023 Cyberbotics Ltd.
+// Copyright 1996-2024 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@
 #include "../../controller/c/messages.h"
 
 #include <QtCore/QDataStream>
+#include <QtCore/QVector>
 
 #include <wren/config.h>
 #include <wren/dynamic_mesh.h>
@@ -242,7 +243,7 @@ void WbLidar::exportNodeSubNodes(WbWriter &writer) const {
   if (writer.isWebots() || writer.isUrdf())
     return;
 
-  WbSolid *s = solidEndPoint();
+  const WbSolid *s = solidEndPoint();
   if (s)
     s->write(writer);
 }
@@ -362,7 +363,8 @@ void WbLidar::copyAllLayersToMemoryMappedFile() {
     maxWidth = ((double)w / 2.0) * (1.0 + ratio);
 
     double tmpAngle =
-      (fabs(mPreviousRotatingAngle / (2.0 * M_PI)) - floor(fabs(mPreviousRotatingAngle / (2.0 * M_PI)))) * (2.0 * M_PI);
+      (fabs((mPreviousRotatingAngle - M_PI) / (2.0 * M_PI)) - floor(fabs((mPreviousRotatingAngle - M_PI) / (2.0 * M_PI)))) *
+      (2.0 * M_PI);
     if (tmpAngle < 0)
       tmpAngle += 2.0 * M_PI;
     widthOffset = resolution * (tmpAngle / (2.0 * M_PI));
@@ -383,7 +385,7 @@ void WbLidar::copyAllLayersToMemoryMappedFile() {
         memcpy(data + (i + 1) * resolution + minWidth + widthOffset, mTemporaryImage + width() * (int)(i * skip) + minWidth,
                sizeof(float) * abs(minWidth + widthOffset));
         memcpy(data + i * resolution, mTemporaryImage + width() * (int)(i * skip) - widthOffset,
-               sizeof(float) * (maxWidth + widthOffset));
+               sizeof(float) * abs(maxWidth + widthOffset));
       }
     }
   }
@@ -423,10 +425,11 @@ void WbLidar::updatePointCloud(int minWidth, int maxWidth) {
   const double cosPhi0 = cos(phi0);
   const double sinPhi0 = sin(phi0);
 
-  const double dtheta = mIsActuallyRotating ? (-2 * M_PI / (double)resolution) : (-actualFieldOfView() / (w - 1.0));
+  const double dtheta = mIsActuallyRotating ? (-2 * M_PI / (double)resolution) : (-actualFieldOfView() / w);
   const double cosdTheta = cos(dtheta);
   const double sindTheta = sin(dtheta);
-  const double theta0 = mIsActuallyRotating ? (minWidth * dtheta) : (actualFieldOfView() / 2 + minWidth * dtheta);
+  const double theta0 =
+    mIsActuallyRotating ? minWidth * dtheta - M_PI : actualFieldOfView() / 2 + minWidth * dtheta + dtheta / 2;
   const double cosTheta0 = cos(theta0);
   const double sinTheta0 = sin(theta0);
 
@@ -607,7 +610,7 @@ void WbLidar::applyFrustumToWren() {
 
   const int intermediatePointsNumber = floor(fovH / 0.2);
   const int vertexCount = 4 * actualNumberOfLayers() * (intermediatePointsNumber + 3);
-  float vertices[3 * vertexCount];
+  QVector<float> vertices(3 * vertexCount);
 
   for (int layer = 0; layer < actualNumberOfLayers(); ++layer) {
     double vAngle = 0;
@@ -615,19 +618,19 @@ void WbLidar::applyFrustumToWren() {
       vAngle = fovV / 2.0 - ((int)layer / ((int)actualNumberOfLayers() - 1.0)) * fovV + mTiltAngle->value();
     const double cosV = cos(vAngle);
     const double sinV = sin(vAngle);
-    pushVertex(vertices, i++, 0, 0, 0);
+    pushVertex(vertices.data(), i++, 0, 0, 0);
     // min range
     for (int j = 0; j < intermediatePointsNumber + 2; ++j) {
       const double tmpHAngle = fovH / 2.0 - fovH * j / (intermediatePointsNumber + 1);
       const double x = n * cos(tmpHAngle) * cosV;
       const double y = n * sin(tmpHAngle) * cosV;
       const double z = n * sinV;
-      pushVertex(vertices, i++, x, y, z);
-      pushVertex(vertices, i++, x, y, z);
+      pushVertex(vertices.data(), i++, x, y, z);
+      pushVertex(vertices.data(), i++, x, y, z);
     }
 
-    pushVertex(vertices, i++, 0, 0, 0);
-    pushVertex(vertices, i++, 0, 0, 0);
+    pushVertex(vertices.data(), i++, 0, 0, 0);
+    pushVertex(vertices.data(), i++, 0, 0, 0);
 
     // max range
     for (int j = 0; j < intermediatePointsNumber + 2; ++j) {
@@ -635,13 +638,13 @@ void WbLidar::applyFrustumToWren() {
       const double x = f * cos(tmpHAngle) * cosV;
       const double y = f * sin(tmpHAngle) * cosV;
       const double z = f * sinV;
-      pushVertex(vertices, i++, x, y, z);
-      pushVertex(vertices, i++, x, y, z);
+      pushVertex(vertices.data(), i++, x, y, z);
+      pushVertex(vertices.data(), i++, x, y, z);
     }
-    pushVertex(vertices, i++, 0, 0, 0);
+    pushVertex(vertices.data(), i++, 0, 0, 0);
   }
 
-  mFrustumMesh = wr_static_mesh_line_set_new(vertexCount, vertices, NULL);
+  mFrustumMesh = wr_static_mesh_line_set_new(vertexCount, vertices.constData(), NULL);
   wr_renderable_set_mesh(mFrustumRenderable, WR_MESH(mFrustumMesh));
   wr_node_set_visible(WR_NODE(mFrustumRenderable), true);
 }
@@ -722,10 +725,12 @@ void WbLidar::updateMinRange() {
   if (mMinRange->value() >= mMaxRange->value()) {
     parsingWarn(tr("'minRange' is greater or equal to 'maxRange'. Setting 'maxRange' to %1.").arg(mMinRange->value() + 1.0));
     mMaxRange->setValue(mMinRange->value() + 1.0);
-    return;
   }
 
   mNeedToConfigure = true;
+
+  if (hasBeenSetup())
+    applyMinRangeToWren();
 
   if (areWrenObjectsInitialized())
     applyFrustumToWren();
@@ -751,8 +756,8 @@ void WbLidar::updateMaxRange() {
 void WbLidar::updateFieldOfView() {
   WbAbstractCamera::updateFieldOfView();
 
-  // warn in case of width modification after the setup
-  if (hasBeenSetup())
+  // warn in case of field of view modification after the setup
+  if (hasBeenSetup() && mFieldOfView->value() != mActualFieldOfView)
     warn(tr(
       "'fieldOfView' has been modified. This modification will be taken into account after saving and reloading the world."));
 }
@@ -927,6 +932,10 @@ void WbLidar::applyResolutionToWren() {
   mWrenCamera->setRangeResolution(mResolution->value());
 }
 
+void WbLidar::applyMinRangeToWren() {
+  mWrenCamera->setMinRange(mMinRange->value());
+}
+
 void WbLidar::applyMaxRangeToWren() {
   mWrenCamera->setMaxRange(mMaxRange->value());
 }
@@ -1003,7 +1012,7 @@ void WbLidar::attachResizeManipulator() {
 
 void WbLidar::detachResizeManipulator() const {
   WbAbstractCamera::detachResizeManipulator();
-  WbSolid *s = solidEndPoint();
+  const WbSolid *s = solidEndPoint();
   if (s)
     s->detachResizeManipulator();
 }

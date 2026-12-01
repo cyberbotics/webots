@@ -1,4 +1,4 @@
-// Copyright 1996-2023 Cyberbotics Ltd.
+// Copyright 1996-2024 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -28,14 +28,15 @@ class WbProtoTreeItem;
 class WbProtoTreeItem : public QObject {
   Q_OBJECT
 public:
-  WbProtoTreeItem(const QString &url, WbProtoTreeItem *parent, bool importable);
+  WbProtoTreeItem(const QString &url, WbProtoTreeItem *parent, bool importable, const QString &declarationUrl = QString());
   ~WbProtoTreeItem();
 
   const QString &name() const { return mName; }
   const QString &url() const { return mUrl; }
+  const QString &declarationUrl() const { return mDeclarationUrl; }
   const QStringList &error() const { return mError; }
   const WbProtoTreeItem *parent() const { return mParent; }
-  const QList<WbProtoTreeItem *> children() const { return mChildren; }
+  const QList<WbProtoTreeItem *> &children() const { return mChildren; }
   bool isImportable() const { return mImportable; }
   void setImportable(bool value) { mImportable = value; }
 
@@ -52,6 +53,7 @@ protected slots:
 
 private:
   QString mUrl;
+  QString mDeclarationUrl;
   WbProtoTreeItem *mParent;
   bool mImportable;
   bool mIsReady;

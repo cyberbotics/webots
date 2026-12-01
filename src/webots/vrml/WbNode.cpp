@@ -1,4 +1,4 @@
-// Copyright 1996-2023 Cyberbotics Ltd.
+// Copyright 1996-2024 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@
 #include "WbNetwork.hpp"
 #include "WbNodeFactory.hpp"
 #include "WbNodeModel.hpp"
+#include "WbNodeProtoInfo.hpp"
 #include "WbNodeReader.hpp"
 #include "WbParser.hpp"
 #include "WbProject.hpp"
@@ -200,6 +201,8 @@ WbNode::WbNode(const WbNode &other) :
   if (other.mProto) {
     mProto = other.mProto;
     mProto->ref();
+    foreach (const WbNodeProtoInfo *protoInfo, other.mProtoParents)
+      mProtoParents << new WbNodeProtoInfo(*protoInfo);
   }
 
   // do not redirect fields of DEF node descendant even if included in a PROTO parameter
@@ -207,7 +210,7 @@ WbNode::WbNode(const WbNode &other) :
     mHasUseAncestor = true;
 
   // copy fields
-  foreach (WbField *f, other.fields()) {
+  foreach (const WbField *f, other.fields()) {
     WbField *copy = new WbField(*f, this);
     mFields.append(copy);
     connect(copy, &WbField::valueChanged, this, &WbNode::notifyFieldChanged);
@@ -215,15 +218,31 @@ WbNode::WbNode(const WbNode &other) :
 
   // copy parameters
   if (other.mProto) {
-    foreach (WbField *parameter, other.parameters()) {
+    foreach (const WbField *parameter, other.parameters()) {
       WbField *copy = new WbField(*parameter, this);
       mParameters.append(copy);
       connect(copy, &WbField::valueChanged, this, &WbNode::notifyParameterChanged);
+
+      // Redirect field references in proto info
+      foreach (WbNodeProtoInfo *protoInfo, mProtoParents)
+        protoInfo->redirectFields(parameter, copy);
     }
 
     // connect fields to PROTO parameters
     foreach (WbField *parameter, mParameters)
       redirectAliasedFields(parameter, this);
+
+    // copy internal PROTO parameters
+    foreach (const WbField *parameter, other.mInternalProtoParameters) {
+      WbField *copy = new WbField(*parameter, this);
+      mInternalProtoParameters << copy;
+
+      // No need to connect any of these. They can only be changed by regenerating the proto
+
+      // Redirect field references in proto info
+      foreach (WbNodeProtoInfo *protoInfo, mProtoParents)
+        protoInfo->redirectFields(parameter, copy);
+    }
   }
 
   gParent = parentNode();
@@ -231,6 +250,7 @@ WbNode::WbNode(const WbNode &other) :
 
 WbNode::~WbNode() {
   mIsBeingDeleted = true;
+  emit isBeingDestroyed(this);
 
   // Delete fields backwards to always delete USE nodes before DEF nodes
   int n = mFields.size() - 1;
@@ -242,6 +262,11 @@ WbNode::~WbNode() {
     n = mParameters.size() - 1;
     for (int i = n; i >= 0; --i)
       delete mParameters[i];
+    n = mInternalProtoParameters.size() - 1;
+    for (int i = n; i >= 0; --i)
+      delete mInternalProtoParameters[i];
+    foreach (WbNodeProtoInfo *protoInfo, mProtoParents)
+      delete protoInfo;
     mProto->unref();
   }
 
@@ -523,7 +548,7 @@ WbField *WbNode::parentFieldAndIndex(int &index, bool internal) const {
 }
 
 WbValue *WbNode::findValue(const QString &fieldName) const {
-  foreach (WbField *const f, mFields) {
+  foreach (const WbField *const f, mFields) {
     if (fieldName == f->name())
       return f->value();
   }
@@ -682,7 +707,7 @@ void WbNode::notifyFieldChanged() {
       if (index >= 0) {
         WbNode *parent = NULL;
         // apply changes to the same field in each USE node
-        foreach (WbNode *const useNode, n->mUseNodes) {
+        foreach (const WbNode *const useNode, n->mUseNodes) {
           WbField *const subField = useNode->findSubField(index, parent);
           if (!subField || subField->type() != f->type() || subField->name() != f->name())
             continue;
@@ -722,7 +747,7 @@ int WbNode::findSubFieldIndex(const WbField *const searched) const {
   int count = 0;
   QList<WbNode *> list(subNodes(true, true, false));
   list.prepend(const_cast<WbNode *>(this));
-  foreach (WbNode *const node, list) {
+  foreach (const WbNode *const node, list) {
     foreach (const WbField *const f, node->mFields) {
       if (f == searched)
         return count;
@@ -749,8 +774,6 @@ WbField *WbNode::findSubField(int index, WbNode *&parent) const {
 }
 
 void WbNode::validate(const WbNode *upperNode, const WbField *upperField, bool isInBoundingObject) const {
-  if (isUseNode())
-    return;
   const WbNode *parent = upperNode == NULL ? this : upperNode;
   const QList<WbField *> fieldsToBeValidated =
     upperField ? (QList<WbField *>() << const_cast<WbField *>(upperField)) : fields();
@@ -761,7 +784,7 @@ void WbNode::validate(const WbNode *upperNode, const WbField *upperField, bool i
     if (sfnode) {
       if (f->name() == "boundingObject")
         isInBoundingObject = true;
-      WbNode *child = sfnode->value();
+      const WbNode *child = sfnode->value();
       if (child) {
         QString errorMessage;
         if (!WbNodeFactory::instance()->validateExistingChildNode(f, child, parent, isInBoundingObject, errorMessage)) {
@@ -791,7 +814,7 @@ void WbNode::validate(const WbNode *upperNode, const WbField *upperField, bool i
       }
     } else if (mfnode) {
       for (int i = 0; i < mfnode->size(); ++i) {
-        WbNode *child = mfnode->item(i);
+        const WbNode *child = mfnode->item(i);
         QString errorMessage;
         if (!WbNodeFactory::instance()->validateExistingChildNode(f, child, parent, isInBoundingObject, errorMessage)) {
           bool emptyErrorMessage = errorMessage.isEmpty();
@@ -850,7 +873,7 @@ void WbNode::readFields(WbTokenizer *tokenizer, const QString &worldPath) {
         tokenizer->skipToken("IS");
         const QString &alias = tokenizer->nextWord();
         bool exists = false;
-        foreach (WbField *p, *(gProtoParameterList.last()->params)) {
+        foreach (const WbField *p, *(gProtoParameterList.last()->params)) {
           if (p->name() == alias) {
             exists = true;
             break;
@@ -889,7 +912,7 @@ QList<std::pair<WbNode *, int>> *WbNode::externalUseNodesPositionsInWrite() {
 }
 
 void WbNode::writeParameters(WbWriter &writer) const {
-  foreach (WbField *parameter, parameters())
+  foreach (const WbField *parameter, parameters())
     parameter->write(writer);
 }
 
@@ -931,7 +954,7 @@ void WbNode::write(WbWriter &writer) const {
     }
     return;
   }
-  if (writer.isX3d() || (writer.isProto() && (!writer.rootNode() || this == writer.rootNode() ||
+  if (writer.isW3d() || (writer.isProto() && (!writer.rootNode() || this == writer.rootNode() ||
                                               WbVrmlNodeUtilities::findContainingProto(this) ==
                                                 WbVrmlNodeUtilities::findContainingProto(writer.rootNode())))) {
     writeExport(writer);
@@ -966,7 +989,7 @@ void WbNode::write(WbWriter &writer) const {
   if (isProtoInstance())
     writeParameters(writer);
   else
-    foreach (WbField *f, fields())
+    foreach (const WbField *f, fields())
       if (!f->isDeprecated())
         f->write(writer);
 
@@ -1054,7 +1077,7 @@ const QString WbNode::urdfName() const {
 }
 
 bool WbNode::exportNodeHeader(WbWriter &writer) const {
-  if (writer.isX3d())  // actual export is done in WbBaseNode
+  if (writer.isW3d())  // actual export is done in WbBaseNode
     return false;
   else if (writer.isUrdf()) {
     if (gUrdfCurrentNode == this) {
@@ -1086,29 +1109,27 @@ void WbNode::exportNodeFields(WbWriter &writer) const {
   if (writer.isUrdf())
     return;
 
-  foreach (WbField *f, fields()) {
-    if (!f->isDeprecated() && ((f->isVrml() || writer.isProto()) && f->singleType() != WB_SF_NODE))
+  foreach (const WbField *f, fields()) {
+    if (!f->isDeprecated() && ((f->isW3d() || writer.isProto()) && f->singleType() != WB_SF_NODE) &&
+        !customExportedFields().contains(f->name()))
       f->write(writer);
   }
 }
 
 void WbNode::exportNodeSubNodes(WbWriter &writer) const {
-  foreach (WbField *f, fields()) {
-    if (!f->isDeprecated() && ((f->isVrml() || writer.isProto() || writer.isUrdf()) && f->singleType() == WB_SF_NODE)) {
-      const WbSFNode *const node = dynamic_cast<WbSFNode *>(f->value());
-      if (node == NULL || node->value() == NULL || node->value()->shallExport() || writer.isProto() || writer.isUrdf()) {
-        if (writer.isX3d() || writer.isUrdf())
-          f->value()->write(writer);
-        else
-          f->write(writer);
-      }
+  foreach (const WbField *f, fields()) {
+    if (!f->isDeprecated() && ((f->isW3d() || writer.isProto() || writer.isUrdf()) && f->singleType() == WB_SF_NODE)) {
+      if (writer.isW3d() || writer.isUrdf())
+        f->value()->write(writer);
+      else
+        f->write(writer);
     }
   }
 }
 
 void WbNode::exportNodeFooter(WbWriter &writer) const {
-  if (writer.isX3d())
-    writer << "</" << x3dName() << ">";
+  if (writer.isW3d())
+    writer << "</" << w3dName() << ">";
   else if (writer.isUrdf()) {
     if (gUrdfCurrentNode == this) {
       writer.indent();
@@ -1127,7 +1148,7 @@ void WbNode::exportNodeContents(WbWriter &writer) const {
     fixMissingResources();
 
   exportNodeFields(writer);
-  if (writer.isX3d())
+  if (writer.isW3d())
     writer << ">";
   exportNodeSubNodes(writer);
 }
@@ -1174,7 +1195,6 @@ void WbNode::addExternProtoFromFile(const WbProtoModel *proto, WbWriter &writer)
     const QRegularExpressionMatch match = it.next();
     if (match.hasMatch()) {
       const QString subProto = match.captured(1);
-      const QString url = path;
 
       const QString subProtoUrl = WbUrl::combinePaths(subProto, path);
       if (subProtoUrl.isEmpty())
@@ -1205,7 +1225,7 @@ void WbNode::addExternProtoFromFile(const WbProtoModel *proto, WbWriter &writer)
 void WbNode::writeExport(WbWriter &writer) const {
   if (!mIsProtoParameterNode)
     isProtoParameterNode();
-  assert(!(writer.isX3d() && mIsProtoParameterNode[0]));
+  assert(!(writer.isW3d() && mIsProtoParameterNode[0]));
   if (exportNodeHeader(writer))
     return;
   if (writer.isUrdf()) {
@@ -1219,6 +1239,70 @@ void WbNode::writeExport(WbWriter &writer) const {
     exportNodeContents(writer);
     exportNodeFooter(writer);
   }
+}
+
+QString WbNode::exportResource(const QString &rawURL, const QString &resolvedURL, const QString &relativeResourcePath,
+                               const WbWriter &writer) const {
+  if (WbUrl::isLocalUrl(resolvedURL))
+    return WbUrl::computeLocalAssetUrl(resolvedURL, writer.isW3d());
+  else if (WbUrl::isWeb(resolvedURL))
+    return resolvedURL;
+  else {
+    if (writer.isWritingToFile())
+      return WbUrl::exportResource(this, rawURL, resolvedURL, relativeResourcePath, writer);
+    else
+      return WbUrl::expressRelativeToWorld(resolvedURL);
+  }
+}
+
+void WbNode::exportMFResourceField(const QString &fieldName, const WbMFString *value, const QString &relativeResourcePath,
+                                   WbWriter &writer) const {
+  const WbField *originalField = findField(fieldName, true);
+  assert(originalField && originalField->type() == WB_MF_STRING);
+
+  // only w3c and proto exports need urls to be resolved
+  if (!(writer.isW3d() || writer.isProto())) {
+    originalField->write(writer);
+    return;
+  }
+
+  if (value->size() == 0)
+    return;
+
+  WbField copiedField(*originalField);
+  WbMFString *newValue = dynamic_cast<WbMFString *>(copiedField.value());
+
+  for (int i = 0; i < value->size(); ++i) {
+    const QString &rawURL = value->item(i);
+    const QString &resolvedURL = WbUrl::computePath(this, fieldName, rawURL);
+    newValue->setItem(i, exportResource(rawURL, resolvedURL, relativeResourcePath, writer));
+  }
+
+  copiedField.write(writer);
+}
+
+void WbNode::exportSFResourceField(const QString &fieldName, const WbSFString *value, const QString &relativeResourcePath,
+                                   WbWriter &writer) const {
+  const WbField *originalField = findField(fieldName, true);
+  assert(originalField && originalField->type() == WB_SF_STRING);
+
+  // only w3c and proto exports need urls to be resolved
+  if (!(writer.isW3d() || writer.isProto())) {
+    originalField->write(writer);
+    return;
+  }
+
+  const QString &rawURL = value->value();
+  if (rawURL.isEmpty())
+    return;
+
+  WbField copiedField(*originalField);
+  WbSFString *newValue = dynamic_cast<WbSFString *>(copiedField.value());
+
+  const QString &resolvedURL = WbUrl::computePath(this, fieldName, rawURL);
+  newValue->setValue(exportResource(rawURL, resolvedURL, relativeResourcePath, writer));
+
+  copiedField.write(writer);
 }
 
 bool WbNode::operator==(const WbNode &other) const {
@@ -1247,7 +1331,7 @@ bool WbNode::operator==(const WbNode &other) const {
 
 bool WbNode::isDefault() const {
   QList<WbField *> fieldsList = fieldsOrParameters();
-  foreach (WbField *f, fieldsList) {
+  foreach (const WbField *f, fieldsList) {
     if (!(f->isDeprecated() || f->isDefault()))
       return false;
   }
@@ -1455,7 +1539,7 @@ void WbNode::copyAliasValue(WbField *field, const QString &alias) {
   // this avoids double setup of the parameter and is particularly
   // helpful for nested PROTOs
   if (!gProtoParameterList.isEmpty()) {
-    foreach (WbField *p, *(gProtoParameterList.last()->params)) {
+    foreach (const WbField *p, *(gProtoParameterList.last()->params)) {
       if (p->name() == alias && p->type() == field->type())
         field->copyValueFrom(p);
     }
@@ -1500,7 +1584,7 @@ WbNode *WbNode::createProtoInstance(WbProtoModel *proto, WbTokenizer *tokenizer,
     bool fieldOrderWarning = true;
     while (tokenizer->peekWord() != "}") {
       QString parameterName = tokenizer->nextWord();
-      WbFieldModel *parameterModel = NULL;
+      const WbFieldModel *parameterModel = NULL;
       const bool hidden = parameterName == "hidden";
       if (hidden) {
         static const QRegularExpression rx1("(_\\d+)+$");  // looks for a substring of the form _7 or _13_1 at the end of
@@ -1637,6 +1721,7 @@ WbNode *WbNode::createProtoInstanceFromParameters(WbProtoModel *proto, const QLi
   delete newNode;
 
   instance->mProto = proto;
+  instance->mProtoParents.prepend(new WbNodeProtoInfo(proto->name(), parameters));
   if (id >= 0)
     instance->setUniqueId(id);
 
@@ -1669,6 +1754,9 @@ WbNode *WbNode::createProtoInstanceFromParameters(WbProtoModel *proto, const QLi
             internalField->setAlias(aliasParam->name());
           }
           gParent = tmpParent;
+
+          foreach (WbNodeProtoInfo *protoInfo, instance->mProtoParents)
+            protoInfo->redirectFields(param, aliasParam);
 
           aliasNotFound = false;
           remove = true;
@@ -1734,13 +1822,25 @@ WbNode *WbNode::createProtoInstanceFromParameters(WbProtoModel *proto, const QLi
       instance->redirectAliasedFields(parameter, instance);
   }
 
+  // set the parent node of internal parameters
+  foreach (const WbField *f, instance->mInternalProtoParameters) {
+    QList<WbField *> internalFields = f->internalFields();
+    while (!internalFields.isEmpty()) {
+      WbField *internalField = internalFields.takeFirst();
+      internalField->setParentNode(instance);
+      internalFields << internalField->internalFields();
+    }
+  }
+
   // remove the fake parameters introduced in case of direct nested PROTOs
   QMutableVectorIterator<WbField *> fieldIt(instance->mParameters);
   while (fieldIt.hasNext()) {
+    // cppcheck-suppress constVariablePointer
     WbField *f = fieldIt.next();
     if (!f->isHiddenParameter() && proto->findFieldModel(f->name()) == NULL) {
       fieldIt.remove();
-      delete f;
+      // The field can still be accessed through the proto info, so don't delete it
+      instance->mInternalProtoParameters << f;
     }
   }
   delete gProtoParameterList.takeLast();
@@ -1770,7 +1870,7 @@ void WbNode::updateNestedProtoFlag(bool hasAProtoAncestorFlag) {
     return;  // flag already set
   mIsNestedProtoNode = newValue;
   const QList<WbField *> fieldList = fields() + parameters();
-  foreach (WbField *f, fieldList) {
+  foreach (const WbField *f, fieldList) {
     const WbSFNode *const sfnode = dynamic_cast<WbSFNode *>(f->value());
     const WbMFNode *const mfnode = dynamic_cast<WbMFNode *>(f->value());
     if (sfnode) {
@@ -1808,7 +1908,7 @@ bool WbNode::isProtoParameterChild(const WbNode *node) const {
   if (node->mProtoParameterParentNode)
     return node->mProtoParameterParentNode == this;
 
-  foreach (WbField *const p, parameters()) {
+  foreach (const WbField *const p, parameters()) {
     const WbSFNode *const sfnode = dynamic_cast<WbSFNode *>(p->value());
     if (sfnode && sfnode->value() == node) {
       node->mProtoParameterParentNode = this;
@@ -1832,7 +1932,7 @@ bool WbNode::isProtoParameterNode() const {
   if (mIsProtoParameterNode)
     return mIsProtoParameterNode[0];
   mIsProtoParameterNode = new bool[1];
-  WbNode *parent = parentNode();
+  const WbNode *parent = parentNode();
   if (!parent || parent->isWorldRoot()) {
     mIsProtoParameterNode[0] = false;
     return false;
@@ -1869,6 +1969,7 @@ QList<WbNode *> WbNode::subNodes(const WbField *field, bool recurse, bool search
   const WbValue *const value = field->value();
   const WbSFNode *const sfnode = dynamic_cast<const WbSFNode *>(value);
   if (sfnode && sfnode->value()) {
+    // cppcheck-suppress constVariablePointer
     WbNode *const node = sfnode->value();
     result.append(node);
     if (recurse)
@@ -1877,6 +1978,7 @@ QList<WbNode *> WbNode::subNodes(const WbField *field, bool recurse, bool search
     const WbMFNode *const mfnode = dynamic_cast<const WbMFNode *>(value);
     if (mfnode) {
       for (int i = 0; i < mfnode->size(); ++i) {
+        // cppcheck-suppress constVariablePointer
         WbNode *const node = mfnode->item(i);
         result.append(node);
         if (recurse)
@@ -1906,7 +2008,7 @@ bool WbNode::hasAProtoAncestor() const {
     if (currentNode->isProtoInstance())
       return true;
 
-    WbNode *ppn = currentNode->protoParameterNode();
+    const WbNode *ppn = currentNode->protoParameterNode();
     if (ppn && ppn->isProtoInstance())
       return true;
 
@@ -1966,19 +2068,19 @@ int WbNode::subNodeIndex(const WbNode *subNode, const WbNode *root) {
   int result = 0;
 
   const QList<WbField *> &fieldsList = root->fields();
-  foreach (WbField *f, fieldsList) {
-    WbValue *value = f->value();
-    WbSFNode *sfNode = dynamic_cast<WbSFNode *>(value);
+  foreach (const WbField *f, fieldsList) {
+    const WbValue *value = f->value();
+    const WbSFNode *sfNode = dynamic_cast<const WbSFNode *>(value);
     if (sfNode) {
-      WbNode *node = sfNode->value();
+      const WbNode *node = sfNode->value();
       if (node)
         subNodeIndex(node, subNode, result, subNodeFound);
     } else {
-      WbMFNode *mfNode = dynamic_cast<WbMFNode *>(value);
+      const WbMFNode *mfNode = dynamic_cast<const WbMFNode *>(value);
       if (mfNode) {
         const int n = mfNode->size();
         for (int i = 0; !subNodeFound && (i < n); ++i) {
-          WbNode *node = mfNode->item(i);
+          const WbNode *node = mfNode->item(i);
           subNodeIndex(node, subNode, result, subNodeFound);
         }
       }
@@ -2000,19 +2102,19 @@ void WbNode::subNodeIndex(const WbNode *currentNode, const WbNode *targetNode, i
   }
 
   const QList<WbField *> &fieldsList = currentNode->fields();
-  foreach (WbField *f, fieldsList) {
-    WbValue *value = f->value();
-    WbSFNode *sfNode = dynamic_cast<WbSFNode *>(value);
+  foreach (const WbField *f, fieldsList) {
+    const WbValue *value = f->value();
+    const WbSFNode *sfNode = dynamic_cast<const WbSFNode *>(value);
     if (sfNode) {
-      WbNode *node = sfNode->value();
+      const WbNode *node = sfNode->value();
       if (node)
         subNodeIndex(node, targetNode, index, subNodeFound);
     } else {
-      WbMFNode *mfNode = dynamic_cast<WbMFNode *>(value);
+      const WbMFNode *mfNode = dynamic_cast<const WbMFNode *>(value);
       if (mfNode) {
         const int n = mfNode->size();
         for (int i = 0; !subNodeFound && (i < n); i++) {
-          WbNode *node = mfNode->item(i);
+          const WbNode *node = mfNode->item(i);
           subNodeIndex(node, targetNode, index, subNodeFound);
         }
       }
@@ -2023,7 +2125,7 @@ void WbNode::subNodeIndex(const WbNode *currentNode, const WbNode *targetNode, i
   }
 }
 
-WbNode *WbNode::findNodeFromSubNodeIndices(QList<int> indices, WbNode *root) {
+WbNode *WbNode::findNodeFromSubNodeIndices(const QList<int> &indices, WbNode *root) {
   WbNode *n = root;
   for (int i = 0; i < indices.size() && n != NULL; ++i)
     n = findNodeFromSubNodeIndex(indices[i], n);
@@ -2035,9 +2137,9 @@ WbNode *WbNode::findNodeFromSubNodeIndex(int index, WbNode *root) {
     return root;
 
   const QList<WbField *> &fieldsList = root->fields();
-  foreach (WbField *f, fieldsList) {
-    WbValue *value = f->value();
-    WbSFNode *sfNode = dynamic_cast<WbSFNode *>(value);
+  foreach (const WbField *f, fieldsList) {
+    const WbValue *value = f->value();
+    const WbSFNode *sfNode = dynamic_cast<const WbSFNode *>(value);
     if (sfNode) {
       WbNode *node = sfNode->value();
       if (node) {
@@ -2046,7 +2148,7 @@ WbNode *WbNode::findNodeFromSubNodeIndex(int index, WbNode *root) {
           return returnNode;
       }
     } else {
-      WbMFNode *mfNode = dynamic_cast<WbMFNode *>(value);
+      const WbMFNode *mfNode = dynamic_cast<const WbMFNode *>(value);
       if (mfNode) {
         const int n = mfNode->size();
         for (int i = 0; (index > 0) && (i < n); i++) {
@@ -2069,9 +2171,9 @@ WbNode *WbNode::findNode(int &index, WbNode *root) {
     return root;
 
   const QList<WbField *> &fieldsList = root->fields();
-  foreach (WbField *f, fieldsList) {
-    WbValue *value = f->value();
-    WbSFNode *sfNode = dynamic_cast<WbSFNode *>(value);
+  foreach (const WbField *f, fieldsList) {
+    const WbValue *value = f->value();
+    const WbSFNode *sfNode = dynamic_cast<const WbSFNode *>(value);
     if (sfNode) {
       WbNode *node = sfNode->value();
       if (node) {
@@ -2080,7 +2182,7 @@ WbNode *WbNode::findNode(int &index, WbNode *root) {
           return returnNode;
       }
     } else {
-      WbMFNode *mfNode = dynamic_cast<WbMFNode *>(value);
+      const WbMFNode *mfNode = dynamic_cast<const WbMFNode *>(value);
       if (mfNode) {
         const int n = mfNode->size();
         for (int i = 0; (index > 0) && (i < n); i++) {
@@ -2096,7 +2198,7 @@ WbNode *WbNode::findNode(int &index, WbNode *root) {
 }
 
 void WbNode::disconnectFieldNotification(const WbValue *value) {
-  foreach (WbField *f, mFields) {
+  foreach (const WbField *f, mFields) {
     if (f->value() == value)
       disconnect(f, &WbField::valueChanged, this, &WbNode::notifyFieldChanged);
   }
