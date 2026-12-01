@@ -947,15 +947,22 @@
       <inertia ixx="3.442218e-05" ixy="0" ixz="0" iyy="3.442218e-05" iyz="0" izz="5.923125e-05"/>
     </inertial>
   </link>
+  <link name="arm_left_tool_link">
+  </link>
+  <joint name="arm_left_7_link_arm_left_tool_link_joint" type="fixed">
+    <parent link="arm_left_7_link"/>
+    <child link="arm_left_tool_link"/>
+    <origin xyz="0 0 0.056873" rpy="-2.356193 -1.570792 -2.356193"/>
+  </joint>
   <link name="wrist_left_ft_tool_link">
     <visual>
-      <origin xyz="0 0 0" rpy="3.141593 -1.570793 3.141593"/>
+      <origin xyz="0 0 0" rpy="1.570796 1.570796 -1.570796"/>
       <geometry>
         <cylinder radius="0.0253" length="0.011"/>
       </geometry>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="3.141593 -1.570793 3.141593"/>
+      <origin xyz="0 0 0" rpy="1.570796 1.570796 -1.570796"/>
       <geometry>
         <cylinder radius="0.0253" length="0.011"/>
       </geometry>
@@ -963,13 +970,13 @@
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <mass value="0.1"/>
-      <inertia ixx="3.20045e-05" ixy="0" ixz="5.5075732e-11" iyy="1.7010583e-05" iyz="0" izz="1.7010583e-05"/>
+      <inertia ixx="3.20045e-05" ixy="3.8060063e-14" ixz="0" iyy="1.7010583e-05" iyz="0" izz="1.7010583e-05"/>
     </inertial>
   </link>
   <joint name="arm_left_7_link_wrist_left_ft_tool_link_joint" type="fixed">
     <parent link="arm_left_7_link"/>
     <child link="wrist_left_ft_tool_link"/>
-    <origin xyz="0 0 0.067725" rpy="2.356193 -1.570792 2.356193"/>
+    <origin xyz="0 0 0.067725" rpy="-2.356193 -1.570792 -2.356193"/>
   </joint>
   <link name="left">
     <visual>
@@ -1041,7 +1048,7 @@
   <joint name="wrist_left_ft_tool_link_left_joint" type="fixed">
     <parent link="wrist_left_ft_tool_link"/>
     <child link="left"/>
-    <origin xyz="0.016 0 0" rpy="-2.356193 1.570792 0.785393"/>
+    <origin xyz="0.016 0 0" rpy="0.7854 -1.570792 -0.785397"/>
   </joint>
   <joint name="left_hand_gripper_right_finger_joint" type="prismatic">
     <parent link="left"/>
@@ -1609,6 +1616,13 @@
       <inertia ixx="3.442218e-05" ixy="0" ixz="0" iyy="3.442218e-05" iyz="0" izz="5.923125e-05"/>
     </inertial>
   </link>
+  <link name="arm_right_tool_link">
+  </link>
+  <joint name="arm_right_7_link_arm_right_tool_link_joint" type="fixed">
+    <parent link="arm_right_7_link"/>
+    <child link="arm_right_tool_link"/>
+    <origin xyz="0 0 0.056873" rpy="2.356193 -1.570792 2.356193"/>
+  </joint>
   <link name="wrist_right_ft_tool_link">
     <visual>
       <origin xyz="0 0 0" rpy="0 1.57 0"/>

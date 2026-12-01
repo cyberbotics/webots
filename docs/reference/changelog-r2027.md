@@ -22,13 +22,21 @@ Released on November 26th, 2026.
     - Added a Blender-style mouse mode for 3D viewport navigation, selectable via Tools > Preferences > General ([#6971](https://github.com/cyberbotics/webots/pull/6971)).
     - Added a `baseSlot` field to the Franka Emika `Panda` robot and aligned its joint position limits with Franka's specifications ([#7079](https://github.com/cyberbotics/webots/pull/7079)).
     - **`Transform` nodes with the default scale are no longer automatically converted to `Pose` nodes in world and PROTO files whose header declares Webots R2027a or later, so that a non-scaling `Transform` can be used on purpose; such files must use a `Pose` wherever a `Transform` is not allowed ([#7065](https://github.com/cyberbotics/webots/pull/7065)).**
+    - Added the `arm_tool_link` frame of the official description to the arms of the `Tiago` and `Tiago++` robots, also exported to URDF ([#7129](https://github.com/cyberbotics/webots/pull/7129)).
     - Reduced the memory used while loading a world: the mesh normals optional rendering is no longer built and discarded for every mesh ([#7047](https://github.com/cyberbotics/webots/pull/7047)).
     - Reduced the memory used by meshes: identical vertices are uploaded to the GPU once, and the CPU copy of the mesh data is freed after the upload ([#7048](https://github.com/cyberbotics/webots/pull/7048)).
   - Cleanup
     - **Removed `libController.a` and `libCppController.a` libraries on Windows. Please use `Controller.lib` and `CppController.lib` instead ([#6753](https://github.com/cyberbotics/webots/pull/6753)).**
     - Unified the timestep values used in the template controllers across all languages to use the truncated value returned by `wb_robot_get_basic_time_step()` ([#7013](https://github.com/cyberbotics/webots/pull/7013)).
   - Bug Fixes
+    - Fixed [Connector](connector.md) nodes snapping to a skewed orientation when one of the connectors is static or when their x-axes are already collinear ([#7138](https://github.com/cyberbotics/webots/pull/7138)).
+    - Fixed the `handSlot` of the ABB `Irb4600-40` robot, which was placed 50 mm beyond the flange, and set its joint velocity limits from the ABB specifications ([#7130](https://github.com/cyberbotics/webots/pull/7130)).
+      - **Nodes in the `handSlot` of the IRB 4600 are now 50 mm closer to the wrist: worlds that compensated for the previous offset need to be updated. Its joints are also limited to the ABB axis speeds (175 to 360 deg/s instead of the default 10 rad/s): controllers relying on faster motions will be slower and get a warning if they request more.**
+    - Fixed the joint position limits of the Niryo `Ned` robot to match the Niryo robot description, added its joint velocity limits, and kept the `joint_5` keyboard command of the `ned` and `ned_python` controllers within the new limits ([#7131](https://github.com/cyberbotics/webots/pull/7131)).
+    - Fixed the orientation of the `wrist_left_ft_tool_link` of the `TiagoLeftArm` and the zero position of the `arm_1_joint` of the `TiagoFrontArm` ([#7142](https://github.com/cyberbotics/webots/pull/7142)).
+    - Fixed extern controllers being disconnected and reported as exited after calling `wb_joystick_set_force_axis` ([#7136](https://github.com/cyberbotics/webots/pull/7136)).
     - Fixed the origins of [Connector](connector.md) nodes not meeting after snapping when the connectors had to be rotated to be aligned ([#7125](https://github.com/cyberbotics/webots/pull/7125)).
+    - Fixed the x-axes of [Connector](connector.md) nodes being misaligned after snapping when one of the connectors is static ([#7143](https://github.com/cyberbotics/webots/pull/7143)).
     - Fixed Python controllers hanging at exit on Windows when stdout or stderr redirection is enabled ([#7123](https://github.com/cyberbotics/webots/pull/7123)).
     - Fixed controllers with stdout or stderr redirection blocking for good on Windows when printing more between two steps than the 1 KB their redirection pipe could hold, and getting only 1 KB of their output displayed per step on all platforms ([#7123](https://github.com/cyberbotics/webots/pull/7123)).
     - Fixed a crash on Windows when changing the `projection` field of a [Camera](camera.md) node while its controller is running ([#7122](https://github.com/cyberbotics/webots/pull/7122)).
