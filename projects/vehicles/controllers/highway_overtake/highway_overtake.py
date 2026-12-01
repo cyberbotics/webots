@@ -14,6 +14,7 @@
 
 """vehicle_driver controller."""
 
+import math
 from vehicle import Driver
 
 sensorsNames = [
@@ -148,6 +149,9 @@ while driver.step() != -1:
             overtakingSide = 'left'
     # adjust steering to stay in the middle of the current lane
     position = gps.getValues()[1]
+    if math.isnan(position):
+        # the GPS has no valid measurement yet, a NaN would otherwise corrupt the PID state forever
+        continue
     angle = max(min(apply_PID(position, lanePositions[currentLane]), 0.5), -0.5)
     driver.setSteeringAngle(-angle)
     # check if overtaking is over

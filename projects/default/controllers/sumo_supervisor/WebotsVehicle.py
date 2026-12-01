@@ -59,6 +59,9 @@ class WebotsVehicle:
         self.currentPosition = self.get_position(xOffset, yOffset)
         # get pitch angle
         self.angle = self.get_angle()
+        # a vehicle with an invalid position cannot be on any road
+        if not all(math.isfinite(coordinate) for coordinate in self.currentPosition[:2]):
+            return False
 
         # get all the edges in a radius of 5 meters from the vehicle position
         edges = net.getNeighboringEdges(self.currentPosition[0], self.currentPosition[1], maxDistance, False)
