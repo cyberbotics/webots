@@ -23,6 +23,7 @@
   - Bug Fixes
     - Fixed the OSM importer rotating elevation terrain and placing imported buildings at zero altitude when using `--enable-3D` ([#7101](https://github.com/cyberbotics/webots/pull/7101)).
     - Fixed [Connector](connector.md) nodes snapping to a skewed orientation when one of the connectors is static or when their x-axes are already collinear ([#7138](https://github.com/cyberbotics/webots/pull/7138)).
+    - Fixed the `highway_overtake` controller keeping a NaN steering command after an invalid GPS reading and the SUMO supervisor crashing on a vehicle with a non-finite position ([#7146](https://github.com/cyberbotics/webots/pull/7146)).
     - Fixed the `handSlot` of the ABB `Irb4600-40` robot, which was placed 50 mm beyond the flange, and set its joint velocity limits from the ABB specifications ([#7130](https://github.com/cyberbotics/webots/pull/7130)).
       - **Nodes in the `handSlot` of the IRB 4600 are now 50 mm closer to the wrist: worlds that compensated for the previous offset need to be updated. Its joints are also limited to the ABB axis speeds (175 to 360 deg/s instead of the default 10 rad/s): controllers relying on faster motions will be slower and get a warning if they request more.**
     - Fixed the joint position limits of the Niryo `Ned` robot to match the Niryo robot description, added its joint velocity limits, and kept the `joint_5` keyboard command of the `ned` and `ned_python` controllers within the new limits ([#7131](https://github.com/cyberbotics/webots/pull/7131)).

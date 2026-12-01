@@ -15,6 +15,7 @@
 """vehicle_driver controller."""
 
 import math
+import sys
 from vehicle import Driver
 
 sensorsNames = [
@@ -37,6 +38,7 @@ currentLane = 1
 overtakingSide = None
 maxSpeed = 80
 safeOvertake = False
+invalidPositionReported = False
 
 
 def apply_PID(position, targetPosition):
@@ -149,11 +151,14 @@ while driver.step() != -1:
             overtakingSide = 'left'
     # adjust steering to stay in the middle of the current lane
     position = gps.getValues()[1]
-    if math.isnan(position):
-        # the GPS has no valid measurement yet, a NaN would otherwise corrupt the PID state forever
-        continue
-    angle = max(min(apply_PID(position, lanePositions[currentLane]), 0.5), -0.5)
-    driver.setSteeringAngle(-angle)
-    # check if overtaking is over
-    if abs(position - lanePositions[currentLane]) < 1.5:  # the car is just in the lane
-        overtakingSide = None
+    # an invalid position (GPS not sampled yet with a basicTimeStep below 10 ms, or a corrupted pose)
+    # would otherwise corrupt the PID state forever
+    if math.isfinite(position):
+        angle = max(min(apply_PID(position, lanePositions[currentLane]), 0.5), -0.5)
+        driver.setSteeringAngle(-angle)
+        # check if overtaking is over
+        if abs(position - lanePositions[currentLane]) < 1.5:  # the car is just in the lane
+            overtakingSide = None
+    elif not invalidPositionReported:
+        sys.stderr.write('Invalid GPS position (%s), the steering is not updated.\n' % position)
+        invalidPositionReported = True
