@@ -24,6 +24,7 @@
     - **Removed `libController.a` and `libCppController.a` libraries on Windows. Please use `Controller.lib` and `CppController.lib` instead ([#6753](https://github.com/cyberbotics/webots/pull/6753)).**
     - Unified the timestep values used in the template controllers across all languages to use the truncated value returned by `wb_robot_get_basic_time_step()` ([#7013](https://github.com/cyberbotics/webots/pull/7013)).
   - Bug Fixes
+    - Fixed the `tiago_hey5_hand` controller of the `tiago_hey5_hand.wbt` sample world of the TIAGo robot, which was not compiled ([#6093](https://github.com/cyberbotics/webots/pull/6093)).
     - Fixed [Connector](connector.md) nodes snapping to a skewed orientation when one of the connectors is static or when their x-axes are already collinear ([#7138](https://github.com/cyberbotics/webots/pull/7138)).
     - Fixed the `handSlot` of the ABB `Irb4600-40` robot, which was placed 50 mm beyond the flange, and set its joint velocity limits from the ABB specifications ([#7130](https://github.com/cyberbotics/webots/pull/7130)).
       - **Nodes in the `handSlot` of the IRB 4600 are now 50 mm closer to the wrist: worlds that compensated for the previous offset need to be updated. Its joints are also limited to the ABB axis speeds (175 to 360 deg/s instead of the default 10 rad/s): controllers relying on faster motions will be slower and get a warning if they request more.**

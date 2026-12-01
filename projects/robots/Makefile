@@ -58,6 +58,7 @@ CONTROLLERS=\
   pal_robotics/tiago_omni_base/controllers/tiago_omni_base.Makefile \
   pal_robotics/tiago_lite/controllers/tiago_lite.Makefile \
   pal_robotics/tiago/controllers/tiago.Makefile \
+  pal_robotics/tiago/controllers/tiago_hey5_hand.Makefile \
   pal_robotics/tiagopp/controllers/tiago++.Makefile \
   parallax/boebot/controllers.Makefile \
   picaxe/microbot/controllers.Makefile \

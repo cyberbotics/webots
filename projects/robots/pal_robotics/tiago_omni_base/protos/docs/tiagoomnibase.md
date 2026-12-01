@@ -35,7 +35,7 @@ TiagoOmniBase {
 
 You will find the following sample in this folder: "[WEBOTS\_HOME/projects/robots/pal\_robotics/tiago\_omni\_base/worlds]({{ url.github_tree }}/projects/robots/pal_robotics/tiago_omni_base/worlds)".
 
-> **Note:** For the mecanum wheels to behave correctly, the following [ContactProperties](https://cyberbotics.com/doc/reference/contactproperties) should be added in the `contactProperties` field of the [WorldInfo](https://cyberbotics.com/doc/reference/worldinfo) node:
+> **Note:** For the mecanum wheels to behave correctly and not to sink into the floor under the weight of the robot, the following [ContactProperties](https://cyberbotics.com/doc/reference/contactproperties) should be added in the `contactProperties` field of the [WorldInfo](https://cyberbotics.com/doc/reference/worldinfo) node:
 ```
   contactProperties [
     ContactProperties {
@@ -48,6 +48,7 @@ You will find the following sample in this folder: "[WEBOTS\_HOME/projects/robot
       forceDependentSlip [
         10, 0
       ]
+      softCFM 0.0001
     }
     ContactProperties {
       material1 "TIAGo OMNI front left and rear right wheel material"
@@ -59,6 +60,7 @@ You will find the following sample in this folder: "[WEBOTS\_HOME/projects/robot
       forceDependentSlip [
         10, 0
       ]
+      softCFM 0.0001
     }
   ]
 ```

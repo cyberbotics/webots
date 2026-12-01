@@ -118,45 +118,46 @@ int main(int argc, char **argv) {
 
   // defines useful points (above 2.5m points not used)
   const double range_threshold = 2.5;
-  const float *lidar_values = NULL;
 
   // init dynamic variables
   double left_obstacle = 0.0, right_obstacle = 0.0;
   double front_obstacle = 0.0, front_left_obstacle = 0.0, front_right_obstacle = 0.0;
+  int turn_direction = 0;  // 1 when turning left on the spot, -1 when turning right on the spot, 0 otherwise
 
   base_forwards();
   // control loop
   double left_speed, right_speed;
   while (wb_robot_step(time_step) != -1) {
     // get lidar values
-    lidar_values = wb_lidar_get_range_image(lidar);
+    const float *lidar_values = wb_lidar_get_range_image(lidar);
 
+    // get the proximity of the nearest obstacle in each sector: from 0 (further than 2.5m) to 1 (touching the lidar)
     for (int i = start_point; i <= end_point; ++i) {
       if (lidar_values[i] < range_threshold) {
         const double v = 1.0 - lidar_values[i] / range_threshold;
         if (i < sector_range[0])
-          right_obstacle += v;
+          right_obstacle = fmax(right_obstacle, v);
         else if (i < sector_range[1])
-          front_right_obstacle += v;
-        else if (sector_range[2])
-          front_obstacle += v;
+          front_right_obstacle = fmax(front_right_obstacle, v);
+        else if (i < sector_range[2])
+          front_obstacle = fmax(front_obstacle, v);
         else if (i < sector_range[3])
-          front_left_obstacle += v;
-        else if (i < (sector_range[4] + 1))
-          left_obstacle += v;
+          front_left_obstacle = fmax(front_left_obstacle, v);
+        else
+          left_obstacle = fmax(left_obstacle, v);
       }
     }
-    left_obstacle /= sector_size;
-    front_left_obstacle /= sector_size;
-    front_obstacle /= sector_size;
-    front_right_obstacle /= sector_size;
-    right_obstacle /= sector_size;
+
+    // if an obstacle is in front, turn on the spot away from the side with the nearest obstacles until the way is free
+    if (front_obstacle <= NEAR_OBSTACLE_THRESHOLD)
+      turn_direction = 0;
+    else if (turn_direction == 0)
+      turn_direction = fmax(front_right_obstacle, right_obstacle) > fmax(front_left_obstacle, left_obstacle) ? 1 : -1;
 
     // compute the speed according to the information on obstacles
-    if (left_obstacle > right_obstacle && left_obstacle > NEAR_OBSTACLE_THRESHOLD) {
-      const double speed_factor = (1.0 - FAST_DECREASE_FACTOR * left_obstacle) * MAX_SPEED / left_obstacle;
-      left_speed = check_speed(speed_factor * left_obstacle);
-      right_speed = check_speed(speed_factor * right_obstacle);
+    if (turn_direction != 0) {
+      right_speed = turn_direction * check_speed((1.0 - FAST_DECREASE_FACTOR * front_obstacle) * MAX_SPEED);
+      left_speed = -right_speed;
 
     } else if (front_left_obstacle > front_right_obstacle && front_left_obstacle > FAR_OBSTACLE_THRESHOLD) {
       const double speed_factor = (1.0 - SLOW_DECREASE_FACTOR * front_left_obstacle) * MAX_SPEED / front_left_obstacle;
@@ -168,33 +169,24 @@ int main(int argc, char **argv) {
       left_speed = check_speed(speed_factor * front_left_obstacle);
       right_speed = check_speed(speed_factor * front_right_obstacle);
 
+    } else if (left_obstacle > right_obstacle && left_obstacle > NEAR_OBSTACLE_THRESHOLD) {
+      const double speed_factor = (1.0 - FAST_DECREASE_FACTOR * left_obstacle) * MAX_SPEED / left_obstacle;
+      left_speed = check_speed(speed_factor * left_obstacle);
+      right_speed = check_speed(speed_factor * right_obstacle);
+
     } else if (right_obstacle > left_obstacle && right_obstacle > NEAR_OBSTACLE_THRESHOLD) {
       const double speed_factor = (1.0 - FAST_DECREASE_FACTOR * right_obstacle) * MAX_SPEED / right_obstacle;
       left_speed = check_speed(speed_factor * left_obstacle);
       right_speed = check_speed(speed_factor * right_obstacle);
-
-    } else if (front_obstacle > NEAR_OBSTACLE_THRESHOLD) {
-      const double speed_factor = (1.0 - FAST_DECREASE_FACTOR * front_obstacle) * MAX_SPEED / front_obstacle;
-      // more obstacles on the right, so make a left u-turn to avoid being stuck
-      if (front_right_obstacle > front_left_obstacle || right_obstacle > left_obstacle) {
-        right_speed = check_speed(speed_factor * front_obstacle);
-        left_speed = -right_speed;
-      } else {
-        left_speed = check_speed(speed_factor * front_obstacle);
-        right_speed = -left_speed;
-      }
-      wb_robot_step(1);
 
     } else {
       left_speed = CRUISING_SPEED;
       right_speed = CRUISING_SPEED;
     }
 
-    if (!isnan(left_speed) && !isnan(right_speed)) {
-      // set actuators
-      double speed[4] = {left_speed, right_speed, left_speed, right_speed};
-      base_set_wheel_speeds_helper(speed);
-    }
+    // set actuators
+    double speed[4] = {left_speed, right_speed, left_speed, right_speed};
+    base_set_wheel_speeds_helper(speed);
 
     // reset dynamic variables to zero
     left_obstacle = 0.0;

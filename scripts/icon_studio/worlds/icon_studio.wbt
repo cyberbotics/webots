@@ -409,7 +409,7 @@ IMPORTABLE EXTERNPROTO "webots://projects/vehicles/protos/generic/TruckTankSimpl
 IMPORTABLE EXTERNPROTO "webots://projects/vehicles/protos/generic/TruckTrailer.proto"
 IMPORTABLE EXTERNPROTO "webots://projects/vehicles/protos/generic/TruckTrailerSimple.proto"
 IMPORTABLE EXTERNPROTO "webots://projects/vehicles/protos/generic/TruckWheel.proto"
-IMPORTABLE EXTERNPROTO "webots://scripts/icon_studio/protos/TiagoEyesCap.proto"
+IMPORTABLE EXTERNPROTO "webots://projects/robots/pal_robotics/tiago_extensions/protos/TiagoEyesCap.proto"
 
 WorldInfo {
   gravity 0
