@@ -1,7 +1,7 @@
 # Webots R2027 Change Log
 
 ## Webots R2027a
-Released on November 26th, 2026.
+Released on December 2nd, 2026.
   - New Features
     - Added the `wbenv` Javascript module for procedural protos to get environment variables ([#6793](https://github.com/cyberbotics/webots/pull/6793)).
   - New Devices and Objects
