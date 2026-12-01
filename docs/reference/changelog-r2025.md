@@ -23,6 +23,7 @@
   - Bug Fixes
     - Fixed the `handSlot` of the ABB `Irb4600-40` robot, which was placed 50 mm beyond the flange, and set its joint velocity limits from the ABB specifications ([#7130](https://github.com/cyberbotics/webots/pull/7130)).
       - **Nodes in the `handSlot` of the IRB 4600 are now 50 mm closer to the wrist: worlds that compensated for the previous offset need to be updated.**
+    - Fixed the joint position limits of the Niryo `Ned` robot to match the Niryo robot description, added its joint velocity limits, and kept the `joint_5` keyboard command of the `ned` and `ned_python` controllers within the new limits ([#7131](https://github.com/cyberbotics/webots/pull/7131)).
     - Fixed the orientation of the `wrist_left_ft_tool_link` of the `TiagoLeftArm` and the zero position of the `arm_1_joint` of the `TiagoFrontArm` ([#7142](https://github.com/cyberbotics/webots/pull/7142)).
     - Fixed extern controllers being disconnected and reported as exited after calling `wb_joystick_set_force_axis` ([#7136](https://github.com/cyberbotics/webots/pull/7136)).
     - Fixed the origins of [Connector](connector.md) nodes not meeting after snapping when the connectors had to be rotated to be aligned ([#7125](https://github.com/cyberbotics/webots/pull/7125)).
