@@ -34,6 +34,10 @@ int main(int argc, char **argv) {
                           "Solid is not at the expected position ([%lf, %lf, %lf] instead of [0.25, 0.2, 0.0]).", position[0],
                           position[1], position[2]);
 
+  const double *orientation = wb_supervisor_node_get_orientation(solid);
+  const double identity[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+  ts_assert_doubles_in_delta(9, orientation, identity, 0.005, "Solid is not aligned with the static connector after snapping.");
+
   ts_send_success();
   return EXIT_SUCCESS;
 }
