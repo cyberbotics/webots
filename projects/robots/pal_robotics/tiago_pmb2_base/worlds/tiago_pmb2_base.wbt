@@ -80,7 +80,7 @@ DEF ROOF RectangleArena {
   }
 }
 TiagoPmb2Base {
-  translation -4.416 1.063 0
+  translation -4.416 1.063 0.095
   lidarSlot [
     HokuyoUrg04lxug01 {
     }

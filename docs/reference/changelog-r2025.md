@@ -17,6 +17,9 @@
     - Added a `baseSlot` field to the Franka Emika `Panda` robot and aligned its joint position limits with Franka's specifications ([#7079](https://github.com/cyberbotics/webots/pull/7079)).
     - **`Transform` nodes with the default scale are no longer automatically converted to `Pose` nodes in world and PROTO files whose header declares Webots R2025b or later, so that a non-scaling `Transform` can be used on purpose; such files must use a `Pose` wherever a `Transform` is not allowed ([#7065](https://github.com/cyberbotics/webots/pull/7065)).**
     - Added the `arm_tool_link` frame of the official description to the arms of the `Tiago` and `Tiago++` robots, also exported to URDF ([#7129](https://github.com/cyberbotics/webots/pull/7129)).
+  - New Robots
+    - Added a model of the TIAGo OMNI Base omnidirectional robot from [PAL Robotics](https://pal-robotics.com/) and a `base` field to the `Tiago`, `TiagoLite` and `Tiago++` robots to mount them on it ([#6093](https://github.com/cyberbotics/webots/pull/6093)).
+      - **The `TiagoBase` PROTO was renamed to `TiagoPmb2Base` and moved from the `tiago_base` to the `tiago_pmb2_base` project folder, together with its `tiago_base` controller, now named `tiago_pmb2_base`: worlds and PROTO files referring to them need to be updated.**
   - Cleanup
     - **Removed `libController.a` and `libCppController.a` libraries on Windows. Please use `Controller.lib` and `CppController.lib` instead ([#6753](https://github.com/cyberbotics/webots/pull/6753)).**
     - Unified the timestep values used in the template controllers across all languages to use the truncated value returned by `wb_robot_get_basic_time_step()` ([#7013](https://github.com/cyberbotics/webots/pull/7013)).

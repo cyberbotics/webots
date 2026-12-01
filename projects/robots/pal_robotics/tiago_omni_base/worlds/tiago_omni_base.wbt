@@ -1,4 +1,4 @@
-#VRML_SIM R2023b utf8
+#VRML_SIM R2025a utf8
 
 EXTERNPROTO "webots://projects/objects/backgrounds/protos/TexturedBackground.proto"
 EXTERNPROTO "webots://projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
@@ -28,12 +28,12 @@ EXTERNPROTO "webots://projects/objects/traffic/protos/TrafficCone.proto"
 
 WorldInfo {
   info [
-    "This simulation shows a TIAGo Base moving in an industrial environment using a Braitenberg algorithm using the information received by its lidar."
+    "This simulation shows a TIAGo OMNI Base moving in an industrial environment using a Braitenberg algorithm using the information received by its lidar."
   ]
-  title "Simulation of PAL Robotics' TIAGo Base robot"
+  title "Simulation of PAL Robotics' TIAGo OMNI Base robot"
   contactProperties [
     ContactProperties {
-      material1 "TIAGo OMNI left wheel material"
+      material1 "TIAGo OMNI front right and rear left wheel material"
       coulombFriction [
         0, 2, 0
       ]
@@ -44,7 +44,7 @@ WorldInfo {
       ]
     }
     ContactProperties {
-      material1 "TIAGo OMNI right wheel material"
+      material1 "TIAGo OMNI front left and rear right wheel material"
       coulombFriction [
         0, 2, 0
       ]
@@ -59,7 +59,7 @@ WorldInfo {
 Viewpoint {
   orientation 0.20751120549208074 -0.11304365292794208 -0.9716790787744328 4.115251609826259
   position 5.769000662444619 -10.400512526477433 7.163070369507875
-  follow "TIAGo Base"
+  follow "TIAGo OMNI Base"
   followSmoothness 0
 }
 TexturedBackground {
@@ -103,7 +103,7 @@ DEF ROOF RectangleArena {
   }
 }
 TiagoOmniBase {
-  translation -4.416 1.063 0
+  translation -4.416 1.063 0.0762
   lidarSlot [
     Lidar {
       name "base_front_laser"

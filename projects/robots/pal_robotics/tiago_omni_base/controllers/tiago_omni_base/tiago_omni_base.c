@@ -1,5 +1,5 @@
 /*
- * Copyright 1996-2023 Cyberbotics Ltd.
+ * Copyright 1996-2024 Cyberbotics Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,9 +38,10 @@
 #define USED_POINTS 545
 #define N_SECTOR 5
 
+// wheels in this order: front left, front right, rear left, rear right
 static WbDeviceTag wheels[4];
 
-// Utility functions to drove the omnidirectional wheels.
+// Utility functions to drive the omnidirectional wheels.
 
 static void base_set_wheel_speeds_helper(double speeds[4]) {
   for (int i = 0; i < 4; i++)
@@ -58,24 +59,23 @@ static void base_backwards() {
   base_set_wheel_speeds_helper(speeds);
 }
 
-static void base_strafe_right() {
-  static double speeds[4] = {-SPEED, SPEED, -SPEED, SPEED};
-  base_set_wheel_speeds_helper(speeds);
-}
-
 static void base_strafe_left() {
-  static double speeds[4] = {SPEED, -SPEED, SPEED, -SPEED};
+  static double speeds[4] = {-SPEED, SPEED, SPEED, -SPEED};
   base_set_wheel_speeds_helper(speeds);
 }
 
-
-static void base_turn_left() {
+static void base_strafe_right() {
   static double speeds[4] = {SPEED, -SPEED, -SPEED, SPEED};
   base_set_wheel_speeds_helper(speeds);
 }
 
+static void base_turn_left() {
+  static double speeds[4] = {-SPEED, SPEED, -SPEED, SPEED};
+  base_set_wheel_speeds_helper(speeds);
+}
+
 static void base_turn_right() {
-  static double speeds[4] = {-SPEED, SPEED, SPEED, -SPEED};
+  static double speeds[4] = {SPEED, -SPEED, SPEED, -SPEED};
   base_set_wheel_speeds_helper(speeds);
 }
 */
@@ -192,7 +192,7 @@ int main(int argc, char **argv) {
 
     if (!isnan(left_speed) && !isnan(right_speed)) {
       // set actuators
-      double speed[4] = {right_speed, left_speed, left_speed, right_speed};
+      double speed[4] = {left_speed, right_speed, left_speed, right_speed};
       base_set_wheel_speeds_helper(speed);
     }
 

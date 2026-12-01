@@ -10,7 +10,7 @@ Derived from [Robot](https://cyberbotics.com/doc/reference/robot).
 
 ```
 TiagoPmb2Base {
-  SFVec3f      translation      0 0 0.0
+  SFVec3f      translation      0 0 0.095
   SFRotation   rotation         0 0 1 0
   SFString     name             "TIAGo PMB2 Base"
   SFString     controller       "tiago_pmb2_base"

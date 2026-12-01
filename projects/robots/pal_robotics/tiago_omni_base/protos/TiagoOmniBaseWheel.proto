@@ -1,4 +1,4 @@
-#VRML_SIM R2023b utf8
+#VRML_SIM R2025a utf8
 # license: Apache License 2.0
 # license url: http://www.apache.org/licenses/LICENSE-2.0
 # Model of a joint wheel of the robot TIAGo OMNI Base from PAL Robotics.
@@ -20,6 +20,8 @@ PROTO TiagoOmniBaseWheel [
     const is_right = fields.name.value == "wheel_front_right" || fields.name.value == "wheel_rear_right";
     const front_string = is_front ? "front" : "rear";
     const right_string = is_right ? "right" : "left";
+    // the rollers of the mecanum wheels have the same orientation on a diagonal of the robot
+    const diagonal_string = is_front == is_right ? "front right and rear left" : "front left and rear right";
   >%
   Solid {
     translation IS translation
@@ -72,7 +74,7 @@ PROTO TiagoOmniBaseWheel [
                   geometry Mesh {
                     url "meshes/wheel.stl"
                     %< if (!is_right) { >%
-                      ccw FALSE
+                    ccw FALSE
                     %< } >%
                   }
                 }
@@ -81,8 +83,8 @@ PROTO TiagoOmniBaseWheel [
             }
           %< } >%
           ]
-          name %<= '"' + fields.name + '_link"' >%
-          contactMaterial %<= '"TIAGo OMNI ' + right_string + ' wheel material"' >%
+          name %<= '"' + fields.name.value + '_link"' >%
+          contactMaterial %<= '"TIAGo OMNI ' + diagonal_string + ' wheel material"' >%
           boundingObject Cylinder {
             radius 0.0762
             height 0.05
@@ -103,7 +105,7 @@ PROTO TiagoOmniBaseWheel [
     ]
     name %<= '"suspension_' + front_string + '_' + right_string + '_link"' >%
     boundingObject DEF SUSPENSION_BO Pose {
-    translation -0.02 0 -0.007
+      translation -0.02 0 -0.007
       children [
         Box {
           size 0.07 0.15 0.05
@@ -113,12 +115,8 @@ PROTO TiagoOmniBaseWheel [
     physics Physics {
       density -1
       mass 1.287900
-      centerOfMass [ 
-      %< if (!is_right) { >%
-        -0.058182 0 -0.005770 
-      %< } else { >%
-        -0.058182 0 -0.005770 
-      %< } >%
+      centerOfMass [
+        -0.058182 0 -0.00577
       ]
     }
   }

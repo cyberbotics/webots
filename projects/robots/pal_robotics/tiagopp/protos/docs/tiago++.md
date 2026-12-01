@@ -13,27 +13,28 @@ More information on the TIAGo++ robot can be found on their [website](http://blo
 Derived from [Robot](https://cyberbotics.com/doc/reference/robot).
 ```
 Tiago++ {
-  SFVec3f                translation           0 0 0
-  SFRotation             rotation              0 0 1 0
-  SFString               name                  "TIAGo++"
-  SFString               controller            "tiago++"
-  MFString               controllerArgs        []
-  SFString               window                "<generic>"
-  SFString               customData            ""
-  SFBool                supervisor            FALSE
-  SFBool                 synchronization       TRUE
-  SFBool                 selfCollision         FALSE
-  SFString{"PMB2, OMNI"} base                  "PMB2"
-  MFNode                 cameraSlot            Astra { translation -0.028 -0.035 -0.009 rotation 1 0 0 -1.5708}
-  SFNode                 endEffectorRightSlot  TiagoGripper { name "right" }
-  SFNode                 endEffectorLeftSlot   TiagoGripper { name "left" }
-  MFNode                 lidarSlot             HokuyoUrg04lxug01 {}
+  SFVec3f     translation           0 0 0.095
+  SFRotation  rotation              0 0 1 0
+  SFString    name                  "TIAGo++"
+  SFString    controller            "tiago++"
+  MFString    controllerArgs        []
+  SFString    window                "<generic>"
+  SFString    customData            ""
+  SFBool      supervisor            FALSE
+  SFBool      synchronization       TRUE
+  SFBool      selfCollision         FALSE
+  SFString    base                  "PMB2"
+  MFNode      cameraSlot            Astra { translation -0.028 -0.035 -0.009 rotation 1 0 0 -1.5708}
+  SFNode      endEffectorRightSlot  TiagoGripper { name "right" }
+  SFNode      endEffectorLeftSlot   TiagoGripper { name "left" }
+  MFNode      lidarSlot             HokuyoUrg04lxug01{}
 }
 ```
 
 #### Tiago++ Field Summary
 
-- `base`: Defines if the robot is using the TIAGo PMB2 or the OMNI base robot.
+- `base`: Defines the mobile base of the robot: the two-wheeled `TiagoPmb2Base` ("PMB2") or the omnidirectional `TiagoOmniBase` ("OMNI").
+With the OMNI base, the robot stands on the floor at a height of 0.0762 instead of 0.095, has four wheel motors instead of two and needs a controller driving them, as well as the [ContactProperties](https://cyberbotics.com/doc/reference/contactproperties) of the mecanum wheels described in the documentation of the `TiagoOmniBase`.
 - `cameraSlot`: Extends the robot with a camera at head level.
 - `endEffectorRightSlot`: Extends the right arm with a new node (such as the `TiagoRightHey5` for example).
 - `endEffectorLeftSlot`: Extends the left arm with a new node (such as the `TiagoLeftHey5` for example).
