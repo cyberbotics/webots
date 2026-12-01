@@ -414,15 +414,15 @@ void WbConnector::snapNow(WbConnector *other, const dBodyID b1, const dBodyID b2
   WbVector3 z1 = zAxis();
   WbVector3 z2 = other->zAxis();
 
-  // aq = inversion of qa rotation
-  dQuaternion aq = {qa[0], -qa[1], -qa[2], -qa[3]};
-
   // rotate z vectors to take into account previous rotation carried out by snapXAxes()
   // only the vectors of dynamic connectors are rotated: a static connector doesn't move
   if (b1)
     rotateVector(qa, z1);
-  if (b2)
+  if (b2) {
+    // aq = inversion of qa rotation
+    dQuaternion aq = {qa[0], -qa[1], -qa[2], -qa[3]};
     rotateVector(aq, z2);
+  }
 
   // now mSnap rotational alignement (z-axes)
   snapRotation(other, z1, z2, b1, b2);
