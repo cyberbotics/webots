@@ -105,8 +105,11 @@ int main(int argc, char **argv) {
   wb_lidar_enable(lidar, time_step);
   const int lidar_width = wb_lidar_get_horizontal_resolution(lidar);  // 818 points
   const int front_points = lidar_width * 2 / 3;                       // 545 points
-  if (USED_POINTS > front_points)
+  if (USED_POINTS > front_points) {
     fprintf(stderr, "Too many lidar points are used for navigation.\n");
+    wb_robot_cleanup();
+    return EXIT_FAILURE;
+  }
   const int start_point = lidar_width / 3 + (front_points - USED_POINTS) / 2;
   const int end_point = start_point + USED_POINTS;
 
