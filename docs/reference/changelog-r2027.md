@@ -4,9 +4,11 @@
 Released on December 2nd, 2026.
   - New Features
     - Added the `wbenv` Javascript module for procedural protos to get environment variables ([#6793](https://github.com/cyberbotics/webots/pull/6793)).
-  - New Devices and Objects
+  - New Robots
     - Added model of the [Robolab](https://robolab.unex.es/)'s P3Bot robot and two sample worlds ([#5973](https://github.com/cyberbotics/webots/pull/6919)).
     - Added [Kinova Gen3 7DoF](https://www.kinovarobotics.com/product/gen3-robot) manipulator ([#5973](https://github.com/cyberbotics/webots/pull/6919)).
+    - Added a model of the TIAGo OMNI Base omnidirectional robot from [PAL Robotics](https://pal-robotics.com/) and a `base` field to the `Tiago`, `TiagoLite` and `Tiago++` robots to mount them on it ([#6093](https://github.com/cyberbotics/webots/pull/6093)).
+      - **The `TiagoBase` PROTO was renamed to `TiagoPmb2Base` and moved from the `tiago_base` to the `tiago_pmb2_base` project folder, together with its `tiago_base` controller, now named `tiago_pmb2_base`: worlds and PROTO files referring to them need to be updated. A deprecated `TiagoBase` PROTO is kept for now so that existing worlds still load, but it comes without a default controller.**
   - Enhancements
     - Added the mass, center of mass and inertia matrix of the [Solid](solid.md) nodes having a [Physics](physics.md) node to the URDF export (`wb_robot_get_urdf`) ([#7095](https://github.com/cyberbotics/webots/pull/7095)).
     - Added support for Ubuntu 26.04 "Resolute Raccoon" ([#7014](https://github.com/cyberbotics/webots/pull/7014)).
@@ -29,6 +31,7 @@ Released on December 2nd, 2026.
     - **Removed `libController.a` and `libCppController.a` libraries on Windows. Please use `Controller.lib` and `CppController.lib` instead ([#6753](https://github.com/cyberbotics/webots/pull/6753)).**
     - Unified the timestep values used in the template controllers across all languages to use the truncated value returned by `wb_robot_get_basic_time_step()` ([#7013](https://github.com/cyberbotics/webots/pull/7013)).
   - Bug Fixes
+    - Fixed the `tiago_hey5_hand` controller of the `tiago_hey5_hand.wbt` sample world of the TIAGo robot, which was not compiled ([#6093](https://github.com/cyberbotics/webots/pull/6093)).
     - Fixed the OSM importer rotating elevation terrain and placing imported buildings at zero altitude when using `--enable-3D` ([#7101](https://github.com/cyberbotics/webots/pull/7101)).
     - Fixed [Connector](connector.md) nodes snapping to a skewed orientation when one of the connectors is static or when their x-axes are already collinear ([#7138](https://github.com/cyberbotics/webots/pull/7138)).
     - Fixed the `highway_overtake` controller keeping a NaN steering command after an invalid GPS reading and the SUMO supervisor crashing on a vehicle with a non-finite position ([#7146](https://github.com/cyberbotics/webots/pull/7146)).

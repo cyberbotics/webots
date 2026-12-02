@@ -20,23 +20,36 @@
  */
 
 #include <math.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <webots/camera.h>
+#include <webots/device.h>
 #include <webots/keyboard.h>
 #include <webots/motor.h>
 #include <webots/range_finder.h>
 #include <webots/robot.h>
 
 #define MAX_SPEED 7.0  // [rad/s]
-#define MOTOR_LEFT 10
-#define MOTOR_RIGHT 11
-#define N_PARTS 12
+#define N_PARTS 10
 
 static WbDeviceTag robot_parts[N_PARTS];
+// PMB2 base: left and right wheels, OMNI base: front left, front right, rear left and rear right mecanum wheels
+static WbDeviceTag wheels[4];
+static bool omni_base = false;
+
+static bool has_device(const char *name) {
+  const int n = wb_robot_get_number_of_devices();
+  for (int i = 0; i < n; i++) {
+    if (strcmp(wb_device_get_name(wb_robot_get_device_by_index(i)), name) == 0)
+      return true;
+  }
+  return false;
+}
 
 static void check_keyboard() {
-  double speeds_left = 0.0, speeds_right = 0.0;
+  double speeds_left = 0.0, speeds_right = 0.0, speeds_strafe = 0.0;
 
   int key = wb_keyboard_get_key();
   if (key >= 0) {
@@ -57,11 +70,24 @@ static void check_keyboard() {
         speeds_left = -MAX_SPEED;
         speeds_right = MAX_SPEED;
         break;
+      case WB_KEYBOARD_SHIFT | WB_KEYBOARD_RIGHT:  // strafe to the right
+        speeds_strafe = -MAX_SPEED;
+        break;
+      case WB_KEYBOARD_SHIFT | WB_KEYBOARD_LEFT:  // strafe to the left
+        speeds_strafe = MAX_SPEED;
+        break;
     }
   }
 
-  wb_motor_set_velocity(robot_parts[MOTOR_LEFT], speeds_left);
-  wb_motor_set_velocity(robot_parts[MOTOR_RIGHT], speeds_right);
+  if (omni_base) {
+    wb_motor_set_velocity(wheels[0], speeds_left - speeds_strafe);
+    wb_motor_set_velocity(wheels[1], speeds_right + speeds_strafe);
+    wb_motor_set_velocity(wheels[2], speeds_left + speeds_strafe);
+    wb_motor_set_velocity(wheels[3], speeds_right - speeds_strafe);
+  } else {
+    wb_motor_set_velocity(wheels[0], speeds_left);
+    wb_motor_set_velocity(wheels[1], speeds_right);
+  }
 }
 
 int main(int argc, char **argv) {
@@ -78,11 +104,10 @@ int main(int argc, char **argv) {
 
   // get devices
   // initialize the robot's information
-  const char *names[N_PARTS] = {"head_2_joint", "head_1_joint", "torso_lift_joint", "arm_1_joint",
-                                "arm_2_joint",  "arm_3_joint",  "arm_4_joint",      "arm_5_joint",
-                                "arm_6_joint",  "arm_7_joint",  "wheel_left_joint", "wheel_right_joint"};
+  const char *names[N_PARTS] = {"head_2_joint", "head_1_joint", "torso_lift_joint", "arm_1_joint", "arm_2_joint",
+                                "arm_3_joint",  "arm_4_joint",  "arm_5_joint",      "arm_6_joint", "arm_7_joint"};
 
-  double target_pos[N_PARTS] = {0.24, -0.67, 0.09, 0.07, 0.26, -3.16, 1.27, 1.32, 0.0, 1.41, INFINITY, INFINITY};
+  const double target_pos[N_PARTS] = {0.24, -0.67, 0.09, 0.07, 0.26, -3.16, 1.27, 1.32, 0.0, 1.41};
 
   // configures and achieves the robot's position desired
   for (int i = 0; i < N_PARTS; i++) {
@@ -91,8 +116,21 @@ int main(int argc, char **argv) {
     wb_motor_set_position(robot_parts[i], target_pos[i]);
   }
 
+  // get the wheels: the PMB2 base has two wheels and the OMNI base has four mecanum wheels
+  omni_base = has_device("wheel_front_left_joint");
+  const char *pmb2_wheels[2] = {"wheel_left_joint", "wheel_right_joint"};
+  const char *omni_wheels[4] = {"wheel_front_left_joint", "wheel_front_right_joint", "wheel_rear_left_joint",
+                                "wheel_rear_right_joint"};
+  for (int i = 0; i < (omni_base ? 4 : 2); i++) {
+    wheels[i] = wb_robot_get_device(omni_base ? omni_wheels[i] : pmb2_wheels[i]);
+    wb_motor_set_position(wheels[i], INFINITY);
+    wb_motor_set_velocity(wheels[i], 0.0);
+  }
+
   // print user instructions
   printf("You can drive this robot by selecting the 3D window and pressing the keyboard arrows.\n");
+  if (omni_base)
+    printf("Hold the Shift key while pressing the left or right arrow to strafe.\n");
 
   // enable keyboard and start forward motion
   wb_keyboard_enable(time_step);
