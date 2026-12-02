@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from vehicle import Driver
+from controller.wb import _linux_controller_library_path
 import ctypes
 import os
 import sys
@@ -37,12 +38,12 @@ class Car(Driver):
     def __init__(self):
         super().__init__()
         if sys.platform == 'linux' or sys.platform == 'linux2':
-            path = os.path.join('lib', 'controller', 'libcar.so')
+            path = _linux_controller_library_path('libcar.so')
         elif sys.platform == 'win32':
             path = os.path.join('lib', 'controller', 'car.dll')
         elif sys.platform == 'darwin':
             path = os.path.join('Contents', 'lib', 'controller', 'libcar.dylib')
-        self.api = ctypes.cdll.LoadLibrary(os.path.join(os.environ['WEBOTS_HOME'], path))
+        self.api = ctypes.cdll.LoadLibrary(path if os.path.isabs(path) else os.path.join(os.environ['WEBOTS_HOME'], path))
         self.api.wbu_car_get_front_wheel_radius.restype = ctypes.c_double
         self.api.wbu_car_get_indicator_period.restype = ctypes.c_double
         self.api.wbu_car_get_left_steering_angle.restype = ctypes.c_double

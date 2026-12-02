@@ -16,11 +16,18 @@ import ctypes
 import os
 import sys
 
+def _linux_controller_library_path(name):
+    sdk_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', name))
+    if os.path.isfile(sdk_path):
+        return sdk_path
+    return os.path.abspath(os.path.join(os.environ['WEBOTS_HOME'], 'lib', 'controller', name))
+
+
 # Keep DLL directory handles alive to prevent garbage collection (Windows only)
 _dll_directory_handles = []
 
 if sys.platform == 'linux' or sys.platform == 'linux2':
-    path = os.path.join('lib', 'controller', 'libController.so')
+    path = _linux_controller_library_path('libController.so')
 elif sys.platform == 'win32':
     path = os.path.join('lib', 'controller', 'Controller.dll')
     # Since Python 3.8, dependent DLLs are no longer found via PATH on Windows.
@@ -45,7 +52,7 @@ elif sys.platform == 'win32':
 elif sys.platform == 'darwin':
     path = os.path.join('Contents', 'lib', 'controller', 'libController.dylib')
 
-wb = ctypes.cdll.LoadLibrary(os.path.join(os.environ['WEBOTS_HOME'], path))
+wb = ctypes.cdll.LoadLibrary(path if os.path.isabs(path) else os.path.join(os.environ['WEBOTS_HOME'], path))
 
 if sys.platform == 'win32':
     ctypes.cdll.LoadLibrary(os.path.join(os.environ['WEBOTS_HOME'], 'lib', 'controller', 'generic_robot_window.dll'))
