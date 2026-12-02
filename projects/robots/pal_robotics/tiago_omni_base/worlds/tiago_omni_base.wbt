@@ -28,7 +28,7 @@ EXTERNPROTO "webots://projects/objects/traffic/protos/TrafficCone.proto"
 
 WorldInfo {
   info [
-    "This simulation shows a TIAGo OMNI Base moving in an industrial environment using a Braitenberg algorithm using the information received by its lidar."
+    "This simulation shows a TIAGo OMNI Base moving in an industrial environment: it strafes around the obstacles detected by its two lidars and turns on the spot when it cannot."
   ]
   title "Simulation of PAL Robotics' TIAGo OMNI Base robot"
   contactProperties [
@@ -106,18 +106,6 @@ DEF ROOF RectangleArena {
 }
 TiagoOmniBase {
   translation -4.416 1.063 0.0762
-  lidarSlot [
-    Lidar {
-      name "base_front_laser"
-      horizontalResolution 818
-      fieldOfView 4.71
-      numberOfLayers 1
-      minRange 0.05
-      maxRange 25
-      noise 0.0024
-      resolution 0.001
-    }
-  ]
 }
 WoodenBox {
   translation -6.2 7 0.405

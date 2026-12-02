@@ -9,6 +9,7 @@
 
 EXTERNPROTO "webots://projects/appearances/protos/GlossyPaint.proto"
 EXTERNPROTO "webots://projects/appearances/protos/MattePaint.proto"
+EXTERNPROTO "webots://projects/robots/pal_robotics/tiago_omni_base/protos/TiagoOmniBaseLidar.proto"
 EXTERNPROTO "webots://projects/robots/pal_robotics/tiago_omni_base/protos/TiagoOmniBaseWheel.proto"
 
 PROTO TiagoOmniBase [
@@ -21,10 +22,10 @@ PROTO TiagoOmniBase [
   field  SFString    customData       ""
   field  SFBool      supervisor       FALSE
   field  SFBool      synchronization  TRUE
-  field  SFBool      selfCollision    FALSE   # Enables/disables the detection of collisions within the robot.
+  field  SFBool      selfCollision    FALSE                  # Enables/disables the detection of collisions within the robot.
   field  SFString    model            "PAL Robotics - TIAGo OMNI Base"
-  field  MFNode      bodySlot         []      # Extends the robot with a body (such as the TiagoBody or fixed shelves, safety box, roller conveyor, boxes, lifter for example).
-  field  MFNode      lidarSlot        []      # Extends the robot with a front lidar sensor (such as Sick TIM551 or Hokuyo URG 04LX_UG01 for example).
+  field  MFNode      bodySlot         []                     # Extends the robot with a body (such as the TiagoBody or fixed shelves, safety box, roller conveyor, boxes, lifter for example).
+  field  MFNode      lidarSlot        TiagoOmniBaseLidar {}  # Defines the front lidar of the robot, mounted upside-down on its front right corner (the SICK lidar of the robot by default or a Hokuyo URG 04LX_UG01 for example).
 ]
 {
   Robot {
@@ -42,8 +43,6 @@ PROTO TiagoOmniBase [
       InertialUnit {
       }
       Gyro {
-      }
-      GPS {
       }
       Solid {
         name "base_footprint"
@@ -65,23 +64,8 @@ PROTO TiagoOmniBase [
         translation -0.27512 0.18297 0.13244
         rotation -0.382683 -0.92388 0 3.141593
         children [
-          DEF SICK_TIM51_SHAPE Shape {
-            appearance DEF DARK_GREY_MATERIAL GlossyPaint {
-              baseColor 0.5 0.5 0.5
-            }
-            geometry Mesh {
-              url "meshes/sick_tim551.stl"
-            }
-          }
-          Lidar {
+          TiagoOmniBaseLidar {
             name "base_rear_laser"
-            horizontalResolution 818
-            fieldOfView 4.712389
-            numberOfLayers 1
-            minRange 0.05
-            maxRange 25
-            noise 0.0024
-            resolution 0.001
           }
         ]
       }
@@ -120,7 +104,15 @@ PROTO TiagoOmniBase [
         translation -0.2015 0.13 0.2165
         scale 1 -1 1
         children [
-          USE BASE_ANTENNA_SHAPE
+          Shape {
+            appearance MattePaint {
+              baseColor 0.239216 0.219608 0.27451
+            }
+            geometry Mesh {
+              url "meshes/base_antenna.stl"
+              ccw FALSE
+            }
+          }
         ]
       }
       TiagoOmniBaseWheel {

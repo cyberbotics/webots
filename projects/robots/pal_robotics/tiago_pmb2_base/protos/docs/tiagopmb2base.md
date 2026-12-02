@@ -2,7 +2,7 @@ Designed by PAL Robotics, TIAGo PMB2 Base is a two-wheeled robot.
 The model is a modular mobile platform that automates deliveries in industrial environment.
 It is completely ROS based and customizable with accessories to adapt to any specific need.
 
-More information on the TIAGo PMB2 Base robot can be found on their [website](http://pal-robotics.com/robots/tiago-base/) or in the [technical specifications datasheet](https://pal-robotics.com/wp-content/uploads/2021/10/Datasheet_TIAGo-Base-2021.pdf).
+More information on the TIAGo PMB2 Base robot can be found on their [website](https://pal-robotics.com/robot/tiago-base/) or in the [technical specifications datasheet](https://pal-robotics.com/datasheet/tiago-base/).
 
 ### TiagoPmb2Base PROTO
 

@@ -2,7 +2,7 @@ Designed by PAL Robotics, TIAGo++ is a two-wheeled human-like robot with two art
 The model includes two articulated arms with 7-DoF to perform coordinated dual-arm actions.
 As the TIAGo model, this bi-manual version is completely ROS based, fully customizable and expandable with extra sensors and devices like end-effector (parallel gripper or Hey5 hand).
 
-More information on the TIAGo++ robot can be found on their [website](http://blog.pal-robotics.com/tiago-bi-manual-robot-research/) or in the [technical specifications datasheet](https://pal-robotics.com/wp-content/uploads/2022/04/Datasheet_TIAGo.pdf).
+More information on the TIAGo++ robot can be found on their [website](http://blog.pal-robotics.com/tiago-bi-manual-robot-research/) or in the [technical specifications datasheet](https://pal-robotics.com/datasheet/tiago/).
 
 ### Movie Presentation
 
@@ -34,11 +34,13 @@ Tiago++ {
 #### Tiago++ Field Summary
 
 - `base`: Defines the mobile base of the robot: the two-wheeled `TiagoPmb2Base` ("PMB2") or the omnidirectional `TiagoOmniBase` ("OMNI").
-With the OMNI base, the robot stands on the floor at a height of 0.0762 instead of 0.095, has four wheel motors instead of two and needs a controller driving them, as well as the [ContactProperties](https://cyberbotics.com/doc/reference/contactproperties) of the mecanum wheels described in the documentation of the `TiagoOmniBase`.
+With the OMNI base, the robot stands on the floor at a height of 0.0762 instead of 0.095 and the world needs the [ContactProperties](https://cyberbotics.com/doc/reference/contactproperties) of the mecanum wheels described in the documentation of the `TiagoOmniBase`.
+The default controller drives the two wheels of the PMB2 base as well as the four mecanum wheels of the OMNI base.
 - `cameraSlot`: Extends the robot with a camera at head level.
 - `endEffectorRightSlot`: Extends the right arm with a new node (such as the `TiagoRightHey5` for example).
 - `endEffectorLeftSlot`: Extends the left arm with a new node (such as the `TiagoLeftHey5` for example).
 - `lidarSlot`: Extends the robot with a lidar sensor (such as Sick TIM551 or Hokuyo URG 04LX_UG01 for example).
+With the OMNI base, this lidar replaces the front lidar of the base: it is mounted upside-down on its front right corner.
 
 ### Sample
 

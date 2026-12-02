@@ -27,14 +27,26 @@ PROTO TiagoOmniBaseWheel [
     translation IS translation
     rotation IS rotation
     children [
-      DEF SUSPENSION Shape {
-        appearance GlossyPaint {
-          baseColor 0.79216 0.81961 0.93333
-        }
-        geometry Mesh {
-          url %<= '"meshes/suspension_' + front_string + '.stl"' >%
-        }
+      %< if (!is_right) { >%
+      Transform {
+        scale 1 -1 1
+        children [
+      %< } >%
+          DEF SUSPENSION Shape {
+            appearance GlossyPaint {
+              baseColor 0.79216 0.81961 0.93333
+            }
+            geometry Mesh {
+              url %<= '"meshes/suspension_' + front_string + '.stl"' >%
+              %< if (!is_right) { >%
+              ccw FALSE
+              %< } >%
+            }
+          }
+      %< if (!is_right) { >%
+        ]
       }
+      %< } >%
       HingeJoint {
         jointParameters HingeJointParameters {
           %< if (!is_right) { >%
@@ -47,7 +59,7 @@ PROTO TiagoOmniBaseWheel [
         device [
           RotationalMotor {
             name %<= '"' + fields.name.value + '_joint"' >%
-            maxVelocity 13.123
+            maxVelocity 19.685  # 1.5 m/s, the maximum speed of the robot
             maxTorque 6.0
           }
           PositionSensor {
@@ -93,7 +105,7 @@ PROTO TiagoOmniBaseWheel [
             density -1
             mass 0.707670
             centerOfMass [
-            %< if (!is_right) { >%
+            %< if (is_right) { >%
               0 0 0.011144
             %< } else { >%
               0 0 -0.011144

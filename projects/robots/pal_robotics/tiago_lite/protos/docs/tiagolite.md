@@ -2,7 +2,7 @@ Designed by PAL Robotics, TIAGo LITE is a two-wheeled human-like robot with a to
 The model is a modular mobile platform that allows human-robot interaction.
 It is completely ROS based and customizable with accessories to adapt to any specific need.
 
-More information on the TIAGo LITE robot can be found on their [website](http://pal-robotics.com/robots/tiago/) or in the [technical specifications datasheet](https://pal-robotics.com/wp-content/uploads/2022/04/Datasheet_TIAGo.pdf).
+More information on the TIAGo LITE robot can be found on their [website](https://pal-robotics.com/robot/tiago/) or in the [technical specifications datasheet](https://pal-robotics.com/datasheet/tiago/).
 
 ### TiagoLite PROTO
 
@@ -29,9 +29,11 @@ TiagoLite {
 #### TiagoLite Field Summary
 
 - `base`: Defines the mobile base of the robot: the two-wheeled `TiagoPmb2Base` ("PMB2") or the omnidirectional `TiagoOmniBase` ("OMNI").
-With the OMNI base, the robot stands on the floor at a height of 0.0762 instead of 0.095, has four wheel motors instead of two and needs a controller driving them, as well as the [ContactProperties](https://cyberbotics.com/doc/reference/contactproperties) of the mecanum wheels described in the documentation of the `TiagoOmniBase`.
+With the OMNI base, the robot stands on the floor at a height of 0.0762 instead of 0.095 and the world needs the [ContactProperties](https://cyberbotics.com/doc/reference/contactproperties) of the mecanum wheels described in the documentation of the `TiagoOmniBase`.
+The default controller drives the two wheels of the PMB2 base as well as the four mecanum wheels of the OMNI base.
 - `cameraSlot`:  Extends the robot with a camera at head level.
 - `lidarSlot`: Extends the robot with a lidar sensor (such as Sick TIM551 or Hokuyo URG 04LX_UG01 for example).
+With the OMNI base, this lidar replaces the front lidar of the base: it is mounted upside-down on its front right corner.
 
 
 ### Sample
