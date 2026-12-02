@@ -446,7 +446,8 @@ void WbController::setProcessEnvironment() {
   QString ldLibraryPath = env.value("WEBOTS_CONTROLLER_LIB_PATH");
   if (ldLibraryPath.isEmpty())
     ldLibraryPath = WbStandardPaths::controllerLibPath();
-  ldLibraryPath.chop(1);
+  if (ldLibraryPath.endsWith('/'))
+    ldLibraryPath.chop(1);
   addToPathEnvironmentVariable(env, ldEnvironmentVariable, ldLibraryPath, false, true);
   // Remove paths needed by Webots only
 #ifdef _WIN32

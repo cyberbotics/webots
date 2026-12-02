@@ -107,12 +107,14 @@ const QString &WbStandardPaths::webotsHomePath() {
 
     QDir dir(currentPath);
 
-    // First check if we're in install_dir/bin/
-    QDir installDir(dir);
-    if (installDir.cd("../share/webots/resources") && installDir.exists()) {
-      path = installDir.absolutePath() + "/../";  // Go up to share/webots
-      // qDebug() << "Using install_dir path:" << path;
-    }
+    // Check for a CMake installation relative to the executable.
+#ifdef WEBOTS_PACKAGE_HOME_DIR
+    const QDir packageHome(dir.filePath(WEBOTS_PACKAGE_HOME_DIR));
+#else
+    const QDir packageHome(dir.filePath("../share/webots"));
+#endif
+    if (packageHome.exists("resources"))
+      path = packageHome.absolutePath() + "/";
     if (path.isEmpty()) {
       // Fall back to a source tree if we're in a build directory
       QDir probe(dir);
@@ -156,22 +158,31 @@ const QString &WbStandardPaths::webotsLibPath() {
 }
 
 const QString &WbStandardPaths::controllerLibPath() {
-  static QString path;
-  if (path.isEmpty()) {
+  static const QString path = [] {
+#ifdef WEBOTS_PACKAGE_CONTROLLER_LIB_DIR
+    const QDir packageLibraryDir(QDir(webotsHomePath()).filePath(WEBOTS_PACKAGE_CONTROLLER_LIB_DIR));
+    if (packageLibraryDir.exists("libController.so"))
+      return packageLibraryDir.absolutePath() + "/";
+#elif defined(_WIN32)
     QDir packagePrefix(webotsHomePath());
     if (packagePrefix.cdUp() && packagePrefix.cdUp()) {
-#ifdef _WIN32
       const QString packageLibraryPath = packagePrefix.filePath("bin");
-#else
-      const QString packageLibraryPath = packagePrefix.filePath("lib");
-#endif
       if (QDir(packageLibraryPath).exists())
-        path = QDir::cleanPath(packageLibraryPath) + "/";
+        return QDir::cleanPath(packageLibraryPath) + "/";
     }
-    if (path.isEmpty())
-      path = webotsHomePath() + cMacOsContents + "lib/controller/";
-  }
+#endif
+    return webotsHomePath() + cMacOsContents + "lib/controller/";
+  }();
   return path;
+}
+
+QString WbStandardPaths::controllerSdkIncludePath() {
+#ifdef WEBOTS_PACKAGE_CONTROLLER_INCLUDE_DIR
+  const QDir includeRoot(QDir(webotsHomePath()).filePath(WEBOTS_PACKAGE_CONTROLLER_INCLUDE_DIR));
+#else
+  const QDir includeRoot(QDir(webotsHomePath()).filePath("../../include/webots"));
+#endif
+  return includeRoot.exists("controller/c/webots/robot.h") ? includeRoot.absolutePath() : QString();
 }
 
 #ifdef _WIN32

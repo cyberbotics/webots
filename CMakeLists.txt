@@ -219,9 +219,23 @@ install(DIRECTORY include/
 # Add subdirectories
 add_subdirectory(src)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  set_property(TARGET webots CppController APPEND PROPERTY INSTALL_RPATH "$ORIGIN")
+  file(RELATIVE_PATH WEBOTS_PACKAGE_HOME_DIR
+    "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_FULL_DATADIR}/webots")
+  file(RELATIVE_PATH WEBOTS_PACKAGE_CONTROLLER_LIB_DIR
+    "${CMAKE_INSTALL_FULL_DATADIR}/webots" "${CMAKE_INSTALL_FULL_LIBDIR}/webots")
+  file(RELATIVE_PATH WEBOTS_PACKAGE_CONTROLLER_INCLUDE_DIR
+    "${CMAKE_INSTALL_FULL_DATADIR}/webots" "${CMAKE_INSTALL_FULL_INCLUDEDIR}/webots")
+  target_compile_definitions(core_lib PRIVATE
+    WEBOTS_PACKAGE_HOME_DIR="${WEBOTS_PACKAGE_HOME_DIR}"
+    WEBOTS_PACKAGE_CONTROLLER_LIB_DIR="${WEBOTS_PACKAGE_CONTROLLER_LIB_DIR}"
+    WEBOTS_PACKAGE_CONTROLLER_INCLUDE_DIR="${WEBOTS_PACKAGE_CONTROLLER_INCLUDE_DIR}")
+endif()
+
 # Install main executable
 install(TARGETS webots
-  RUNTIME DESTINATION bin
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   BUNDLE DESTINATION .
 )
 
@@ -314,6 +328,16 @@ add_dependencies(webots_sample_controllers_strict webots_controller_sdk)
 
 if(WEBOTS_PACKAGE_BUILD)
   message(STATUS "Package build: bundled project controllers and libraries will be built")
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    install(FILES
+      "${CMAKE_BINARY_DIR}/controller_libs/libcar.so"
+      "${CMAKE_BINARY_DIR}/controller_libs/libdriver.so"
+      "${CMAKE_BINARY_DIR}/controller_libs/libCppCar.so"
+      "${CMAKE_BINARY_DIR}/controller_libs/libCppDriver.so"
+      "${CMAKE_BINARY_DIR}/controller_libs/libgeneric_robot_window.so"
+      DESTINATION ${CMAKE_INSTALL_LIBDIR}/webots
+    )
+  endif()
 endif()
 
 install(FILES

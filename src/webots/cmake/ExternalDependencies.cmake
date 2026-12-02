@@ -67,8 +67,20 @@ endif()
 add_custom_target(picotts ALL DEPENDS picotts_external)
 add_dependencies(pico::pico picotts)
 
-# Install the pico library
-install(FILES ${PICOTTS_LIBRARY}
-  DESTINATION bin
-  COMPONENT runtime
-)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # Keep both the SONAME link and the file it points to.
+    install(DIRECTORY "${PICOTTS_PREFIX}/lib/"
+        DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        COMPONENT runtime
+        FILES_MATCHING PATTERN "libpico.so*"
+    )
+    install(DIRECTORY "${PICOTTS_PREFIX}/share/pico/lang/"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/webots/resources/pico/lang"
+        COMPONENT runtime
+    )
+else()
+    install(FILES "${PICOTTS_LIBRARY}"
+        DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        COMPONENT runtime
+    )
+endif()

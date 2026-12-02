@@ -56,6 +56,11 @@ endif
 
 ifeq ($(OSTYPE),linux)
  DYNAMIC_LIBRARIES += -lm
+ ifndef EXCLUDE_CONTROLLERS
+  # Auxiliary libraries built by the project Makefiles can live beside the
+  # staged controller libraries, even when pkg-config points at the build tree.
+  DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)"
+ endif
 endif
 
 ifeq ($(OSTYPE),darwin)

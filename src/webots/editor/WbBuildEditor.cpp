@@ -539,18 +539,22 @@ void WbBuildEditor::make(const QString &target) {
   // <prefix>/share/webots, while its SDK follows the platform prefix layout.
   // Export the SDK locations so relocated projects keep using the read-only
   // installation as their toolchain without trying to modify it.
-  QDir packagePrefix(WbStandardPaths::webotsHomePath());
-  if (packagePrefix.cdUp() && packagePrefix.cdUp()) {
-    const QString includeRoot = packagePrefix.filePath("include/webots");
-    const QString libraryRoot = packagePrefix.filePath("lib/webots");
-    if (QDir(includeRoot).exists() && QDir(libraryRoot).exists()) {
-      env.insert("WEBOTS_CONTROLLER_C_INCLUDE_PATH", QDir(includeRoot).filePath("controller/c"));
-      env.insert("WEBOTS_CONTROLLER_CPP_INCLUDE_PATH", QDir(includeRoot).filePath("controller/cpp"));
-      env.insert("WEBOTS_ODE_INCLUDE_PATH", includeRoot);
-      env.insert("WEBOTS_CONTROLLER_LIB_PATH", libraryRoot);
-      env.insert("WEBOTS_LIB_PATH", libraryRoot);
-      env.insert("PKG_CONFIG_PATH", packagePrefix.filePath("lib/pkgconfig"));
-    }
+  const QString includeRoot = WbStandardPaths::controllerSdkIncludePath();
+  if (!includeRoot.isEmpty()) {
+#ifdef _WIN32
+    const QDir libraryRoot(QDir(WbStandardPaths::webotsHomePath()).filePath("../../lib/webots"));
+#else
+    const QDir libraryRoot(WbStandardPaths::controllerLibPath());
+#endif
+    const QString pkgConfigPath = QDir::cleanPath(libraryRoot.filePath("../pkgconfig"));
+    env.insert("WEBOTS_CONTROLLER_C_INCLUDE_PATH", QDir(includeRoot).filePath("controller/c"));
+    env.insert("WEBOTS_CONTROLLER_CPP_INCLUDE_PATH", QDir(includeRoot).filePath("controller/cpp"));
+    env.insert("WEBOTS_ODE_INCLUDE_PATH", includeRoot);
+    env.insert("WEBOTS_CONTROLLER_LIB_PATH", libraryRoot.absolutePath());
+    env.insert("WEBOTS_LIB_PATH", libraryRoot.absolutePath());
+    const QString inheritedPath = env.value("PKG_CONFIG_PATH");
+    env.insert("PKG_CONFIG_PATH",
+               inheritedPath.isEmpty() ? pkgConfigPath : pkgConfigPath + QDir::listSeparator() + inheritedPath);
   }
 
 #ifdef __APPLE__

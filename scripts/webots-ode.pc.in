@@ -7,4 +7,4 @@ Name: Webots ODE
 Description: Webots Open Dynamics Engine library
 Version: @WEBOTS_VERSION@
 Libs: -L${libdir} -lode
-Cflags: -I${includedir}
+Cflags: -I${includedir}/ode -I${includedir}
