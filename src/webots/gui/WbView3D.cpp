@@ -1111,9 +1111,9 @@ void WbView3D::setWorld(WbSimulationWorld *w) {
 
   WbWrenOpenGlContext::doneWren();
 
-  // first rendering is offscreen without culling to make sure every meshes/textures are actually
-  // loaded on the GPU
-  renderNow(false, true);
+  // Preload meshes and textures for the main view only when rendering is enabled.
+  if (WbSimulationState::instance()->isRendering())
+    renderNow(false, true);
 }
 
 void WbView3D::restoreOptionalRendering(const QStringList &enabledCenterOfMassNodeNames,
