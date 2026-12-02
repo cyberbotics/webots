@@ -11,7 +11,7 @@ Here we are going to present some of the main new features, but for a comprehens
 
 ## New Robots
 
-Two new robot models have been added to the Webots library.
+Three new robot models have been added to the Webots library.
 The P3Bot from the [Robolab](https://robolab.unex.es/) research group is a mobile manipulation platform with a four-wheel omnidirectional base, two robotic arms, a 360° vision system, a depth camera, a 3D lidar and an IMU.
 Its arms are [Kinova Gen3](https://www.kinovarobotics.com/product/gen3-robot) manipulators with 7 degrees of freedom and a two-finger gripper, which are also available as a separate model to mount on your own robots.
 
@@ -20,6 +20,9 @@ Its arms are [Kinova Gen3](https://www.kinovarobotics.com/product/gen3-robot) ma
 %end
 
 You can discover these new models in the `base.wbt` and `tables.wbt` demo worlds under `File > Open Sample World`.
+
+The third one is the TIAGo OMNI Base from [PAL Robotics](https://pal-robotics.com/robot/tiago-omni-base/), a mobile platform with four mecanum wheels that can move in any direction.
+You can try it on its own in the `tiago_omni_base.wbt` world, or carrying a TIAGo in `tiago_omni.wbt`: the `Tiago`, `TiagoLite` and `Tiago++` robots have a new `base` field to mount them on it.
 
 Existing models were improved too: the Franka Emika Panda has a new `baseSlot` field and joint position limits aligned with Franka's specifications, and the KHR-3HV has proper `Accelerometer` and `Gyro` nodes.
 
@@ -99,6 +102,8 @@ Scenes that use light intensities other than 0 or 1 may need some lighting adjus
 - The position sensor values of joints 4 and 5 of the Panda robot are shifted by +0.1708 rad and +1.6 rad respectively, to follow Franka's kinematic convention.
 Controllers that command these joints with positions tuned to the previous values need to be updated.
 - When a PROTO is converted to its base nodes, relative paths that are not in a resource field such as `url` are no longer updated.
+- The `TiagoBase` PROTO was renamed to `TiagoPmb2Base` and its `tiago_base` controller to `tiago_pmb2_base`.
+A deprecated `TiagoBase` PROTO still loads existing worlds, but it comes without a default controller.
 
 ---
 
@@ -113,6 +118,6 @@ The [Docker images](https://hub.docker.com/r/cyberbotics/webots) of Webots are n
 
 ## Acknowledgements
 
-The current release includes contributions from [aliouswe](https://github.com/alectimison-maker), [Alper](https://github.com/Albaryan), [Anthony Welte](https://github.com/TonyWelte), [Anton Kesy](https://github.com/antonkesy), [Artem P](https://github.com/futuristicmushroom777), [Carlos Alvarado Martinez](https://github.com/calvarado2004), [Chi-Wei Lee](https://github.com/Arthur031221), [CR3](https://github.com/CR3op), [Darko Lukić](https://github.com/lukicdarkoo), [Freed GB](https://github.com/FreedGB), [G Dutton](https://github.com/gdttn), [Gaël Écorchard](https://github.com/galou), [Haidar Saad](https://github.com/haidar996), [harunkurtdev](https://github.com/harunkurtdev), [Ismet Vahidezade](https://github.com/ismetvahidzade986-sketch), [Jo Carllyle](https://github.com/calyle), [John Michael Burke](https://github.com/johnmichael-burke), [Kolja](https://github.com/razzeee), [Krishna Mahajan](https://github.com/kris072008), [Lim Jooyoung](https://github.com/mmporong), [Martin Packbier](https://github.com/packbier), [Olivier Michel](https://github.com/omichel), [Paneendra Kumar](https://github.com/paneendrakumar0), [peachtree0222](https://github.com/peachtree0222), [Pylgos](https://github.com/Pylgos), Rin Katsuragi, [Rohit Singh](https://github.com/Rohit-Singh-01), [Ryan DeBarger](https://github.com/ryan-deb), [sean85914](https://github.com/sean85914), [Sergio Eslava](https://github.com/SergioEslava), [Shaik Khaja Baba](https://github.com/baba2712), [ShuffleWire](https://github.com/ShuffleWire), [Stanley Zhao](https://github.com/RamessesN), [trbljump](https://github.com/trbljump), [Yann](https://github.com/Yann-D-N7), [Yousef](https://github.com/yosefther), [yunyv](https://github.com/yunyv), [yurekami](https://github.com/yurekami), [Zaid](https://github.com/nottzaid), and [Zhewen Tan](https://github.com/tandede).
+The current release includes contributions from [aliouswe](https://github.com/alectimison-maker), [Alper](https://github.com/Albaryan), [Anthony Welte](https://github.com/TonyWelte), [Anton Kesy](https://github.com/antonkesy), [Artem P](https://github.com/futuristicmushroom777), [Benjamin Délèze](https://github.com/BenjaminDeleze), [Carlos Alvarado Martinez](https://github.com/calvarado2004), [Chi-Wei Lee](https://github.com/Arthur031221), [CR3](https://github.com/CR3op), [Darko Lukić](https://github.com/lukicdarkoo), [Freed GB](https://github.com/FreedGB), [G Dutton](https://github.com/gdttn), [Gaël Écorchard](https://github.com/galou), [Haidar Saad](https://github.com/haidar996), [harunkurtdev](https://github.com/harunkurtdev), [Ismet Vahidezade](https://github.com/ismetvahidzade986-sketch), [Jo Carllyle](https://github.com/calyle), [John Michael Burke](https://github.com/johnmichael-burke), [Kolja](https://github.com/razzeee), [Krishna Mahajan](https://github.com/kris072008), [Lim Jooyoung](https://github.com/mmporong), [Martin Packbier](https://github.com/packbier), [Olivier Michel](https://github.com/omichel), [Paneendra Kumar](https://github.com/paneendrakumar0), [peachtree0222](https://github.com/peachtree0222), [Pylgos](https://github.com/Pylgos), Rin Katsuragi, [Rohit Singh](https://github.com/Rohit-Singh-01), [Ryan DeBarger](https://github.com/ryan-deb), [sean85914](https://github.com/sean85914), [Sergio Eslava](https://github.com/SergioEslava), [Shaik Khaja Baba](https://github.com/baba2712), [ShuffleWire](https://github.com/ShuffleWire), [Stanley Zhao](https://github.com/RamessesN), [Stefania Pedrazzi](https://github.com/stefaniapedrazzi), [trbljump](https://github.com/trbljump), [Yann](https://github.com/Yann-D-N7), [Yousef](https://github.com/yosefther), [yunyv](https://github.com/yunyv), [yurekami](https://github.com/yurekami), [Zaid](https://github.com/nottzaid), and [Zhewen Tan](https://github.com/tandede).
 
 Special thanks go to these contributors and the many other members of our community who have contributed by reporting issues, bugs or provided support and moderation in our [Discord](https://discord.com/invite/nTWbN9m) channel.
