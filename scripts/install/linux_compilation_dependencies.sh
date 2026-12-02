@@ -24,10 +24,7 @@ fi
 install_ubuntu_packages() {
     alias apt='apt --option="APT::Acquire::Retries=3"'
     apt update
-    apt install --yes git cmake swig libglu1-mesa-dev libglib2.0-dev libfreeimage3 libxml2-dev libboost-dev libzip-dev libfreetype-dev libssh-dev openssl libreadline-dev pbzip2 wget zip unzip python3 python3-pip python3.14-venv python3-dev libopenal-dev libglm-dev libstb-dev
-
-    ln -s /usr/include/stb/stb_image.h /usr/include/stb_image.h
-    ln -s /usr/include/stb/stb_image_write.h /usr/include/stb_image_write.h
+    apt install --yes git cmake swig libglu1-mesa-dev libglib2.0-dev libfreeimage3 libxml2-dev libboost-dev libzip-dev libfreetype-dev libssh-dev openssl libreadline-dev pbzip2 wget zip unzip python3 python3-pip python3-venv python3-dev libopenal-dev
 
     if [[ $VERSION_ID != "22.04" && $VERSION_ID != "24.04" && $VERSION_ID != "26.04" ]]; then
         echo "Unsupported Ubuntu version: dependencies may not be completely installed. Only the latest Ubuntu LTS releases are supported."
