@@ -77,7 +77,6 @@ const QString &WbStandardPaths::webotsHomePath() {
     wchar_t winPath[MAX_PATH];
     if (GetModuleFileNameW(NULL, winPath, MAX_PATH)) {
       exePath = QDir::cleanPath(QString::fromWCharArray(winPath));
-      // qDebug() << "Windows executable path:" << exePath;
     }
 #elif defined(__linux__)
     char linuxPath[PATH_MAX];
@@ -85,25 +84,21 @@ const QString &WbStandardPaths::webotsHomePath() {
     if (count != -1) {
       linuxPath[count] = '\0';
       exePath = QFileInfo(linuxPath).absoluteFilePath();
-      // qDebug() << "Linux executable path:" << exePath;
     }
 #elif defined(__APPLE__)
     char macPath[PATH_MAX];
     uint32_t size = sizeof(macPath);
     if (_NSGetExecutablePath(macPath, &size) == 0) {
       exePath = QFileInfo(macPath).absoluteFilePath();
-      // qDebug() << "macOS executable path:" << exePath;
     }
 #endif
 
     if (exePath.isEmpty() && QCoreApplication::instance()) {
       exePath = QCoreApplication::applicationFilePath();
-      // qDebug() << "Fallback to QCoreApplication path:" << exePath;
     }
 
     QFileInfo exeInfo(exePath);
     QString currentPath = exeInfo.absolutePath();
-    // qDebug() << "Executable directory:" << currentPath;
 
     QDir dir(currentPath);
 
@@ -121,7 +116,6 @@ const QString &WbStandardPaths::webotsHomePath() {
       for (int i = 0; i < 5; ++i) {
         if (probe.exists("resources") && probe.exists("projects")) {
           path = probe.absolutePath() + "/";
-          // qDebug() << "Using source tree path:" << path;
           return path;
         }
         if (!probe.cdUp())
@@ -140,7 +134,6 @@ const QString &WbStandardPaths::webotsHomePath() {
         }
       }
       path = dir.absolutePath() + "/";
-      // qDebug() << "Using standard path:" << path;
     }
   }
   return path;

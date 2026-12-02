@@ -18,14 +18,11 @@
 static WbNodeFactory *gInstance = 0;
 
 WbNodeFactory *WbNodeFactory::instance() {
-  // qDebug() << "WbNodeFactory::instance() called, returning gInstance:" << gInstance;
   return gInstance;
 }
 
 WbNodeFactory::WbNodeFactory() {
-  // qDebug() << "WbNodeFactory CONSTRUCTOR (this:" << this << "). Setting gInstance.";
   gInstance = this;
-  // qDebug() << "WbNodeFactory CONSTRUCTOR: gInstance is now:" << gInstance;
 }
 
 WbNodeFactory::~WbNodeFactory() {
