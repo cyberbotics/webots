@@ -1,0 +1,27 @@
+#VRML_SIM R2025a utf8
+# template language: javascript
+
+EXTERNPROTO "TemplateHiddenKinematicNestedChild.proto"
+
+PROTO TemplateHiddenKinematicParent [
+  field SFVec3f    translation 0 0 0
+  field SFRotation rotation    0 0 1 0
+  field SFNode     nestedChild TemplateHiddenKinematicNestedChild {}
+]
+{
+  %<
+    // Reference nestedChild in JS so nestedChild becomes a template regenerator field.
+    fields.nestedChild.value;
+  >%
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name "parent solid"
+    children [
+      Slot {
+        type "nested child"
+        endPoint IS nestedChild
+      }
+    ]
+  }
+}

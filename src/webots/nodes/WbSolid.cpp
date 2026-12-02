@@ -75,6 +75,8 @@
 #include <QtCore/QStringList>
 #include <QtCore/QVector>
 
+#include <memory>
+
 using namespace WbHiddenKinematicParameters;
 using namespace WbSolidUtilities;
 using namespace std;
@@ -83,6 +85,7 @@ const double WbSolid::MASS_ZERO_THRESHOLD = 1e-10;
 const double REFERENCE_DENSITY = 1000.0;
 
 QList<const WbSolid *> WbSolid::cSolids;
+int WbSolid::cApplyingHiddenKinematicParameters = 0;
 
 void WbSolid::init() {
   // ODE stuff
@@ -190,6 +193,8 @@ WbSolid::~WbSolid() {
 
   qDeleteAll(mHiddenKinematicParametersMap);
   mHiddenKinematicParametersMap.clear();
+  delete mOriginalHiddenKinematicParameters;
+  mOriginalHiddenKinematicParameters = NULL;
 
   cSolids.removeAll(this);
 
@@ -370,41 +375,62 @@ bool WbSolid::applyHiddenKinematicParameters(const HiddenKinematicParameters *hk
   if (!hkp)
     return true;
 
-  WbVector3 *previousT = NULL;
-  WbRotation *previousR = NULL;
-  WbVector3 *previousL = NULL;
-  WbVector3 *previousA = NULL;
-  PositionMap *previousP = NULL;
+  struct ApplyingHiddenKinematicParametersGuard {
+    ApplyingHiddenKinematicParametersGuard() { ++cApplyingHiddenKinematicParameters; }
+    ~ApplyingHiddenKinematicParametersGuard() { --cApplyingHiddenKinematicParameters; }
+  } applyingGuard;
+
+  std::unique_ptr<HiddenKinematicParameters> previousHkp;
+  auto ensurePreviousHkp = [&previousHkp]() {
+    if (!previousHkp)
+      previousHkp = std::make_unique<HiddenKinematicParameters>();
+  };
+  auto savePreviousHkp = [&previousHkp, this]() {
+    if (previousHkp) {
+      delete mOriginalHiddenKinematicParameters;
+      mOriginalHiddenKinematicParameters = previousHkp.release();
+    }
+  };
 
   const WbVector3 *const t = hkp->translation();
   if (t) {
-    if (backupPrevious)
-      previousT = new WbVector3(translation());
+    if (backupPrevious) {
+      ensurePreviousHkp();
+      const WbVector3 &prevT = translation();
+      previousHkp->createTranslation(prevT.x(), prevT.y(), prevT.z());
+    }
     WbPose::setTranslation(*t);
   }
 
   const WbRotation *const r = hkp->rotation();
   if (r) {
-    if (backupPrevious)
-      previousR = new WbRotation(rotation());
+    if (backupPrevious) {
+      ensurePreviousHkp();
+      const WbRotation &prevR = rotation();
+      previousHkp->createRotation(prevR.x(), prevR.y(), prevR.z(), prevR.angle());
+    }
     WbPose::setRotation(*r);
   }
 
   const PositionMap *const m = hkp->positions();
   if (m) {
-    if (backupPrevious)
-      previousP = new PositionMap();
-
     const PositionMap::const_iterator end = m->constEnd();
     for (PositionMap::const_iterator i = m->constBegin(); i != end; ++i) {
       const WbVector3 *const p = i.value();
-      if (!p)
+      if (!p) {
+        savePreviousHkp();
         return false;
+      }
       const int jointIndex = i.key();
-      assert(jointIndex < mJointChildren.length());
-      WbJoint *const j = dynamic_cast<WbJoint *>(mJointChildren.at(jointIndex));
-      if (!j)
+      if (jointIndex < 0 || jointIndex >= mJointChildren.length()) {
+        savePreviousHkp();
         return false;
+      }
+      WbJoint *const j = dynamic_cast<WbJoint *>(mJointChildren.at(jointIndex));
+      if (!j) {
+        savePreviousHkp();
+        return false;
+      }
 
       if (backupPrevious) {
         WbVector3 v(NAN, NAN, NAN);
@@ -417,7 +443,8 @@ bool WbSolid::applyHiddenKinematicParameters(const HiddenKinematicParameters *hk
         const WbJointParameters *const param3 = j->parameters3();
         if (param3)
           v[2] = j->position(3);
-        previousP->insert(jointIndex, new WbVector3(v));
+        ensurePreviousHkp();
+        previousHkp->insertPositions(jointIndex, new WbVector3(v));
       }
 
       for (int k = 0; k < 3; ++k) {
@@ -430,22 +457,25 @@ bool WbSolid::applyHiddenKinematicParameters(const HiddenKinematicParameters *hk
 
   const WbVector3 *const l = hkp->linearVelocity();
   if (l) {
-    if (backupPrevious)
-      previousL = new WbVector3(mLinearVelocity->value());
+    if (backupPrevious) {
+      ensurePreviousHkp();
+      const WbVector3 &prevL = mLinearVelocity->value();
+      previousHkp->createLinearVelocity(prevL.x(), prevL.y(), prevL.z());
+    }
     mLinearVelocity->setValue(*l);
   }
 
   const WbVector3 *const a = hkp->angularVelocity();
   if (a) {
-    if (backupPrevious)
-      previousA = new WbVector3(mAngularVelocity->value());
+    if (backupPrevious) {
+      ensurePreviousHkp();
+      const WbVector3 &prevA = mAngularVelocity->value();
+      previousHkp->createAngularVelocity(prevA.x(), prevA.y(), prevA.z());
+    }
     mAngularVelocity->setValue(*a);
   }
 
-  if (backupPrevious && (previousT || previousR || previousP || previousL || previousA)) {
-    delete mOriginalHiddenKinematicParameters;
-    mOriginalHiddenKinematicParameters = new HiddenKinematicParameters(previousT, previousR, previousP, previousL, previousA);
-  }
+  savePreviousHkp();
 
   return true;
 }

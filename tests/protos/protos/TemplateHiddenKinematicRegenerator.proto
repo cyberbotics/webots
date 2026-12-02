@@ -1,0 +1,44 @@
+#VRML_SIM R2025a utf8
+# template language: javascript
+
+PROTO TemplateHiddenKinematicRegenerator [
+  field SFVec3f    translation 0 0 0
+  field SFRotation rotation    0 0 1 0
+  field SFString   name        "regenerator solid"
+  field SFFloat    position    0
+  field SFBool     hasJoint    TRUE
+]
+{
+  %<
+    // Reference translation, rotation, and position in JS so all three are template regenerators.
+    fields.translation.value;
+    fields.rotation.value;
+    fields.position.value;
+  >%
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    children [
+      %< if (fields.hasJoint.value) { >%
+        HingeJoint {
+          jointParameters DEF REGENERATOR_JOINT_PARAMS HingeJointParameters {
+            position IS position
+            axis 0 0 1
+          }
+          endPoint DEF REGENERATOR_ENDPOINT Solid {
+            translation 0.2 0 0
+            name "regenerator endpoint"
+            children [
+              Shape {
+                geometry Box {
+                  size 0.1 0.1 0.1
+                }
+              }
+            ]
+          }
+        }
+      %< } >%
+    ]
+  }
+}

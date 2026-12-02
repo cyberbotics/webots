@@ -191,7 +191,10 @@ void WbTemplateManager::regenerateNodeFromField(WbField *field) {
   if (!upperTemplateNode)
     return;
 
-  // 2. check it's not a parameter managed by ODE
+  // 2. check it's not a parameter managed by ODE and hidden kinematic parameters are not being applied
+  if (WbSolid::isApplyingHiddenKinematicParameters())
+    return;
+
   if (!field->isParameter() && dynamic_cast<const WbSolid *>(templateNode) &&
       ((field->name() == "translation" && field->type() == WB_SF_VEC3F) ||
        (field->name() == "rotation" && field->type() == WB_SF_ROTATION) ||

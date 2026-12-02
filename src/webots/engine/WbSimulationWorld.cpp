@@ -100,12 +100,17 @@ WbSimulationWorld::WbSimulationWorld(WbTokenizer *tokenizer) :
   }
 
   setIsLoading(true);
+  WbTemplateManager::instance()->blockRegeneration(true);
   root()->finalize();
   finalize();
-  setIsLoading(false);
-
-  if (mWorldLoadingCanceled)
+  if (mWorldLoadingCanceled) {
+    WbTemplateManager::instance()->clear();
+    WbTemplateManager::instance()->blockRegeneration(false);
+    setIsLoading(false);
     return;
+  }
+  WbTemplateManager::instance()->blockRegeneration(false);
+  setIsLoading(false);
 
   WbMassChecker::instance()->checkMasses();
 

@@ -1,0 +1,24 @@
+#VRML_SIM R2025a utf8
+# template language: javascript
+
+PROTO TemplateHiddenKinematicNestedChild [
+  field SFVec3f    translation 0 0 0
+  field SFRotation rotation    0 0 1 0
+  field SFFloat    boxSize     0.1
+]
+{
+  Slot {
+    type "nested child"
+    endPoint DEF NESTED_CHILD_SOLID Solid {
+      translation IS translation
+      rotation IS rotation
+      children [
+        Shape {
+          geometry Box {
+            size %<= fields.boxSize.value >% %<= fields.boxSize.value >% %<= fields.boxSize.value >%
+          }
+        }
+      ]
+    }
+  }
+}
