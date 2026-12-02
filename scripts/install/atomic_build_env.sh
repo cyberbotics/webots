@@ -20,6 +20,13 @@ WEBOTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CONTAINER_NAME="${WEBOTS_CONTAINER_NAME:-webots-dev}"
 IMAGE="${WEBOTS_CONTAINER_IMAGE:-docker.io/library/ubuntu:26.04}"
 
+if [[ -f /etc/os-release ]]; then
+    . /etc/os-release
+else
+    echo "Cannot determine the operating system."
+    exit 1
+fi
+
 # Detect atomic/immutable OS without hardcoded ID lists.
 # /run/ostree-booted exists on all rpm-ostree/bootc systems.
 # SteamOS is Arch-based so it won't have that file, check ID separately.
