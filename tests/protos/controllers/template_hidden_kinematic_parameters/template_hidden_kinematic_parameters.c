@@ -10,6 +10,8 @@
 #define DELTA 1e-6
 
 static void verify_all_cases(const char *stage) {
+  const double expected_box_size[3] = {0.1, 0.1, 0.1};
+
   // Case 1: Template PROTO with a nested Solid PROTO inside a template-regenerator SFNode parameter.
   WbNodeRef case1 = wb_supervisor_node_get_from_def("CASE1");
   ts_assert_pointer_not_null(case1, "%s: CASE1 node not found.", stage);
@@ -38,6 +40,14 @@ static void verify_all_cases(const char *stage) {
   ts_assert_doubles_in_delta(9, wb_supervisor_node_get_orientation(nested_solid), expected_case1_m, DELTA,
                              "%s: NESTED_CHILD_SOLID orientation mismatch.", stage);
 
+  WbNodeRef case1_box = wb_supervisor_node_get_from_proto_def(case1, "PARENT_MARKER_BOX");
+  ts_assert_pointer_not_null(case1_box, "%s: PARENT_MARKER_BOX not found.", stage);
+  WbFieldRef case1_box_size_field = wb_supervisor_node_get_field(case1_box, "size");
+  ts_assert_pointer_not_null(case1_box_size_field, "%s: PARENT_MARKER_BOX size field not found.", stage);
+  const double *case1_box_size = wb_supervisor_field_get_sf_vec3f(case1_box_size_field);
+  ts_assert_doubles_in_delta(3, case1_box_size, expected_box_size, DELTA,
+                             "%s: CASE1 marker box size changed (unexpected template regeneration).", stage);
+
   // Case 2: Template PROTO whose own translation, rotation, and HingeJoint position are template regenerators.
   WbNodeRef case2 = wb_supervisor_node_get_from_def("CASE2");
   ts_assert_pointer_not_null(case2, "%s: CASE2 node not found.", stage);
@@ -48,8 +58,8 @@ static void verify_all_cases(const char *stage) {
   const double s2 = sin(0.8);
   const double expected_case2_m[9] = {c2, 0.0, s2, 0.0, 1.0, 0.0, -s2, 0.0, c2};
 
-  ts_assert_doubles_in_delta(3, wb_supervisor_node_get_position(case2), expected_case2_t, DELTA,
-                             "%s: CASE2 position mismatch.", stage);
+  const double *case2_world_pos = wb_supervisor_node_get_position(case2);
+  ts_assert_doubles_in_delta(3, case2_world_pos, expected_case2_t, DELTA, "%s: CASE2 position mismatch.", stage);
   ts_assert_doubles_in_delta(9, wb_supervisor_node_get_orientation(case2), expected_case2_m, DELTA,
                              "%s: CASE2 orientation mismatch.", stage);
   ts_assert_doubles_in_delta(3, wb_supervisor_field_get_sf_vec3f(wb_supervisor_node_get_field(case2, "translation")),
@@ -65,7 +75,15 @@ static void verify_all_cases(const char *stage) {
   const double joint_pos = wb_supervisor_field_get_sf_float(wb_supervisor_node_get_field(case2_joint_params, "position"));
   ts_assert_double_in_delta(joint_pos, 0.65, DELTA, "%s: REGENERATOR_JOINT_PARAMS position mismatch.", stage);
 
-  // Case 3: Out-of-bounds hidden position_0_5 falls back via resetHiddenKinematicParameters() and preserves original pose.
+  WbNodeRef case2_box = wb_supervisor_node_get_from_proto_def(case2, "REGENERATOR_ENDPOINT_BOX");
+  ts_assert_pointer_not_null(case2_box, "%s: REGENERATOR_ENDPOINT_BOX not found.", stage);
+  WbFieldRef case2_box_size_field = wb_supervisor_node_get_field(case2_box, "size");
+  ts_assert_pointer_not_null(case2_box_size_field, "%s: REGENERATOR_ENDPOINT_BOX size field not found.", stage);
+  const double *case2_box_size = wb_supervisor_field_get_sf_vec3f(case2_box_size_field);
+  ts_assert_doubles_in_delta(3, case2_box_size, expected_box_size, DELTA,
+                             "%s: CASE2 endpoint box size changed (unexpected template regeneration).", stage);
+
+  // Case 3: Out-of-bounds hidden position_0_5 fails restoration and preserves the original pose.
   WbNodeRef case3 = wb_supervisor_node_get_from_def("CASE3");
   ts_assert_pointer_not_null(case3, "%s: CASE3 node not found.", stage);
 
@@ -94,19 +112,10 @@ int main(int argc, char **argv) {
 
   wb_robot_step(TIME_STEP);
 
-  WbNodeRef case1 = wb_supervisor_node_get_from_def("CASE1");
-  ts_assert_pointer_not_null(case1, "CASE1 node not found before reset.");
-  const int case1_id_before = wb_supervisor_node_get_id(case1);
-
   verify_all_cases("Initial load");
 
   wb_supervisor_simulation_reset();
   wb_robot_step(TIME_STEP);
-
-  WbNodeRef case1_after = wb_supervisor_node_get_from_def("CASE1");
-  ts_assert_pointer_not_null(case1_after, "CASE1 node not found after reset.");
-  ts_assert_int_equal(wb_supervisor_node_get_id(case1_after), case1_id_before,
-                      "CASE1 node was regenerated during simulation reset.");
 
   verify_all_cases("After reset");
 

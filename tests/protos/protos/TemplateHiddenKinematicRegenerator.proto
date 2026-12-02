@@ -10,10 +10,11 @@ PROTO TemplateHiddenKinematicRegenerator [
 ]
 {
   %<
-    // Reference translation, rotation, and position in JS so all three are template regenerators.
-    fields.translation.value;
-    fields.rotation.value;
-    fields.position.value;
+    // Derive the endpoint Box size from translation, rotation, and position so all three are
+    // template regenerators whose generated output pins whether regeneration occurred.
+    const sizeX = 0.1 + Math.abs(fields.translation.value.x);
+    const sizeY = 0.1 + Math.abs(fields.rotation.value.a);
+    const sizeZ = 0.1 + Math.abs(fields.position.value);
   >%
   Solid {
     translation IS translation
@@ -31,8 +32,8 @@ PROTO TemplateHiddenKinematicRegenerator [
             name "regenerator endpoint"
             children [
               Shape {
-                geometry Box {
-                  size 0.1 0.1 0.1
+                geometry DEF REGENERATOR_ENDPOINT_BOX Box {
+                  size %<= sizeX >% %<= sizeY >% %<= sizeZ >%
                 }
               }
             ]

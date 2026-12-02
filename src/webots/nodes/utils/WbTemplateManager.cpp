@@ -179,6 +179,12 @@ void WbTemplateManager::recursiveFieldSubscribeToRegenerateNode(WbNode *node, bo
 // intermediate function to determine which node should be updated
 // Note: The security is probably overkill there, but its also safer for the first versions of the template mechanism
 void WbTemplateManager::regenerateNodeFromField(WbField *field) {
+  // Drop (do not defer) regeneration requests while applying hidden kinematic parameters during preFinalize() or simulation
+  // reset (WbSimulationWorld::reset): a PROTO whose template uses translation, rotation, or joint position keeps the body
+  // generated from the old value, consistent with the ODE-managed parameters exempted below.
+  if (WbSolid::isApplyingHiddenKinematicParameters())
+    return;
+
   // retrieve the right node
   WbNode *templateNode = dynamic_cast<WbNode *>(sender());
   assert(templateNode);
@@ -191,10 +197,7 @@ void WbTemplateManager::regenerateNodeFromField(WbField *field) {
   if (!upperTemplateNode)
     return;
 
-  // 2. check it's not a parameter managed by ODE and hidden kinematic parameters are not being applied
-  if (WbSolid::isApplyingHiddenKinematicParameters())
-    return;
-
+  // 2. check it's not a parameter managed by ODE
   if (!field->isParameter() && dynamic_cast<const WbSolid *>(templateNode) &&
       ((field->name() == "translation" && field->type() == WB_SF_VEC3F) ||
        (field->name() == "rotation" && field->type() == WB_SF_ROTATION) ||
