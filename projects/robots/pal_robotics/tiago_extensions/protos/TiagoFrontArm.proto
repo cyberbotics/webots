@@ -58,7 +58,7 @@ PROTO TiagoFrontArm [
           ]
           endPoint DEF ARM_1 Solid {
             translation 0.0251 0.194 -0.171
-            rotation 0 0 1 0.01
+            rotation 0 0 1 0.071
             children [
               DEF ARM_1_SH1 Shape {
                 appearance GlossyPaint {

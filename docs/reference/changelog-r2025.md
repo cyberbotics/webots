@@ -30,8 +30,16 @@ Released on ??.
     - **Removed `libController.a` and `libCppController.a` libraries on Windows. Please use `Controller.lib` and `CppController.lib` instead ([#6753](https://github.com/cyberbotics/webots/pull/6753)).**
     - Unified the timestep values used in the template controllers across all languages to use the truncated value returned by `wb_robot_get_basic_time_step()` ([#7013](https://github.com/cyberbotics/webots/pull/7013)).
   - Bug Fixes
+    - Fixed the OSM importer rotating elevation terrain and placing imported buildings at zero altitude when using `--enable-3D` ([#7101](https://github.com/cyberbotics/webots/pull/7101)).
+    - Fixed [Connector](connector.md) nodes snapping to a skewed orientation when one of the connectors is static or when their x-axes are already collinear ([#7138](https://github.com/cyberbotics/webots/pull/7138)).
+    - Fixed the `highway_overtake` controller keeping a NaN steering command after an invalid GPS reading and the SUMO supervisor crashing on a vehicle with a non-finite position ([#7146](https://github.com/cyberbotics/webots/pull/7146)).
+    - Fixed the `handSlot` of the ABB `Irb4600-40` robot, which was placed 50 mm beyond the flange, and set its joint velocity limits from the ABB specifications ([#7130](https://github.com/cyberbotics/webots/pull/7130)).
+      - **Nodes in the `handSlot` of the IRB 4600 are now 50 mm closer to the wrist: worlds that compensated for the previous offset need to be updated. Its joints are also limited to the ABB axis speeds (175 to 360 deg/s instead of the default 10 rad/s): controllers relying on faster motions will be slower and get a warning if they request more.**
+    - Fixed the joint position limits of the Niryo `Ned` robot to match the Niryo robot description, added its joint velocity limits, and kept the `joint_5` keyboard command of the `ned` and `ned_python` controllers within the new limits ([#7131](https://github.com/cyberbotics/webots/pull/7131)).
+    - Fixed the orientation of the `wrist_left_ft_tool_link` of the `TiagoLeftArm` and the zero position of the `arm_1_joint` of the `TiagoFrontArm` ([#7142](https://github.com/cyberbotics/webots/pull/7142)).
     - Fixed extern controllers being disconnected and reported as exited after calling `wb_joystick_set_force_axis` ([#7136](https://github.com/cyberbotics/webots/pull/7136)).
     - Fixed the origins of [Connector](connector.md) nodes not meeting after snapping when the connectors had to be rotated to be aligned ([#7125](https://github.com/cyberbotics/webots/pull/7125)).
+    - Fixed the x-axes of [Connector](connector.md) nodes being misaligned after snapping when one of the connectors is static ([#7143](https://github.com/cyberbotics/webots/pull/7143)).
     - Fixed Python controllers hanging at exit on Windows when stdout or stderr redirection is enabled ([#7123](https://github.com/cyberbotics/webots/pull/7123)).
     - Fixed controllers with stdout or stderr redirection blocking for good on Windows when printing more between two steps than the 1 KB their redirection pipe could hold, and getting only 1 KB of their output displayed per step on all platforms ([#7123](https://github.com/cyberbotics/webots/pull/7123)).
     - Fixed a crash on Windows when changing the `projection` field of a [Camera](camera.md) node while its controller is running ([#7122](https://github.com/cyberbotics/webots/pull/7122)).
@@ -91,6 +99,8 @@ Released on ??.
     - Fixed duplicate light-intensity scaling in PBR diffuse lighting so it scales linearly with light intensity, with and without shadows ([#7036](https://github.com/cyberbotics/webots/pull/7036)).
       - **Existing scenes tuned around the previous response may need lighting adjustments when using intensities other than 0 or 1.**
     - Fixed false-positive warning about `fieldOfView` modification when updating `projection` of a `Lidar` node ([#7056](https://github.com/cyberbotics/webots/pull/7056)).
+    - Controllers now correctly keep track of nodes for which pose tracking is enabled against multiple reference nodes ([#7066](https://github.com/cyberbotics/webots/pull/7066)).
+    - Supervisors now correctly apply the sampling period for pose tracking and contact point tracking ([#7066](https://github.com/cyberbotics/webots/pull/7066)).
     - Fixed `Lidar.getLayerRangeImage` and `Lidar.getRangeImageArray` in the Python controller returning the first layer for every layer ([#7070](https://github.com/cyberbotics/webots/pull/7070)).
     - Fixed the joint positions of the Franka Emika `Panda` robot: the initial `position` of joints 4 and 5 did not match the pose of the links, so the joint angles did not follow Franka's kinematic convention ([#7078](https://github.com/cyberbotics/webots/pull/7078)).
       - **The joint 4 and 5 position sensor values of the Panda are now shifted by +0.1708 rad and +1.6 rad respectively: controllers commanding these joints with positions tuned to the previous values need to be updated.**

@@ -55,6 +55,7 @@ DEF ACTIVE_ROBOT Robot {
 }
 DEF SOLID Solid {
   translation 0.247 0.2 0
+  rotation 0 0 1 0.15
   children [
     DEF BODY Pose {
       children [
