@@ -103,7 +103,7 @@
 - Dependency Updates
     - **Windows: switched from the MSYS2 MINGW64 environment to UCRT64. The Webots binaries and the bundled MinGW-w64 compiler are now located in `msys64\ucrt64` instead of `msys64\mingw64` ([#7033](https://github.com/cyberbotics/webots/pull/7033)).**
     - Windows: replaced the custom build of assimp 5.2.3 with the assimp package of MSYS2 ([#7033](https://github.com/cyberbotics/webots/pull/7033)).
-    - Fedora dependencies updated: `python3-devel`. Ubuntu dependencies updated: `python3-dev`. ([#7141](https://github.com/cyberbotics/webots/pull/7141)).
+    - Added python3-dev (Ubuntu) and python3-devel (Fedora) to the Linux compilation dependencies ([#7141](https://github.com/cyberbotics/webots/pull/7141)).
 
 ## Webots R2025a
 Released on January 31st, 2025.
