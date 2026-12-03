@@ -10,7 +10,7 @@ In order to run a Webots simulation from a source code repository, the repositor
 
 ### Docker Solution
 
-All these dependencies could be bundled into a Docker image constructed from a root Docker image such as [cyberbotics/webots.cloud:R2023b-ubuntu22.04](https://hub.docker.com/layers/cyberbotics/webots/R2023b-ubuntu22.04/images/sha256-3ed195249ecb12d887e8c1674aff8de36934d1bfcbc1d5e07b9c815567ad8159?context=repo) to which additional dependencies could be added.
+All these dependencies could be bundled into a Docker image constructed from a root Docker image such as [cyberbotics/webots.cloud:{{ webots.version.major }}-ubuntu26.04](https://hub.docker.com/r/cyberbotics/webots.cloud/tags) to which additional dependencies could be added.
 
 #### Running a Simulation
 
