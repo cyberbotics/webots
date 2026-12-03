@@ -8,7 +8,8 @@ In addition, the principal interactions of Webots with the ODE functions are ind
 graph TD
   S0["dWorldCreate()</br>dSimpleSpaceCreate(NULL)</br>contactJointGroup = dJointGroupCreate(0)"] --> S1["Webots joints creation:</br>dJointCreateHinge() for HingeJoint</br>dJointCreateSlider() for SliderJoint</br>etc.</br>dJointAttach"]
   S1 --> S2["Loading the plugin</br>webots_physics_init()</br>(can be used to initialize data, open files, etc.)"]
-  S2 --> S3["Webots motor PID-controller:</br>dJointSetHinge/SliderParam(joint, dParamVel, Vc) and</br>dJointSetHinge/SliderParam(joint, dParamFMax, F)</br>are called for each joint</br></br>dBodyAddTorque/Force()</br>is called if spring/damping behavior is wanted (spring/dampingConstant != 0)</br>or if wb_motor_set_force/torque was invoked"]
+  S2 --> InitialCollisions["Before the first simulation step</br>dSpaceCollide(space) checks for collisions</br>and may call webots_physics_collide()"]
+  InitialCollisions --> S3["Webots motor PID-controller:</br>dJointSetHinge/SliderParam(joint, dParamVel, Vc) and</br>dJointSetHinge/SliderParam(joint, dParamFMax, F)</br>are called for each joint</br></br>dBodyAddTorque/Force()</br>is called if spring/damping behavior is wanted (spring/dampingConstant != 0)</br>or if wb_motor_set_force/torque was invoked"]
   S3 --> S4["webots_physics_step()</br>is called to allow the user to setup additional forces, etc."]
   S4 --> S5["rigid body simulation:</br>dWorldStep()"]
   S5 --> S6["dSpaceCollide(space)</br>is invoked which eventually causes multiple callbacks to</br>webots_physics_collide()"]
@@ -20,5 +21,3 @@ graph TD
     S10 -.->|simulation revert| S0
 %end
 %end
-
-After `webots_physics_init()`, Webots also checks for collisions before the first simulation step.
