@@ -62,7 +62,7 @@ WorldInfo {
   ]
 }
 Viewpoint {
-  orientation -0.120336 0.053816 0.991273 2.307033
+  orientation -0.12033605563853138 0.05381602488235611 0.9912734583248065 2.307033
   position -1.9 -1.75 1.55
   follow "TIAGo"
 }
