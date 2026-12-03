@@ -52,6 +52,9 @@ if sys.platform == 'linux':
 failures = 0
 systemFailures = []
 whitelist = ['ContextResult::kTransientFailure: Failed to send GpuChannelMsg_CreateCommandBuffer']
+# whether a launch of Webots got as far as running a controller, and whether Webots turned out to be unable to do so
+webotsHasStarted = False
+webotsDoesNotStart = False
 # parse arguments
 parser = argparse.ArgumentParser(description='Test-suite command line options')
 parser.add_argument('--nomake', dest='nomake', default=False, action='store_true', help='The controllers are not re-compiled.')
@@ -74,6 +77,7 @@ supervisorControllerName = 'test_suite_supervisor'
 tempWorldCounterFilename = os.path.join(testsFolderPath, 'world_counter.txt')
 webotsStdOutFilename = os.path.join(testsFolderPath, 'webots_stdout.txt')
 webotsStdErrFilename = os.path.join(testsFolderPath, 'webots_stderr.txt')
+diagnosticsFolderPath = os.path.join(testsFolderPath, 'diagnostics')
 
 
 class OutputMonitor:
@@ -224,7 +228,67 @@ def generateWorldsList(groupName):
     return worldsList
 
 
+def hasWebotsStarted():
+    """Tell whether the Webots under test got as far as running a controller."""
+    if os.path.getsize(webotsStdOutFilename) > 0:  # the test suite supervisor prints the world it runs
+        return True
+    # the parser tests empty the stdout file after each world, but the worlds they complete are counted
+    with open(tempWorldCounterFilename) as file:
+        return file.read().strip() not in ('', '0')
+
+
+def describeStuckWebots(pid, name):
+    """On macOS, show what a Webots that has to be terminated is doing.
+
+    Its processes, its network connections and the call stacks of its threads are printed. The complete sample of the
+    call stacks and a screenshot are saved in the diagnostics folder.
+    """
+    if sys.platform != 'darwin':
+        return
+
+    def output(command):
+        try:
+            return subprocess.run(command, capture_output=True, text=True, errors='replace', timeout=120).stdout
+        except (OSError, subprocess.SubprocessError):
+            return ''
+
+    try:
+        # Webots and its controllers are in a process group of their own, the background Webots is in ours
+        groups = [str(os.getpgid(pid)), str(os.getpgid(0))]
+    except ProcessLookupError:
+        return
+    os.makedirs(diagnosticsFolderPath, exist_ok=True)
+    prefix = os.path.join(diagnosticsFolderPath, f'{name}_{pid}_')
+
+    print(f'\nWebots (process {pid}) is about to be terminated. Processes of the test suite:', flush=True)
+    for line in output(['ps', '-axo', 'pid,ppid,pgid,etime,pcpu,rss,command']).splitlines():
+        fields = line.split()
+        if len(fields) > 2 and (fields[0] == 'PID' or fields[2] in groups):
+            print(line, flush=True)
+
+    print('\nNetwork connections of Webots:\n' + output(['lsof', '-nP', '-a', '-p', str(pid), '-i']), flush=True)
+
+    sampleFilename = prefix + 'sample.txt'
+    for sample in (['sample'], ['sudo', '-n', 'sample']):  # sampling a process may require administrator rights
+        output(sample + [str(pid), '5', '-file', sampleFilename])
+        if os.path.exists(sampleFilename):
+            break
+    try:
+        with open(sampleFilename, errors='replace') as file:
+            content = file.read()
+    except OSError:
+        content = ''
+    # the rest of the file mostly lists the loaded libraries
+    callGraph = content.partition('Call graph:')[2].partition('Total number in stack')[0].splitlines()
+    print('Call stacks of Webots, sampled during 5 seconds:', flush=True)
+    print('\n'.join(callGraph[:800]) if callGraph else 'not available', flush=True)
+
+    output(['screencapture', '-x', prefix + 'screen.png'])
+
+
 def runGroupTest(groupName, firstSimulation, worldsCount, failures):
+    global webotsHasStarted, webotsDoesNotStart
+
     if not os.path.exists(firstSimulation):
         return
 
@@ -259,16 +323,30 @@ def runGroupTest(groupName, firstSimulation, worldsCount, failures):
 
     # redirect stdout and stderr to files
     timeoutMinutes = 10
+    startTimeoutMinutes = timeoutMinutes
     if sys.platform == "darwin":
         # Longer timeout on MacOS because Webots takes longer to start there during CI.
         timeoutMinutes = 60
-    command.runTest(timeout=timeoutMinutes * 60)
+        # However, a Webots that has not run any controller after 15 minutes is stuck: there is no point in waiting more.
+        startTimeoutMinutes = 15
+    command.runTest(timeout=startTimeoutMinutes * 60, forceTermination=False)
+    started = hasWebotsStarted()
+    if command.isTimeout and started and timeoutMinutes > startTimeoutMinutes:
+        command.waitTest((timeoutMinutes - startTimeoutMinutes) * 60)
+    if command.isTimeout:
+        describeStuckWebots(command.mainProcess.pid, groupName)
+        command.stopMainProcess()
+        # a Webots that is stuck at its first launch will be stuck at the next ones too
+        webotsDoesNotStart = not started and not webotsHasStarted
+    webotsHasStarted = webotsHasStarted or started
 
     if command.isTimeout or command.returncode != 0:
         if command.isTimeout:
             failures += 1
             appendToOutputFile(
                 'FAILURE: Webots has been terminated by the test suite script\n')
+            if webotsDoesNotStart:
+                appendToOutputFile('Webots did not get as far as running a controller: the remaining tests are skipped\n')
         else:
             failures += 1
             appendToOutputFile(
@@ -384,6 +462,9 @@ if retries == 10:
     raise error
 
 for groupName in testGroups:
+    if webotsDoesNotStart:
+        break
+
     if groupName == 'cache':
         update_cache_urls()  # setup new environment
 
@@ -404,6 +485,9 @@ for groupName in testGroups:
     worldsList = generateWorldsList(groupName)
     if groupName == "cache":
         for world in worldsList:
+            if webotsDoesNotStart:
+                break
+
             # restart Webots after each "cache" test
             with open(worldsFilename, 'w') as f:
                 f.write(world + '\n')

@@ -19,6 +19,7 @@ release debug profile: api cache other_api parser physics protos rendering
 clean: api cache other_api parser physics protos rendering
 	@-rm -rf *.txt \
 	         *.pyc \
+	         diagnostics \
 	         api/controllers/supervisor_animation/animation.html \
 	         api/controllers/supervisor_animation/animation.json \
 	         api/controllers/supervisor_animation/animation.w3d \
