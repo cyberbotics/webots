@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -17,6 +17,7 @@
 #include "WbApplicationInfo.hpp"
 #include "WbFileUtil.hpp"
 #include "WbLineEdit.hpp"
+#include "WbLog.hpp"
 #include "WbMessageBox.hpp"
 #include "WbPreferences.hpp"
 #include "WbProject.hpp"
@@ -49,7 +50,10 @@ int WbNewWorldWizard::exec() {
 
 void WbNewWorldWizard::createWorldFile() {
   QFile file(WbProject::current()->worldsPath() + fileName());
-  file.open(QIODevice::WriteOnly);
+  if (!file.open(QIODevice::WriteOnly)) {
+    WbLog::error(tr("Could not create world file: '%1'.").arg(file.fileName()));
+    return;
+  }
   QByteArray worldContent;
   worldContent.append(QString("#VRML_SIM %1 utf8\n").arg(WbApplicationInfo::version().toString(false)).toUtf8());
   QStringList externProtoList;

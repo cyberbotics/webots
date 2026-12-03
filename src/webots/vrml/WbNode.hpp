@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -122,8 +122,6 @@ public:
   virtual const QString urdfName() const;
   const QString &modelName() const;      // e.g. for Nao -> "Nao"
   const QString &nodeModelName() const;  // e.g. for Nao -> "Robot"
-  // it's useless to write a empty Group or an invisible Cylinder (with no top, bottom or side)
-  virtual bool shallExport() const { return true; };
 
   // error reporting
   // field name will be extracted from the first single quoted text in the message
@@ -281,6 +279,8 @@ public:
   virtual const bool isRobot() const { return false; };
 
 signals:
+  void isBeingDestroyed(WbNode *node);
+
   // emitted when any value has changed
   void fieldChanged(WbField *field);
   void parameterChanged(WbField *field);
@@ -316,6 +316,18 @@ protected:
   virtual void exportNodeSubNodes(WbWriter &writer) const;
   virtual void exportNodeFooter(WbWriter &writer) const;
   virtual void exportExternalSubProto(WbWriter &writer) const;
+
+  // fields which should not be handled by the default exportNodeFields function
+  virtual QStringList customExportedFields() const { return QStringList(); }
+
+  // Helper to handle exporting fields with resources which reference external files
+  QString exportResource(const QString &rawURL, const QString &resolvedURL, const QString &relativeResourcePath,
+                         const WbWriter &writer) const;
+  // Wrappers for the most common use case (simply exporting a field with no additional processing)
+  void exportMFResourceField(const QString &fieldName, const WbMFString *value, const QString &relativeResourcePath,
+                             WbWriter &writer) const;
+  void exportSFResourceField(const QString &fieldName, const WbSFString *value, const QString &relativeResourcePath,
+                             WbWriter &writer) const;
 
   // Methods related to URDF export
   const WbNode *findUrdfLinkRoot() const;  // Finds first upper Webots node that is considered as URDF link

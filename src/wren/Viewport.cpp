@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -306,7 +306,7 @@ void wr_viewport_set_size(WrViewport *viewport, int width, int height) {
   reinterpret_cast<wren::Viewport *>(viewport)->setSize(width, height);
 }
 
-void wr_viewport_set_pixel_ratio(WrViewport *viewport, int ratio) {
+void wr_viewport_set_pixel_ratio(WrViewport *viewport, double ratio) {
   reinterpret_cast<wren::Viewport *>(viewport)->setPixelRatio(ratio);
 }
 

@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -377,12 +377,13 @@ WbVector3 WbPose::translationFrom(const WbNode *fromNode) const {
     assert(parentNode);
   }
 
-  const WbPose *previousPose = const_cast<WbPose *>(poseList.takeLast());
-  WbVector3 translationResult = previousPose->translation();
+  const WbPose *pose = poseList.takeLast();
+  WbVector3 translationResult = pose->translation();
+  WbMatrix3 rotationResult = pose->rotation().toMatrix3();
   while (poseList.size() > 0) {
-    const WbPose *pose = poseList.takeLast();
-    translationResult += previousPose->rotation().toMatrix3() * pose->translation();
-    previousPose = const_cast<WbPose *>(pose);
+    pose = poseList.takeLast();
+    translationResult += rotationResult * pose->translation();
+    rotationResult *= pose->rotation().toMatrix3();
   }
 
   return translationResult;

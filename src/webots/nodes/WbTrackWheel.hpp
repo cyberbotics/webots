@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -43,7 +43,6 @@ public:
   void write(WbWriter &writer) const override;
   QStringList fieldsToSynchronizeWithW3d() const override;
   void exportNodeFields(WbWriter &writer) const override;
-  bool shallExport() const override;
 
   const WbVector2 position() const { return mPosition->value(); }
   double radius() const { return mRadius->value(); }

@@ -1,4 +1,4 @@
-#VRML_SIM R2025a utf8
+#VRML_SIM R2027a utf8
 # license: Apache License 2.0.
 # license url: https://www.apache.org/licenses/LICENSE-2.0
 # documentation url: https://webots.cloud/run?url=https://github.com/cyberbotics/webots/blob/released/projects/robots/pal_robotics/tiago_extensions/protos/TiagoLeftArm.proto
@@ -325,10 +325,10 @@ PROTO TiagoLeftArm [
                                                   }
                                                   DEF WRIST_LEFT_CONNECTOR Solid {
                                                     translation 0 0 0.012725
-                                                    rotation -0.5774 -0.5774 -0.5774 2.0944
+                                                    rotation 0.5774 -0.5774 0.5774 2.0944
                                                     children [
                                                       Pose {
-                                                        rotation 0 0 1 -1.5708
+                                                        rotation 0.70710678 0.70710678 0 3.14159265
                                                         children [
                                                           Slot {
                                                             type "tiago hand"
@@ -337,7 +337,7 @@ PROTO TiagoLeftArm [
                                                         ]
                                                       }
                                                       Pose {
-                                                        rotation 0.5774 0.5774 -0.5774 2.0944
+                                                        rotation -0.57735027 -0.57735027 -0.57735027 2.09439510
                                                         children [
                                                           Shape {
                                                             appearance BrushedAluminium {
@@ -354,7 +354,7 @@ PROTO TiagoLeftArm [
                                                     ]
                                                     name "wrist_left_ft_tool_link"
                                                     boundingObject Pose {
-                                                      rotation 0 1 0 -1.5708
+                                                      rotation 0.70710678 0 -0.70710678 3.14159265
                                                       children [
                                                         Cylinder {
                                                           height 0.011
@@ -366,6 +366,11 @@ PROTO TiagoLeftArm [
                                                       density -1
                                                       mass 0.1
                                                     }
+                                                  }
+                                                  Solid {
+                                                    translation 0 0 0.001873
+                                                    rotation 0.5774 -0.5774 0.5774 2.0944
+                                                    name "arm_left_tool_link"
                                                   }
                                                 ]
                                                 name "arm_left_7_link"

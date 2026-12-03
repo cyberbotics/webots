@@ -1,4 +1,4 @@
-# Copyright 1996-2024 Cyberbotics Ltd.
+# Copyright 1996-2026 Cyberbotics Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -61,39 +61,51 @@ if sys.platform == 'win32':
             self._r = r
             self._w = w
             if stream == 1:  # stdout
+                self._orig = sys.stdout
                 sys.stdout = self._w
             elif stream == 2:  # stderr
+                self._orig = sys.stderr
                 sys.stderr = self._w
             self._stream = stream
-            self._thread = threading.Thread(target=self._handler)
+            self._thread = threading.Thread(target=self._handler, daemon=True)
             self._thread.start()
 
+        def close(self):
+            if not self._w.closed:
+                if self._stream == 1:
+                    sys.stdout = self._orig
+                elif self._stream == 2:
+                    sys.stderr = self._orig
+                self._w.close()
+                # The thread ends once it has forwarded what is left in the pipe, unless that is more than fits in the
+                # pipe of the controller library: that one is only emptied by wb_robot_step(), which nothing calls while
+                # we wait here, so the thread then stays blocked in _write(). The wait is bounded so that the controller
+                # still exits in that case, leaving the daemon thread behind.
+                self._thread.join(timeout=1)
+                if not self._thread.is_alive():
+                    self._r.close()
+
         def __del__(self):
-            self._w.close()
-            self._thread.join()
-            self._r.close()
+            self.close()
 
         def _handler(self):
-            libc = ctypes.CDLL('msvcrt')
-            while not self._w.closed:
-                try:
-                    while True:
-                        line = self._r.readline()
-                        if len(line) == 0:
-                            break
-                        encoded = line.encode('utf-8')
-                        libc._write(self._stream, encoded, len(encoded), 0)
-                except Exception:
-                    break
+            libc = ctypes.CDLL('ucrtbase')  # the C runtime in which Controller.dll redirects the streams
+            try:
+                while True:
+                    line = self._r.readline()
+                    if len(line) == 0:
+                        break
+                    encoded = line.encode('utf-8')
+                    libc._write(self._stream, encoded, len(encoded), 0)
+            except Exception:
+                pass
 
-    def _delete_object(object):
-        del object
     if 'WEBOTS_STDOUT_REDIRECT' in os.environ and os.environ['WEBOTS_STDOUT_REDIRECT']:
         _stdout_redirect = StdStreamRedirect(1)
-        atexit.register(_delete_object, _stdout_redirect)
+        atexit.register(_stdout_redirect.close)
     if 'WEBOTS_STDERR_REDIRECT' in os.environ and os.environ['WEBOTS_STDERR_REDIRECT']:
         _stderr_redirect = StdStreamRedirect(2)
-        atexit.register(_delete_object, _stderr_redirect)
+        atexit.register(_stderr_redirect.close)
 
 
 class Robot:
@@ -128,10 +140,20 @@ class Robot:
         Robot.created = self
         wb.wb_robot_init()
         self.devices = {}
+        self._device_count = 0
+        self._updateDevices()
+        self.keyboard = Keyboard(0)
+        self.mouse = Mouse(0)
+        self.joystick = Joystick(0)
+
+    def _updateDevices(self):
+        # libController only appends devices (removed ones keep their tag), so only new indices need scanning
         n = wb.wb_robot_get_number_of_devices()
-        for i in range(0, n):
+        for i in range(self._device_count, n):
             tag = wb.wb_robot_get_device_by_index(i)
             name = wb.wb_device_get_name(tag).decode()
+            if name in self.devices:  # like wb_robot_get_device(), the first device with a given name wins
+                continue
             type = wb.wb_device_get_node_type(tag)
             if type == Node.ACCELEROMETER:
                 self.devices[name] = Accelerometer(tag)
@@ -185,9 +207,7 @@ class Robot:
                 self.devices[name] = VacuumGripper(tag)
             else:
                 print('Unsupported device type: ' + str(type) + ' for device named "' + name + '"', file=sys.stderr)
-        self.keyboard = Keyboard(0)
-        self.mouse = Mouse(0)
-        self.joystick = Joystick(0)
+        self._device_count = n
 
     def __del__(self):
         wb.wb_robot_cleanup()
@@ -290,6 +310,8 @@ class Robot:
 
     def getDevice(self, name: str) -> Device:
         if name not in self.devices:
+            self._updateDevices()
+        if name not in self.devices:
             print(f'Device "{name}" was not found on robot "{self.name}"', file=sys.stderr)
             return None
         else:
@@ -307,6 +329,8 @@ class Robot:
     def getDeviceByIndex(self, index: int) -> Device:
         tag = wb.wb_robot_get_device_by_index(index)
         name = wb.wb_device_get_name(tag).decode()
+        if name not in self.devices:
+            self._updateDevices()
         return self.devices[name]
 
     def getBasicTimeStep(self) -> float:

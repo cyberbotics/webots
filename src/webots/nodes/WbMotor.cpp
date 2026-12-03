@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -852,4 +852,16 @@ QList<const WbBaseNode *> WbMotor::findClosestDescendantNodesWithDedicatedWrenNo
   while (it.hasNext())
     list << static_cast<WbBaseNode *>(it.next());
   return list;
+}
+
+void WbMotor::exportNodeFields(WbWriter &writer) const {
+  WbJointDevice::exportNodeFields(writer);
+
+  exportSFResourceField("sound", mSound, writer.relativeSoundsPath(), writer);
+}
+
+QStringList WbMotor::customExportedFields() const {
+  QStringList fields;
+  fields << "sound";
+  return fields;
 }

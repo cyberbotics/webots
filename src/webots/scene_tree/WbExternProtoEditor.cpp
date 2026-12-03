@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -76,7 +76,8 @@ void WbExternProtoEditor::updateContents() {
     label->setTextInteractionFlags(Qt::TextSelectableByMouse);
     label->setObjectName("externProtoEditor");
     label->setToolTip(
-      QString("EXTERNPROTO \"%1\"").arg(WbProtoManager::instance()->formatExternProtoPath(externProto[i]->url())));
+      QString("EXTERNPROTO \"%1\"")
+        .arg(WbProtoManager::instance()->formatExternProtoPath(externProto[i]->url(), externProto[i]->declarationUrl())));
     label->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     label->setText(externProto[i]->name());
 

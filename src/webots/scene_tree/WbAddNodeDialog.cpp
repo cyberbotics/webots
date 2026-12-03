@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -547,8 +547,10 @@ int WbAddNodeDialog::addProtosFromProtoList(QTreeWidgetItem *parentItem, int typ
 
     // don't display PROTO nodes which have been filtered-out by the user's "filter" widget.
     const QString &baseType = info->baseType();
-    QString path = info->url();
-    const QString cleanPath = path.replace("webots://", "").replace(re, "").replace(WbStandardPaths::webotsHomePath(), "");
+    QString path = WbUrl::localPathToWebotsUrl(info->url());
+    if (path.startsWith(WbUrl::webotsUrlPrefix()))
+      path = path.mid(WbUrl::webotsUrlPrefix().length());
+    const QString cleanPath = path.replace(re, "");
     if (!cleanPath.contains(regexp) && !baseType.contains(regexp))
       continue;
 

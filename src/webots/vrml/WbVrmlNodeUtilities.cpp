@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -488,6 +488,11 @@ QString WbVrmlNodeUtilities::exportNodeToString(const WbNode *node) {
 bool WbVrmlNodeUtilities::transformBackwardCompatibility(WbTokenizer *tokenizer) {
   if (!tokenizer)
     return true;
+
+  // Until R2025a, every default-scale Transform was converted, so only files declaring R2025a or older may rely on it.
+  const WbVersion r2025b(2025, 1, 0);
+  if (tokenizer->fileVersion() >= r2025b)
+    return false;
 
   const int initalIndex = tokenizer->pos();
   bool inChildren = false;

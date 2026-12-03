@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -60,14 +60,15 @@ void WbW3dStreamingServer::create(int port) {
   generateW3dWorld();
 }
 
-void WbW3dStreamingServer::sendTcpRequestReply(const QString &url, const QString &etag, const QString &host,
+bool WbW3dStreamingServer::sendTcpRequestReply(const QString &url, const QString &etag, const QString &host,
                                                QTcpSocket *socket) {
   const QString decodedUrl = QUrl::fromPercentEncoding(url.toUtf8());
-  QFileInfo file(WbProject::current()->dir().absolutePath() + "/" + decodedUrl);
-  if (file.exists())
-    socket->write(WbHttpReply::forgeFileReply(file.absoluteFilePath(), etag, host, decodedUrl));
-  else
-    WbTcpServer::sendTcpRequestReply(url, etag, host, socket);
+  // the files of the project directory are served whatever their extension, but no file out of it
+  const QString filePath = filePathInDirectory(WbProject::current()->dir().absolutePath(), decodedUrl);
+  if (filePath.isEmpty() || !QFileInfo::exists(filePath))
+    return WbTcpServer::sendTcpRequestReply(url, etag, host, socket);
+  socket->write(WbHttpReply::forgeFileReply(filePath, etag, host, decodedUrl));
+  return true;
 }
 
 void WbW3dStreamingServer::processTextMessage(QString message) {

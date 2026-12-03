@@ -945,10 +945,10 @@ The function returns the relative pose of the node with respect to the node spec
 The resulting matrix looks as following:
 
 ```
-[ M[0] = R[0,0]    M[1] = R[0,1]    M[2] = R[0,2]     M[3] = T[0] ]
-[ M[4] = R[1,0]    M[5] = R[1,1]    M[6] = R[1,2]     M[7] = T[1] ]
-[ M[8] = R[2,0]    M[9] = R[2,1]    M[10] = R[2,2]    M[11] = T[2]]
-[ M[12] = 0        M[13] = 0        M[14] = 0         M[15] = 1   ]
+[ M[0](R[0,0])  M[1](R[0,1])  M[2](R[0,2])  M[3](T[0]) ]
+[ M[4](R[1,0])  M[5](R[1,1])  M[6](R[1,2])  M[7](T[1]) ]
+[ M[8](R[2,0])  M[9](R[2,1])  M[10](R[2,2]) M[11](T[2])]
+[ M[12](0)      M[13](0)      M[14](0)      M[15](1)   ]
 ```
 
 Where `M[i]` is the result of the `wb_supervisor_node_get_pose` function at index `i`.
@@ -957,8 +957,10 @@ The matrix is composed of a rotation matrix `R` and a translation vector `T`.
 The `wb_supervisor_node_enable_pose_tracking` function forces Webots to stream poses to the controller.
 It improves the performance as the controller by default uses a request-response pattern to get pose data.
 The `sampling_period` argument determines how often the pose data should be sent to the controller.
+A value of `0` means that the pose data will be sent at every simulation step.
 Both the `node` argument (or the node instance for C++, Python and Java) and the `from_node` argument must be a [Pose](pose.md) node (or a derived node).
-If the `from_node` argument is null or it is invalid, it returns the it returns the absolute pose of the node in the global coordinate system.
+If the `from_node` argument is null or it is invalid, it returns the absolute pose of the node in the global coordinate system.
+If `wb_supervisor_node_enable_pose_tracking` is called for an already-tracked `node`-`from_node` combination, the sampling period of the tracking will be updated.
 
 The `wb_supervisor_node_disable_pose_tracking` function disables pose data tracking.
 Both the node and the `from_node` arguments should match the ones passed to the `wb_supervisor_node_enable_pose_tracking` to successfully disable the tracking.
@@ -1137,6 +1139,8 @@ The `size` argument is an output argument and it returns a number of contact poi
 The `wb_supervisor_node_enable_contact_points_tracking` function forces Webots to stream contact points data to the controller.
 It improves the performance as the controller by default uses a request-response pattern to get data from the field.
 The `sampling_period` argument determines how often the contact points data should be sent to the controller.
+A value of `0` means that the contact points data will be sent at every simulation step.
+If `wb_supervisor_node_enable_contact_points_tracking` is called for an already-tracked `node`, the sampling period and descendant-inclusion of the tracking will be updated.
 
 The `wb_supervisor_node_disable_contact_points_tracking` function disables contact points data tracking.
 
@@ -2019,15 +2023,16 @@ Here is a C example:
 #include <webots/supervisor.h>
 #include <stdlib.h>
 
-#define TIME_STEP 32
-
 int main(int argc, char *argv[]) {
   wb_robot_init();
+
+  const int time_step = (int) wb_robot_get_basic_time_step();
+
   ...
   while (! finished) {
     // your controller code here
     ...
-    if (wb_robot_step(TIME_STEP) == -1)
+    if (wb_robot_step(time_step) == -1)
       break;
   }
   saveExperimentsData();
@@ -2040,23 +2045,23 @@ int main(int argc, char *argv[]) {
 In object-oriented languages, there is no `wb_robot_cleanup` function, in this case the controller should call its destructor.
 Here is a C++ example:
 
-```c
+```cpp
 #include <webots/Robot.hpp>
 #include <webots/Supervisor.hpp>
 #include <cstdlib>
-
-#define TIME_STEP 32
 
 using namespace webots;
 
 int main(int argc, char *argv[]) {
   Supervisor *controller = new Supervisor();
 
+  int timeStep = (int)controller->getBasicTimeStep();
+
   ...
   while (! finished) {
     // your controller code here
     ...
-    if (controller->step(TIME_STEP) == -1)
+    if (controller->step(timeStep) == -1)
       break;
   }
   controller->simulationQuit(EXIT_SUCCESS);  // ask Webots to terminate
@@ -3686,10 +3691,10 @@ For example, if you want to create a new robot with a specific controller:
 #include <webots/robot.h>
 #include <webots/supervisor.h>
 
-#define TIME_STEP 32
-
 int main(int argc, char **argv) {
   wb_robot_init();
+
+  const int time_step = (int) wb_robot_get_basic_time_step();
 
   WbNodeRef root_node = wb_supervisor_node_get_root();
   WbFieldRef root_children_field = wb_supervisor_node_get_field(root_node, "children");

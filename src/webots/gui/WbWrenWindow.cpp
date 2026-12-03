@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -184,7 +184,7 @@ void WbWrenWindow::initialize() {
 }
 
 void WbWrenWindow::updateWrenViewportDimensions() {
-  const int ratio = (int)devicePixelRatio();
+  const double ratio = devicePixelRatio();
   wr_viewport_set_pixel_ratio(wr_scene_get_viewport(wr_scene_get_instance()), ratio);
   WbVideoRecorder::instance()->setScreenPixelRatio(ratio);
 }

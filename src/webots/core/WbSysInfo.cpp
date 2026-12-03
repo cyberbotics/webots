@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -180,8 +180,8 @@ const QString &WbSysInfo::processor() {
   WbWindowsRegistry cpu("\\HKEY_LOCAL_MACHINE\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0");
   processor = cpu.stringValue("ProcessorNameString");
 #elif defined(__APPLE__)
-  size_t buflen = 100;
-  char buf[buflen];
+  char buf[100];
+  size_t buflen = sizeof(buf);
   sysctlbyname("machdep.cpu.brand_string", &buf, &buflen, NULL, 0);
   processor = buf;
 #elif defined(__linux__)

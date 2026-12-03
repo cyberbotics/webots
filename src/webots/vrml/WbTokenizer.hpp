@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -41,6 +41,8 @@ public:
   // returns the number of invalid tokens found
   int tokenize(const QString &fileName, const QString &prefix = QString());
   int tokenizeString(const QString &string);
+  // same as above, but the tokens are considered as coming from a file with the given header version
+  int tokenizeString(const QString &string, const WbVersion &fileVersion);
   const QString &fileName() const { return mFileName; }
 
   // returns the info stored as (#) comments in the file header

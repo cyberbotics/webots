@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -21,7 +21,10 @@ WbIniParser::WbIniParser(const QString &filename) {
   QFile file(filename);
   QString line;
   QString section;
-  file.open(QIODevice::ReadOnly);
+  if (!file.open(QIODevice::ReadOnly)) {
+    mValid = false;
+    return;
+  }
   mValid = true;
   while (!file.atEnd()) {
     line = file.readLine();

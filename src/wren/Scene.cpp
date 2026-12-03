@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -49,6 +49,7 @@
 #endif
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 
 #define INVERSE_LOG2 1.442695
@@ -284,8 +285,8 @@ namespace wren {
         if (!offScreen && mCurrentViewport == mMainViewport && mCurrentViewport->frameBuffer()) {
           glstate::bindDrawFrameBuffer(0);
           mCurrentViewport->frameBuffer()->blit(0, true, false, false, 0, 0, 0, 0, 0, 0,
-                                                mCurrentViewport->width() * mCurrentViewport->pixelRatio(),
-                                                mCurrentViewport->height() * mCurrentViewport->pixelRatio());
+                                                std::ceil(mCurrentViewport->width() * mCurrentViewport->pixelRatio()),
+                                                std::ceil(mCurrentViewport->height() * mCurrentViewport->pixelRatio()));
         }
       }
 

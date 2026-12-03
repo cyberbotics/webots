@@ -1,0 +1,33 @@
+#VRML_SIM R2027a utf8
+# license: Apache License 2.0
+# license url: http://www.apache.org/licenses/LICENSE-2.0
+# Model of the SICK lidars mounted upside-down on the front right and rear left corners of the robot TIAGo OMNI Base from PAL Robotics.
+# tags: hidden
+
+EXTERNPROTO "webots://projects/appearances/protos/GlossyPaint.proto"
+
+PROTO TiagoOmniBaseLidar [
+  field  SFString  name  "base_front_laser"
+]
+{
+  Lidar {
+    children [
+      DEF SICK_TIM551_SHAPE Shape {
+        appearance GlossyPaint {
+          baseColor 0.5 0.5 0.5
+        }
+        geometry Mesh {
+          url "meshes/sick_tim551.stl"
+        }
+      }
+    ]
+    name IS name
+    horizontalResolution 818
+    fieldOfView 4.712389
+    numberOfLayers 1
+    minRange 0.05
+    maxRange 25
+    noise 0.0024
+    resolution 0.001
+  }
+}

@@ -1,0 +1,223 @@
+#VRML_SIM R2027a utf8
+# license: Apache License 2.0
+# license url: http://www.apache.org/licenses/LICENSE-2.0
+# documentation url: https://webots.cloud/run?url=https://github.com/cyberbotics/webots/blob/released/projects/robots/pal_robotics/tiago_omni_base/protos/TiagoOmniBase.proto
+# keywords: robot/wheeled
+# Model of the robot TIAGo OMNI Base from PAL Robotics.
+# The TIAGo base robot that can be extended with different features to fullfil your requirement.
+# The origin of the robot is the `base_link` frame of the PAL Robotics description, located at the height of the wheel axles.
+
+EXTERNPROTO "webots://projects/appearances/protos/GlossyPaint.proto"
+EXTERNPROTO "webots://projects/appearances/protos/MattePaint.proto"
+EXTERNPROTO "webots://projects/robots/pal_robotics/tiago_omni_base/protos/TiagoOmniBaseLidar.proto"
+EXTERNPROTO "webots://projects/robots/pal_robotics/tiago_omni_base/protos/TiagoOmniBaseWheel.proto"
+
+PROTO TiagoOmniBase [
+  field  SFVec3f     translation      0 0 0.0762
+  field  SFRotation  rotation         0 0 1 0
+  field  SFString    name             "TIAGo OMNI Base"
+  field  SFString    controller       "tiago_omni_base"
+  field  MFString    controllerArgs   []
+  field  SFString    window           "<generic>"
+  field  SFString    customData       ""
+  field  SFBool      supervisor       FALSE
+  field  SFBool      synchronization  TRUE
+  field  SFBool      selfCollision    FALSE                  # Enables/disables the detection of collisions within the robot.
+  field  SFString    model            "PAL Robotics - TIAGo OMNI Base"
+  field  MFNode      bodySlot         []                     # Extends the robot with a body (such as the TiagoBody or fixed shelves, safety box, roller conveyor, boxes, lifter for example).
+  field  MFNode      lidarSlot        TiagoOmniBaseLidar {}  # Defines the front lidar of the robot, mounted upside-down on its front right corner (the SICK lidar of the robot by default or a Hokuyo URG 04LX_UG01 for example).
+]
+{
+  Robot {
+    translation IS translation
+    rotation IS rotation
+    controller IS controller
+    controllerArgs IS controllerArgs
+    customData IS customData
+    supervisor IS supervisor
+    synchronization IS synchronization
+    selfCollision IS selfCollision
+    children [
+      Accelerometer {
+      }
+      InertialUnit {
+      }
+      Gyro {
+      }
+      Solid {
+        name "base_footprint"
+        translation 0 0 -0.0762
+      }
+      DEF BASE_SHAPE Shape {
+        appearance GlossyPaint {
+          baseColor 0.823529 0.776471 0.776471
+          textureTransform TextureTransform {
+            scale 4 4
+          }
+          IBLStrength 1.8
+        }
+        geometry Mesh {
+          url "meshes/base.stl"
+        }
+      }
+      DEF REAR_LIDAR Pose {
+        translation -0.27512 0.18297 0.13244
+        rotation -0.382683 -0.92388 0 3.141593
+        children [
+          TiagoOmniBaseLidar {
+            name "base_rear_laser"
+          }
+        ]
+      }
+      DEF FRONT_LIDAR Pose {
+        translation 0.27512 -0.18297 0.13244
+        rotation -0.9238797538373538 0.38268289803626016 0 3.141593
+        children IS lidarSlot
+      }
+      DEF BASE_DOCK Pose {
+        translation 0.3535 0 0.0596
+        children [
+          Shape {
+            appearance GlossyPaint {
+              baseColor 0.25098 0.25098 0.25098
+            }
+            geometry Mesh {
+              url "meshes/base_dock.stl"
+            }
+          }
+        ]
+      }
+      DEF BASE_RIGHT_ANTENNA Pose {
+        translation -0.2015 -0.13 0.2165
+        children [
+          DEF BASE_ANTENNA_SHAPE Shape {
+            appearance MattePaint {
+              baseColor 0.239216 0.219608 0.27451
+            }
+            geometry Mesh {
+              url "meshes/base_antenna.stl"
+            }
+          }
+        ]
+      }
+      DEF BASE_LEFT_ANTENNA Transform {
+        translation -0.2015 0.13 0.2165
+        scale 1 -1 1
+        children [
+          Shape {
+            appearance MattePaint {
+              baseColor 0.239216 0.219608 0.27451
+            }
+            geometry Mesh {
+              url "meshes/base_antenna.stl"
+              ccw FALSE
+            }
+          }
+        ]
+      }
+      TiagoOmniBaseWheel {
+        translation 0.244 -0.1725 0
+        rotation 0 0 -1 1.570796
+      }
+      TiagoOmniBaseWheel {
+        translation 0.244 0.1725 0
+        rotation 0 0 1 1.570796
+        name "wheel_front_left"
+      }
+      TiagoOmniBaseWheel {
+        translation -0.244 -0.1725 0
+        rotation 0 0 -1 1.570796
+        name "wheel_rear_right"
+      }
+      TiagoOmniBaseWheel {
+        translation -0.244 0.1725 0
+        rotation 0 0 1 1.570796
+        name "wheel_rear_left"
+      }
+      DEF BODY_EXTENSION Pose {
+        translation 0 0 0.022
+        children IS bodySlot
+      }
+    ]
+    model IS model
+    boundingObject Group {
+      children [
+        Pose {
+          translation 0 0 0.18925
+          children [
+            Box {
+              size 0.717 0.497 0.0845
+            }
+          ]
+        }
+        Pose {
+          translation 0 0 0.132
+          children [
+            Box {
+              size 0.58 0.39 0.03
+            }
+          ]
+        }
+        Pose {
+          translation 0 0 0.0335
+          children [
+            Box {
+              size 0.705 0.48 0.167
+            }
+          ]
+        }
+        DEF BASE_RIGHT_ANTENNA_BO Pose {
+          translation -0.2015 -0.13 0.2356
+          children [
+            Cylinder {
+              height 0.02
+              radius 0.007
+            }
+          ]
+        }
+        DEF RIGHT_ANTENNA_BO Pose {
+          translation -0.1323 -0.1508 0.2476
+          rotation -0.14539595746761758 -0.978631713722864 -0.14539595746761758 1.5924
+          children [
+            Cylinder {
+              height 0.154
+              radius 0.007
+            }
+          ]
+        }
+        DEF BASE_LEFT_ANTENNA_BO Pose {
+          translation -0.2015 0.13 0.2356
+          children [
+            Cylinder {
+              height 0.02
+              radius 0.007
+            }
+          ]
+        }
+        DEF LEFT_ANTENNA_BO Pose {
+          translation -0.1323 0.1508 0.2476
+          rotation 0.14194899911629652 -0.9796429939012327 0.14195099911628406 1.59136
+          children [
+            Cylinder {
+              height 0.154
+              radius 0.007
+            }
+          ]
+        }
+      ]
+    }
+    physics Physics {
+      density -1
+      mass 34.047
+      centerOfMass [
+        0.002674 0.000275 0.086363
+      ]
+      inertiaMatrix [
+        0.22777 0.29991 0.46036
+        0.00035979 0.00015269 1.7872e-05
+      ]
+    }
+    name IS name
+    window IS window
+  }
+}

@@ -1,5 +1,5 @@
 /*
- * Copyright 1996-2024 Cyberbotics Ltd.
+ * Copyright 1996-2026 Cyberbotics Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -48,21 +48,7 @@ typedef struct WbFieldStructPrivate *WbFieldRef;
 #define INFINITY (1.0 / 0.0)
 #endif
 
-#ifndef bool
-#define bool char
-#endif
-
-#ifndef true
-// clang-format off
-#define true ((bool)1)
-// clang-format on
-#endif
-
-#ifndef false
-// clang-format off
-#define false ((bool)0)
-// clang-format on
-#endif
+#include <stdbool.h>
 
 #endif
 

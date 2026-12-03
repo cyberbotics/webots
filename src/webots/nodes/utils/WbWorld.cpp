@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -252,7 +252,8 @@ bool WbWorld::saveAs(const QString &fileName) {
   WbNodeOperations::instance()->purgeUnusedExternProtoDeclarations();
   const QVector<WbExternProto *> &externProto = WbProtoManager::instance()->externProto();
   for (int i = 0; i < externProto.size(); ++i) {
-    const QString &url = WbProtoManager::instance()->formatExternProtoPath(externProto[i]->url());
+    const QString &url =
+      WbProtoManager::instance()->formatExternProtoPath(externProto[i]->url(), externProto[i]->declarationUrl());
     writer << QString("%1EXTERNPROTO \"%2\"\n").arg(externProto[i]->isImportable() ? "IMPORTABLE " : "").arg(url);
     if (i == externProto.size() - 1)
       writer << "\n";  // add additional empty line after the last EXTERNPROTO entry

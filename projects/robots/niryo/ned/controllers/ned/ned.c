@@ -1,5 +1,5 @@
 /*
- * Copyright 1996-2024 Cyberbotics Ltd.
+ * Copyright 1996-2026 Cyberbotics Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -138,7 +138,7 @@ int main(int argc, char **argv) {
 
       case 'J':
         printf("Move --> joint_5");
-        wb_motor_set_position(motors[5], 1.4);
+        wb_motor_set_position(motors[5], 1.0);
         break;
 
       case 'B':

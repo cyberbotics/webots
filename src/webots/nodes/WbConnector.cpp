@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -270,10 +270,12 @@ void WbConnector::snapXAxes(WbConnector *other, dQuaternion q, const dBodyID b1,
   WbVector3 w = x1.cross(x2);
 
   // if x1 and x2 are collinear we are already x-aligned
-  if (w.isNull())
+  if (w.isNull()) {
+    dQSetIdentity(q);
     return;  // nothing to do
+  }
 
-  if (upperSolid()->bodyMerger() && other->upperSolid()->bodyMerger())  // rotate b1 and b2 towards each other halfway
+  if (b1 && b2)  // rotate b1 and b2 towards each other halfway
     dQFromAxisAndAngle(q, w[0], w[1], w[2], unitVectorsAngle(x1, x2) / 2.0);
   else  // rotate only one body (the other one is static)
     dQFromAxisAndAngle(q, w[0], w[1], w[2], unitVectorsAngle(x1, x2));
@@ -335,7 +337,7 @@ void WbConnector::snapRotation(WbConnector *other, const WbVector3 &z1, const Wb
   assert(beta != -1.0);
 
   dQuaternion q;
-  if (upperSolid()->bodyMerger() && other->upperSolid()->bodyMerger())
+  if (b1 && b2)
     dQFromAxisAndAngle(q, w[0], w[1], w[2], (alpha - beta) / 2.0);  // rotate b1 and b2 towards each other halfway
   else
     dQFromAxisAndAngle(q, w[0], w[1], w[2], alpha - beta);  // rotate b1 or b2 towards the other
@@ -352,11 +354,19 @@ void WbConnector::getOriginInWorldCoordinates(dReal out[3]) const {
 
 // shift both connectors (parent) bodies such that the connectors VRML origins match
 // the shift is performed halfway by each body
-void WbConnector::snapOrigins(WbConnector *other, const dBodyID b1, const dBodyID b2) {
-  // get positions of connector 1 and 2
+// o1 and o2 are the origins of the connectors in the frame of b1 and b2 (or in world coordinates if there is no body)
+void WbConnector::snapOrigins(WbConnector *other, const dBodyID b1, const dBodyID b2, const double o1[3], const double o2[3]) {
+  // get positions of connector 1 and 2 from the current poses of the bodies:
+  // the bodies may have been rotated since the connectors' matrices were last updated
   dVector3 p1, p2;
-  getOriginInWorldCoordinates(p1);
-  other->getOriginInWorldCoordinates(p2);
+  if (b1)
+    dBodyGetRelPointPos(b1, o1[0], o1[1], o1[2], p1);
+  else
+    memcpy(p1, o1, 3 * sizeof(double));
+  if (b2)
+    dBodyGetRelPointPos(b2, o2[0], o2[1], o2[2], p2);
+  else
+    memcpy(p2, o2, 3 * sizeof(double));
 
   // each body must be shifted towards the other by half the distance
   dReal h[3] = {p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]};
@@ -386,6 +396,15 @@ void WbConnector::snapOrigins(WbConnector *other, const dBodyID b1, const dBodyI
 // will be created with the adjusted ("snapped") relative position and
 // orientation between the two bodies
 void WbConnector::snapNow(WbConnector *other, const dBodyID b1, const dBodyID b2) {
+  // store the origins of the connectors in the frames of their bodies before rotating the bodies
+  dVector3 o1, o2;
+  getOriginInWorldCoordinates(o1);
+  other->getOriginInWorldCoordinates(o2);
+  if (b1)
+    dBodyGetPosRelPoint(b1, o1[0], o1[1], o1[2], o1);
+  if (b2)
+    dBodyGetPosRelPoint(b2, o2[0], o2[1], o2[2], o2);
+
   // rotate bodies such that x-axes become aligned and return corresponding quaternion
   dQuaternion qa;
   snapXAxes(other, qa, b1, b2);
@@ -395,18 +414,20 @@ void WbConnector::snapNow(WbConnector *other, const dBodyID b1, const dBodyID b2
   WbVector3 z1 = zAxis();
   WbVector3 z2 = other->zAxis();
 
-  // aq = inversion of qa rotation
-  dQuaternion aq = {qa[0], -qa[1], -qa[2], -qa[3]};
-
-  // rotate y vectors to take into account previous rotation carried out by snapXAxes()
-  rotateVector(qa, z1);
-  rotateVector(aq, z2);
+  // rotate z vectors to take into account previous rotation carried out by snapXAxes()
+  if (b1)
+    rotateVector(qa, z1);
+  if (b2) {
+    // aq = inversion of qa rotation
+    const dQuaternion aq = {qa[0], -qa[1], -qa[2], -qa[3]};
+    rotateVector(aq, z2);
+  }
 
   // now mSnap rotational alignement (z-axes)
   snapRotation(other, z1, z2, b1, b2);
 
   // finally shift bodies such that the CS origins match
-  snapOrigins(other, b1, b2);
+  snapOrigins(other, b1, b2, o1, o2);
 }
 
 // this function must be called once the connectors are aligned
@@ -436,7 +457,7 @@ void WbConnector::createFixedJoint(WbConnector *other, const dBodyID b1, const d
   // if necessary add feedback structure to joint
   if (mTensileStrength->value() != -1.0 || mShearStrength->value() != -1.0 || mPeer->mTensileStrength->value() != -1.0 ||
       mPeer->mShearStrength->value() != -1.0)
-    dJointSetFeedback(mFixedJoint, new dJointFeedback);
+    dJointSetFeedback(mFixedJoint, new dJointFeedback());
 }
 
 void WbConnector::attachTo(WbConnector *other) {

@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -73,6 +73,7 @@ private slots:
   void removeTrackedContactPoints(QObject *obj);
   void removeTrackedPoseNode(QObject *obj);
   void removeTrackedField(QObject *obj);
+  void simulationReset(bool restartControllers);
 
 private:
   WbRobot *mRobot;
@@ -111,6 +112,7 @@ private:
   bool mNodeExportStringRequest;
   bool mIsProtoRegenerated;
   bool mShouldRemoveNode;
+  bool mSimulationReset;
 
   // pointer to a single integer: if not NULL, the new status has to be sent to the libController
   int *mAnimationStartStatus;
@@ -143,6 +145,8 @@ private:
   WbNode *getProtoParameterNodeInstance(int nodeId, const QString &functionName) const;
   void applyFieldSetRequest(struct field_set_request *request);
   QString readString(QDataStream &);
+  static WbField *findField(int nodeId, int fieldId);
+  bool isItemIndexValid(const WbField *field, int index, bool inserting = false) const;
   void makeFilenameAbsolute(QString &filename);
   WbSimulationState::Mode convertSimulationMode(int supervisorMode);
   QString createLabelUpdateString(const WbWrenLabelOverlay *labelOverlay) const;

@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -104,7 +104,9 @@ private:
   void startRecording(const QString &targetFile);
   void stopRecording();
 
-  void populateCommands();
+  // creates the commands of the nodes of the world: all of them anew, or only the ones of the nodes that have none yet,
+  // keeping the other commands and the changes they hold that were not sent yet
+  void populateCommands(bool keepCommands = false);
   void cleanCommands();
 
   QString mResults;

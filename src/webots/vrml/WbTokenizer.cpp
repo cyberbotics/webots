@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -421,6 +421,11 @@ int WbTokenizer::tokenize(const QString &fileName, const QString &prefix) {
   delete mStream;
 
   return errors;
+}
+
+int WbTokenizer::tokenizeString(const QString &string, const WbVersion &fileVersion) {
+  mFileVersion = fileVersion;
+  return tokenizeString(string);
 }
 
 int WbTokenizer::tokenizeString(const QString &string) {

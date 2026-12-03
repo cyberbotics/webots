@@ -1,4 +1,4 @@
-# Copyright 1996-2024 Cyberbotics Ltd.
+# Copyright 1996-2026 Cyberbotics Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -216,7 +216,7 @@ while True:
 
         elif key == Keyboard.SHIFT + ord('H'):
             print("Move --> joint_5 left")
-            m5.setPosition(1.4)
+            m5.setPosition(1.0)
 
         elif key == Keyboard.SHIFT + ord('J'):
             print("Move --> joint_5 right")

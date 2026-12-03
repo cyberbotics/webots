@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -321,10 +321,6 @@ void WbGroup::monitorChildFinalization(WbBaseNode *child) {
   if (mBoundingSphere)
     mBoundingSphere->addSubBoundingSphere(child->boundingSphere());
   emit finalizedChildAdded(child);
-}
-
-bool WbGroup::shallExport() const {
-  return !mChildren->isEmpty();
 }
 
 void WbGroup::reset(const QString &id) {

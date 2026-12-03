@@ -1,4 +1,4 @@
-# Copyright 1996-2024 Cyberbotics Ltd.
+# Copyright 1996-2026 Cyberbotics Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@
 """WebotsVehicle class (used to close the loop with SUMO)."""
 
 import math
+import sys
 
 
 class WebotsVehicle:
@@ -26,6 +27,7 @@ class WebotsVehicle:
         self.vehicleHeight = 0.4
         self.node = node
         self.name = "webotsVehicle%d" % id
+        self.invalidPositionReported = False
 
     def get_position(self, xOffset, yOffset):
         """Get the position of the vehicle in SUMO coordinate frame."""
@@ -59,13 +61,20 @@ class WebotsVehicle:
         self.currentPosition = self.get_position(xOffset, yOffset)
         # get pitch angle
         self.angle = self.get_angle()
+        # a vehicle with an invalid position cannot be on any road
+        if not all(math.isfinite(coordinate) for coordinate in self.currentPosition[:2]):
+            if not self.invalidPositionReported:
+                sys.stderr.write('Invalid position of the \'%s\' vehicle (%s), it is ignored.\n' %
+                                 (self.node.getDef() or self.name, self.currentPosition))
+                self.invalidPositionReported = True
+            return False
 
         # get all the edges in a radius of 5 meters from the vehicle position
         edges = net.getNeighboringEdges(self.currentPosition[0], self.currentPosition[1], maxDistance, False)
         # remove edges starting by ':' (internal edge of SUMO)
         for i in range(len(edges) - 1, -1, -1):
             if (edges[i][0]).getID().startswith(":"):
-                edges.pop([i])
+                edges.pop(i)
 
         # find the closest edge
         if edges:

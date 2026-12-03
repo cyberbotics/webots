@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -1010,11 +1010,22 @@ void WbCamera::render() {
 }
 
 WbVector3 WbCamera::urdfRotation(const WbMatrix3 &rotationMatrix) const {
-  WbVector3 eulerRotation = rotationMatrix.toEulerAnglesZYX();
-  // Webots defines the camera frame as FLU but ROS desfines it as RDF (Right-Down-Forward)
-  eulerRotation[0] -= M_PI / 2;
-  eulerRotation[2] -= M_PI / 2;
-  return eulerRotation;
+  // Webots defines the camera frame as FLU but ROS defines it as RDF (Right-Down-Forward): the RDF axes expressed in the
+  // FLU frame are the columns of this matrix
+  static const WbMatrix3 FLU_TO_RDF(0.0, 0.0, 1.0, -1.0, 0.0, 0.0, 0.0, -1.0, 0.0);
+  return (rotationMatrix * FLU_TO_RDF).toEulerAnglesZYX();
+}
+
+void WbCamera::exportNodeFields(WbWriter &writer) const {
+  WbAbstractCamera::exportNodeFields(writer);
+
+  exportSFResourceField("noiseMaskUrl", mNoiseMaskUrl, writer.relativeMeshesPath(), writer);
+}
+
+QStringList WbCamera::customExportedFields() const {
+  QStringList fields;
+  fields << "noiseMaskUrl";
+  return fields;
 }
 
 /////////////////////

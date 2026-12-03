@@ -1,4 +1,4 @@
-// Copyright 1996-2024 Cyberbotics Ltd.
+// Copyright 1996-2026 Cyberbotics Ltd.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -158,9 +158,20 @@ namespace wren {
         applyTransforms(node->mChildren[i], globalTransform, boneIndices, bones, matrices);
     }
 
+    // Since version 5.4.0, assimp applies the axis and unit settings of an FBX file to the root node of the scene.
+    // Neither the vertices nor the offset matrices of the bones are changed by this, and importRiggedMesh() expects
+    // the same scene on every platform, whatever the assimp version is: ask for the scene as it is in the file.
+    // cppcheck-suppress constParameterReference
+    static void setupRiggedMeshImporter(Assimp::Importer &importer) {
+#ifdef AI_CONFIG_IMPORT_FBX_IGNORE_UP_DIRECTION
+      importer.SetPropertyBool(AI_CONFIG_IMPORT_FBX_IGNORE_UP_DIRECTION, true);
+#endif
+    }
+
     const char *importRiggedMeshFromFile(const char *fileName, Skeleton **outputSkeleton, DynamicMesh ***outputMeshes,
                                          const char ***materialNames, int *count) {
       Assimp::Importer importer;
+      setupRiggedMeshImporter(importer);
 
       const aiScene *scene = importer.ReadFile(
         fileName, aiProcess_ValidateDataStructure | aiProcess_Triangulate | aiProcess_JoinIdenticalVertices |
@@ -171,6 +182,7 @@ namespace wren {
     const char *importRiggedMeshFromMemory(const char *data, int size, const char *hint, Skeleton **outputSkeleton,
                                            DynamicMesh ***outputMeshes, const char ***materialNames, int *count) {
       Assimp::Importer importer;
+      setupRiggedMeshImporter(importer);
       const aiScene *scene = importer.ReadFileFromMemory(
         data, size,
         aiProcess_ValidateDataStructure | aiProcess_Triangulate | aiProcess_JoinIdenticalVertices | aiProcess_GenSmoothNormals |
@@ -271,7 +283,7 @@ namespace wren {
           aiMaterial *material = scene->mMaterials[materialIndex];
           aiString name;
           material->Get(AI_MATKEY_NAME, name);
-          char *matName = new char[strlen(name.C_Str())];
+          char *matName = new char[strlen(name.C_Str()) + 1];
           strcpy(matName, name.C_Str());
           materials.push_back(matName);
         }

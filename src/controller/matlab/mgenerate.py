@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright 1996-2024 Cyberbotics Ltd.
+# Copyright 1996-2026 Cyberbotics Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -618,6 +618,8 @@ def main(args=None):
     # utils/system.h
     generator.gen(FUNC, "wbu_system_getenv(variable)")
     generator.gen(FUNC, "wbu_system_short_path(path)")
+    generator.gen(FUNC, "wbu_system_tmpdir()")
+    generator.gen(FUNC, "wbu_system_webots_instance_path(refresh)")
 
     # constants
     generator.gen_const("WB_STDOUT", "1")
