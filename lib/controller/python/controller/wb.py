@@ -16,6 +16,7 @@ import ctypes
 import os
 import sys
 
+
 def _linux_controller_library_path(name):
     sdk_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', name))
     if os.path.isfile(sdk_path):
