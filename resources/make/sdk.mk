@@ -17,10 +17,19 @@
 INCLUDE += -I.
 WBCFLAGS += -Wall
 
+# An installed SDK keeps WEBOTS_HOME at <prefix>/share/webots and its pkg-config
+# files under <prefix>/<libdir>/pkgconfig: search there after any caller-provided
+# PKG_CONFIG_PATH. The path is passed explicitly to every $(shell) call because
+# GNU Make before 4.4 does not export command-line or exported variables to it.
+WEBOTS_PKG_CONFIG_DIRS := $(wildcard $(WEBOTS_HOME)/../../lib/pkgconfig $(WEBOTS_HOME)/../../lib64/pkgconfig \
+  $(WEBOTS_HOME)/../../lib/*/pkgconfig)
+WEBOTS_PKG_CONFIG_PATH := $(subst $(space),:,$(strip $(subst :, ,$(PKG_CONFIG_PATH)) $(WEBOTS_PKG_CONFIG_DIRS)))
+
 WEBOTS_PKG_CONFIG ?= pkg-config
-webots_pkg_config_exists = $(shell $(WEBOTS_PKG_CONFIG) --exists $(1) >/dev/null 2>&1 && echo true)
-webots_pkg_config_cflags = $(shell $(WEBOTS_PKG_CONFIG) --cflags $(1) 2>/dev/null)
-webots_pkg_config_libs = $(shell $(WEBOTS_PKG_CONFIG) --libs $(1) 2>/dev/null)
+webots_pkg_config = PKG_CONFIG_PATH="$(WEBOTS_PKG_CONFIG_PATH)" $(WEBOTS_PKG_CONFIG)
+webots_pkg_config_exists = $(shell $(webots_pkg_config) --exists $(1) >/dev/null 2>&1 && echo true)
+webots_pkg_config_cflags = $(shell $(webots_pkg_config) --cflags $(1) 2>/dev/null)
+webots_pkg_config_libs = $(shell $(webots_pkg_config) --libs $(1) 2>/dev/null)
 
 WEBOTS_CONTROLLER_C_INCLUDE_PATH ?= $(WEBOTS_HOME)/include/controller/c
 WEBOTS_CONTROLLER_CPP_INCLUDE_PATH ?= $(WEBOTS_HOME)/include/controller/cpp
