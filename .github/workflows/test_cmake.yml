@@ -1,0 +1,69 @@
+name: CMake build
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: CMake (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build pkg-config \
+            qt6-base-dev qt6-declarative-dev qt6-websockets-dev \
+            libassimp-dev libcups2-dev libfreetype-dev libgl-dev libglm-dev \
+            libois-dev libopenal-dev libopenvr-dev libpopt-dev libstb-dev
+      - name: Configure, build, and install
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DWEBOTS_BUILD_JAVA=OFF
+          cmake --build build --parallel 4 --target webots webots_controller_sdk
+          cmake --install build --prefix "$PWD/stage"
+      - name: Check the staged installation
+        run: |
+          QT_QPA_PLATFORM=offscreen stage/bin/webots --version
+          test -f stage/share/webots/projects/samples/tutorials/controllers/epuck_go_forward/epuck_go_forward.c
+
+  windows:
+    name: CMake (Windows UCRT64)
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          pacboy: >-
+            clang:p cmake:p gcc:p ninja:p pkgconf:p
+            qt6-base:p qt6-declarative:p qt6-websockets:p
+            assimp:p dlfcn:p freetype:p glm:p ois:p openal:p openvr:p popt:p stb:p
+          install: git
+      - name: Configure, build, and install
+        run: |
+          set -e
+          export MSYSTEM_PREFIX="$(cygpath -am /ucrt64)"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DWEBOTS_BUILD_JAVA=OFF
+          cmake --build build --parallel 4 --target webots webots_controller_sdk
+          cmake --install build --prefix "$(cygpath -am stage)"
+      - name: Check the staged installation
+        run: |
+          set -e
+          test -f stage/bin/webots.exe
+          test -f stage/bin/libController.dll
+          test -f stage/share/webots/projects/samples/tutorials/controllers/epuck_go_forward/epuck_go_forward.c
