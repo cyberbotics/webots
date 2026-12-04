@@ -111,7 +111,7 @@ jobs:
           WORLDS="$WORLDS tests/$WORLD.wbt"
         done
         NOMAKE=""
-        for VARIANT in default finish noflush nocull nodepth nomerge; do
+        for VARIANT in default clipin clipout finish noflush nocull nodepth nomerge; do
           WREN_GL_DIAGNOSTIC=$VARIANT python tests/test_suite.py $NOMAKE $WORLDS || true
           NOMAKE="--nomake"
           mkdir -p tests/variants/$VARIANT
