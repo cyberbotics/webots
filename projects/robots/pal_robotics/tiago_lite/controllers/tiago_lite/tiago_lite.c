@@ -1,5 +1,5 @@
 /*
- * Copyright 1996-2025 Cyberbotics Ltd.
+ * Copyright 1996-2026 Cyberbotics Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,10 +21,13 @@
  */
 
 #include <math.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <webots/camera.h>
+#include <webots/device.h>
 #include <webots/lidar.h>
 #include <webots/motor.h>
 #include <webots/range_finder.h>
@@ -37,7 +40,17 @@
 #define FAST_DECREASE_FACTOR 0.9
 #define SLOW_DECREASE_FACTOR 0.5
 #define UNUSED_POINT 83
+#define OMNI_UNUSED_POINT 250
 #define N_SECTOR 5
+
+static bool has_device(const char *name) {
+  const int n = wb_robot_get_number_of_devices();
+  for (int i = 0; i < n; i++) {
+    if (strcmp(wb_device_get_name(wb_robot_get_device_by_index(i)), name) == 0)
+      return true;
+  }
+  return false;
+}
 
 double check_speed(double speed) {
   if (speed > MAX_SPEED)
@@ -53,8 +66,16 @@ int main(int argc, char **argv) {
 
   // get devices
   WbDeviceTag urg04lx = wb_robot_get_device("Hokuyo URG-04LX-UG01");
-  WbDeviceTag left_wheel = wb_robot_get_device("wheel_left_joint");
-  WbDeviceTag right_wheel = wb_robot_get_device("wheel_right_joint");
+
+  // the PMB2 base has a left and a right wheel, the OMNI base has two mecanum wheels on each side
+  const bool omni_base = has_device("wheel_front_left_joint");
+  const int n_wheels = omni_base ? 4 : 2;
+  const char *pmb2_wheels[2] = {"wheel_left_joint", "wheel_right_joint"};
+  const char *omni_wheels[4] = {"wheel_front_left_joint", "wheel_front_right_joint", "wheel_rear_left_joint",
+                                "wheel_rear_right_joint"};
+  WbDeviceTag wheels[4];
+  for (int i = 0; i < n_wheels; i++)
+    wheels[i] = wb_robot_get_device(omni_base ? omni_wheels[i] : pmb2_wheels[i]);
 
   // enable RGBD camera
   WbDeviceTag rgb_camera = wb_robot_get_device("Astra rgb");
@@ -66,54 +87,45 @@ int main(int argc, char **argv) {
   wb_lidar_enable(urg04lx, time_step);
   const int urg04lx_width = wb_lidar_get_horizontal_resolution(urg04lx);  // 667 points
 
-  // defines sector range
-  int sector_range[N_SECTOR] = {0};
-  int sector_size = (urg04lx_width - 2.0 * UNUSED_POINT - 1.0) / N_SECTOR;
-  for (int i = 0; i < N_SECTOR; i++)
-    sector_range[i] = UNUSED_POINT + (i + 1) * sector_size;
+  // defines the sectors
+  // On the PMB2 base, the lidar looks forwards: the 180 degrees in front of the robot are used and scanned from left to right.
+  // On the OMNI base, the lidar is mounted upside-down on the front right corner of the robot and rotated by -45 degrees:
+  // it scans from right to left up to 75 degrees on the left, so only the 150 degrees in front of the robot are used.
+  const int first_point = omni_base ? OMNI_UNUSED_POINT : UNUSED_POINT;
+  const int last_point = omni_base ? urg04lx_width - 1 : urg04lx_width - UNUSED_POINT - 1;
+  const int sector_size = (last_point - first_point) / N_SECTOR;  // 100 points on the PMB2 base
 
   // defines usefull points (above 5.6m / 2.0 = 2.8m, points not used)
   const float max_range = wb_lidar_get_max_range(urg04lx);
   const double range_threshold = max_range / 2.0;
-  const float *urg04lx_values = NULL;
 
   // init motors
-  double left_speed = 0.0, right_speed = 0.0;
-  wb_motor_set_position(left_wheel, INFINITY);
-  wb_motor_set_position(right_wheel, INFINITY);
-  wb_motor_set_velocity(left_wheel, left_speed);
-  wb_motor_set_velocity(right_wheel, right_speed);
-
-  // init dynamic variables
-  double left_obstacle = 0.0, right_obstacle = 0.0;
-  double front_obstacle = 0.0, front_left_obstacle = 0.0, front_right_obstacle = 0.0;
+  for (int i = 0; i < n_wheels; i++) {
+    wb_motor_set_position(wheels[i], INFINITY);
+    wb_motor_set_velocity(wheels[i], 0.0);
+  }
 
   // control loop
   while (wb_robot_step(time_step) != -1) {
     // get lidar values
-    urg04lx_values = wb_lidar_get_range_image(urg04lx);
+    const float *urg04lx_values = wb_lidar_get_range_image(urg04lx);
 
-    for (int i = UNUSED_POINT; i < urg04lx_width - UNUSED_POINT - 1; ++i) {
+    // get the obstacles in each sector, from the left to the right of the robot
+    double obstacles[N_SECTOR] = {0.0};
+    for (int i = first_point; i < first_point + N_SECTOR * sector_size; ++i) {
       if (urg04lx_values[i] < range_threshold) {
-        if (i < sector_range[0])  // [83-182]
-          left_obstacle += (1.0 - urg04lx_values[i] / max_range);
-        if (sector_range[0] <= i && i < sector_range[1])  // [183-282]
-          front_left_obstacle += (1.0 - urg04lx_values[i] / max_range);
-        if (sector_range[1] <= i && i < sector_range[2])  // [283-382]
-          front_obstacle += (1.0 - urg04lx_values[i] / max_range);
-        if (sector_range[2] <= i && i < sector_range[3])  // [383-482]
-          front_right_obstacle += (1.0 - urg04lx_values[i] / max_range);
-        if (sector_range[3] <= i && i < sector_range[4] + 1)  // [483-583]
-          right_obstacle += (1.0 - urg04lx_values[i] / max_range);
+        const int sector = (i - first_point) / sector_size;
+        obstacles[omni_base ? N_SECTOR - 1 - sector : sector] += (1.0 - urg04lx_values[i] / max_range);
       }
     }
-    left_obstacle /= sector_size;
-    front_left_obstacle /= sector_size;
-    front_obstacle /= sector_size;
-    front_right_obstacle /= sector_size;
-    right_obstacle /= sector_size;
+    const double left_obstacle = obstacles[0] / sector_size;
+    const double front_left_obstacle = obstacles[1] / sector_size;
+    const double front_obstacle = obstacles[2] / sector_size;
+    const double front_right_obstacle = obstacles[3] / sector_size;
+    const double right_obstacle = obstacles[4] / sector_size;
 
     // compute the speed according to the information on obstacles
+    double left_speed, right_speed;
     if (left_obstacle > right_obstacle && left_obstacle > NEAR_OBSTACLE_THRESHOLD) {
       const double speed_factor = (1.0 - FAST_DECREASE_FACTOR * left_obstacle) * MAX_SPEED / left_obstacle;
       left_speed = check_speed(speed_factor * left_obstacle);
@@ -151,16 +163,9 @@ int main(int argc, char **argv) {
       right_speed = CRUISING_SPEED;
     }
 
-    // set actuators
-    wb_motor_set_velocity(left_wheel, left_speed);
-    wb_motor_set_velocity(right_wheel, right_speed);
-
-    // reset dynamic variables to zero
-    left_obstacle = 0.0;
-    front_left_obstacle = 0.0;
-    front_obstacle = 0.0;
-    front_right_obstacle = 0.0;
-    right_obstacle = 0.0;
+    // set actuators: the wheels are ordered left, right, rear left and rear right
+    for (int i = 0; i < n_wheels; i++)
+      wb_motor_set_velocity(wheels[i], i % 2 == 0 ? left_speed : right_speed);
   }
 
   // free(braitenberg_coefficients);

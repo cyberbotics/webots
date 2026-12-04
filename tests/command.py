@@ -1,4 +1,4 @@
-# Copyright 1996-2025 Cyberbotics Ltd.
+# Copyright 1996-2026 Cyberbotics Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -130,9 +130,9 @@ class Command(object):
                                 line = '\033[91m' + line  # red
                             else:
                                 line = '\033[0m' + line
-                        print(line[:-1])
-                        if sys.platform == 'win32':
-                            sys.stdout.flush()
+                        # flush on every platform: the output is block-buffered when it goes to a pipe (as on the CI),
+                        # and a run that hangs would otherwise show nothing of what it printed last
+                        print(line[:-1], flush=True)
                     if self.expectedString and self.expectedString in line:
                         self.expectedStringFound = True
                         self.terminate(force=True)

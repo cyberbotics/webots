@@ -1,4 +1,4 @@
-# Copyright 1996-2025 Cyberbotics Ltd.
+# Copyright 1996-2026 Cyberbotics Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -54,9 +54,11 @@ CONTROLLERS=\
   nex/controllers.Makefile \
   niryo/ned/controllers.Makefile \
   nvidia/jetbot/controllers.Makefile \
-  pal_robotics/tiago_base/controllers/tiago_base.Makefile \
+  pal_robotics/tiago_pmb2_base/controllers/tiago_pmb2_base.Makefile \
+  pal_robotics/tiago_omni_base/controllers/tiago_omni_base.Makefile \
   pal_robotics/tiago_lite/controllers/tiago_lite.Makefile \
   pal_robotics/tiago/controllers/tiago.Makefile \
+  pal_robotics/tiago/controllers/tiago_hey5_hand.Makefile \
   pal_robotics/tiagopp/controllers/tiago++.Makefile \
   parallax/boebot/controllers.Makefile \
   picaxe/microbot/controllers.Makefile \
