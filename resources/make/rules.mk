@@ -43,6 +43,18 @@ $(SUPPORTED_TARGETS): $(TARGETS)
 # we need to be able to execute a make clean inside subdirectories targets (defined as EXTRA_TARGETS)
 clean: $(EXTRA_TARGETS)
 
+# the build directories are order-only prerequisites of the files built in them, so that they are
+# created again when a "clean" goal removed them earlier in the same make invocation
+$(BUILD_DIRECTORIES):
+	$(SILENT)mkdir -p "$@"
+
+# "make -j clean release" must not build while it cleans: run the goals one after the other
+ifneq ($(filter clean,$(MAKECMDGOALS)),)
+ ifneq ($(filter-out clean,$(MAKECMDGOALS)),)
+.NOTPARALLEL:
+ endif
+endif
+
 ### Begin ifdef MAIN_TARGET
 ifdef MAIN_TARGET
 
@@ -96,7 +108,7 @@ ifdef FAT_BINARY
 X86_64_OBJECTS = $(addprefix $(BUILD_GOAL_DIR)/x86_64/, $(OBJECTS_LIST))
 ARM64_OBJECTS = $(addprefix $(BUILD_GOAL_DIR)/arm64/, $(OBJECTS_LIST))
 
-$(BUILD_GOAL_DIR)/$(MAIN_TARGET): $(BUILD_GOAL_DIR)/x86_64/$(MAIN_TARGET) $(BUILD_GOAL_DIR)/arm64/$(MAIN_TARGET)
+$(BUILD_GOAL_DIR)/$(MAIN_TARGET): $(BUILD_GOAL_DIR)/x86_64/$(MAIN_TARGET) $(BUILD_GOAL_DIR)/arm64/$(MAIN_TARGET) | $(BUILD_GOAL_DIR)
 	@echo "# creating fat" $(notdir $@)
 	$(SILENT)lipo -create -output $@ $(BUILD_GOAL_DIR)/x86_64/$(MAIN_TARGET) $(BUILD_GOAL_DIR)/arm64/$(MAIN_TARGET)
 
@@ -104,18 +116,18 @@ $(TARGET_LIB_DIR)/$(MAIN_TARGET): $(BUILD_GOAL_DIR)/x86_64/$(MAIN_TARGET) $(BUIL
 	@echo "# creating fat" $(notdir $@)
 	$(SILENT)lipo -create -output $@ $(BUILD_GOAL_DIR)/x86_64/$(MAIN_TARGET) $(BUILD_GOAL_DIR)/arm64/$(MAIN_TARGET)
 
-$(BUILD_GOAL_DIR)/x86_64/$(MAIN_TARGET): $(X86_64_OBJECTS) $(LINK_DEPENDENCIES)
+$(BUILD_GOAL_DIR)/x86_64/$(MAIN_TARGET): $(X86_64_OBJECTS) $(LINK_DEPENDENCIES) | $(BUILD_GOAL_DIR)/x86_64
 	@echo "# linking" $(notdir $@) "(x86_64)"
 	$(SILENT)$(LINKER) $(X86_64_LINKER) $(LFLAGS) $@ $(X86_64_OBJECTS) $(LIBRARIES) $(AR_SUPPRESS_OUTPUT)
 
-$(BUILD_GOAL_DIR)/arm64/$(MAIN_TARGET): $(ARM64_OBJECTS) $(LINK_DEPENDENCIES)
+$(BUILD_GOAL_DIR)/arm64/$(MAIN_TARGET): $(ARM64_OBJECTS) $(LINK_DEPENDENCIES) | $(BUILD_GOAL_DIR)/arm64
 	@echo "# linking" $(notdir $@) "(arm64)"
 	$(SILENT)$(LINKER) $(ARM64_LINKER) $(LFLAGS) $@ $(ARM64_OBJECTS) $(LIBRARIES) $(AR_SUPPRESS_OUTPUT)
 
 else
 
 OBJECTS = $(addprefix $(BUILD_GOAL_DIR)/, $(OBJECTS_LIST))
-$(BUILD_GOAL_DIR)/$(MAIN_TARGET): $(OBJECTS) $(LINK_DEPENDENCIES)
+$(BUILD_GOAL_DIR)/$(MAIN_TARGET): $(OBJECTS) $(LINK_DEPENDENCIES) | $(BUILD_GOAL_DIR)
 	@echo "# linking" $(notdir $@)
 	$(SILENT)$(LINKER) $(LFLAGS) $@ $(OBJECTS) $(LIBRARIES) $(AR_SUPPRESS_OUTPUT)
 
@@ -147,69 +159,92 @@ endif
 ###-----------------------------------------------------------------------------
 ### Rules to make automatic dependencies adapted from the GNU make info file
 ###-----------------------------------------------------------------------------
-$(BUILD_GOAL_DIR)/%.d:%.c
+$(BUILD_GOAL_DIR)/%.d: %.c | $(BUILD_GOAL_DIR)
 	@echo "# updating" $(notdir $@)
-	$(SILENT)$(CC) $(INCLUDE) $(WBCFLAGS) $(CFLAGS) -MM $< -MT $(addprefix $(BUILD_GOAL_DIR)/,$(notdir $(<:.c=.o))) > $@
+	$(SILENT)$(CC) $(INCLUDE) $(WBCFLAGS) $(CFLAGS) -MM $< -MT $(@:.d=.o) > $@
 
-$(BUILD_GOAL_DIR)/%.d:%.cc
+$(BUILD_GOAL_DIR)/%.d: %.cc | $(BUILD_GOAL_DIR)
 	@echo "# updating" $(notdir $@)
-	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) -MM $< -MT $(addprefix $(BUILD_GOAL_DIR)/,$(notdir $(<:.cc=.o))) > $@
+	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< -MT $(@:.d=.o) > $@
 
-$(BUILD_GOAL_DIR)/%.d:%.c++
+$(BUILD_GOAL_DIR)/%.d: %.c++ | $(BUILD_GOAL_DIR)
 	@echo "# updating" $(notdir $@)
-	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) -MM $< -MT $(addprefix $(BUILD_GOAL_DIR)/,$(notdir $(<:.c++=.o))) > $@
+	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< -MT $(@:.d=.o) > $@
 
-$(BUILD_GOAL_DIR)/%.d:%.cpp
+$(BUILD_GOAL_DIR)/%.d: %.cpp | $(BUILD_GOAL_DIR)
 	@echo "# updating" $(notdir $@)
-	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) -MM $< -MT $(addprefix $(BUILD_GOAL_DIR)/,$(notdir $(<:.cpp=.o))) > $@
+	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< -MT $(@:.d=.o) > $@
 
-# dependencies
+# dependencies, for every C and C++ source suffix; they are not needed when cleaning, and
+# generating them would only recreate the build directory that "clean" removes
 ifdef GOAL
- DEPENDENCIES = $(addprefix $(BUILD_GOAL_DIR)/,$(notdir $(C_SOURCES:.c=.d) $(CXX_SOURCES:.cpp=.d)))
- ifneq ($(DEPENDENCIES),)
-  -include $(DEPENDENCIES)
+ ifeq ($(filter clean,$(MAKECMDGOALS)),)
+  C_DEPENDENCIES = $(patsubst %.c,$(BUILD_GOAL_DIR)/%.d,$(notdir $(filter %.c,$(C_SOURCES))))
+  CXX_DEPENDENCIES = $(patsubst %.cc,$(BUILD_GOAL_DIR)/%.d,$(notdir $(filter %.cc,$(CXX_SOURCES)))) \
+                     $(patsubst %.c++,$(BUILD_GOAL_DIR)/%.d,$(notdir $(filter %.c++,$(CXX_SOURCES)))) \
+                     $(patsubst %.cpp,$(BUILD_GOAL_DIR)/%.d,$(notdir $(filter %.cpp,$(CXX_SOURCES))))
+  DEPENDENCIES = $(C_DEPENDENCIES) $(CXX_DEPENDENCIES)
+  ifneq ($(strip $(DEPENDENCIES)),)
+   -include $(DEPENDENCIES)
+  endif
  endif
 endif
 
 ###-----------------------------------------------------------------------------
 ### Generic rules to make the object files
 ###-----------------------------------------------------------------------------
-$(BUILD_GOAL_DIR)/%.o:%.c
+$(BUILD_GOAL_DIR)/%.o: %.c | $(BUILD_GOAL_DIR)
 	@echo "# compiling" $(notdir $<)
 	$(SILENT)$(CC) -c $(WBCFLAGS) $(CFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/x86_64/%.o:%.c
+$(BUILD_GOAL_DIR)/x86_64/%.o: %.c | $(BUILD_GOAL_DIR)/x86_64
 	@echo "# compiling" $(notdir $<) "(x86_64)"
 	$(SILENT)$(CC) -c -target x86_64-apple-macos12 $(WBCFLAGS) $(CFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/arm64/%.o:%.c
+$(BUILD_GOAL_DIR)/arm64/%.o: %.c | $(BUILD_GOAL_DIR)/arm64
 	@echo "# compiling" $(notdir $<) "(arm64)"
 	$(SILENT)$(CC) -c -target arm64-apple-macos12 $(WBCFLAGS) $(CFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/%.o:%.cc
+$(BUILD_GOAL_DIR)/%.o: %.cc | $(BUILD_GOAL_DIR)
 	@echo "# compiling" $(notdir $<)
 	$(SILENT)$(CXX) -c $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/%.o:%.c++
+$(BUILD_GOAL_DIR)/%.o: %.c++ | $(BUILD_GOAL_DIR)
 	@echo "# compiling" $(notdir $<)
 	$(SILENT)$(CXX) -c $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/%.o:%.cpp
+$(BUILD_GOAL_DIR)/%.o: %.cpp | $(BUILD_GOAL_DIR)
 	@echo "# compiling" $(notdir $<)
 	$(SILENT)$(CXX) -c $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/x86_64/%.o:%.cpp
+$(BUILD_GOAL_DIR)/x86_64/%.o: %.cpp | $(BUILD_GOAL_DIR)/x86_64
 	@echo "# compiling" $(notdir $<) "(x86_64)"
 	$(SILENT)$(CXX) -c -target x86_64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/arm64/%.o:%.cpp
+$(BUILD_GOAL_DIR)/arm64/%.o: %.cpp | $(BUILD_GOAL_DIR)/arm64
+	@echo "# compiling" $(notdir $<) "(arm64)"
+	$(SILENT)$(CXX) -c -target arm64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
+
+$(BUILD_GOAL_DIR)/x86_64/%.o: %.cc | $(BUILD_GOAL_DIR)/x86_64
+	@echo "# compiling" $(notdir $<) "(x86_64)"
+	$(SILENT)$(CXX) -c -target x86_64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
+
+$(BUILD_GOAL_DIR)/arm64/%.o: %.cc | $(BUILD_GOAL_DIR)/arm64
+	@echo "# compiling" $(notdir $<) "(arm64)"
+	$(SILENT)$(CXX) -c -target arm64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
+
+$(BUILD_GOAL_DIR)/x86_64/%.o: %.c++ | $(BUILD_GOAL_DIR)/x86_64
+	@echo "# compiling" $(notdir $<) "(x86_64)"
+	$(SILENT)$(CXX) -c -target x86_64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
+
+$(BUILD_GOAL_DIR)/arm64/%.o: %.c++ | $(BUILD_GOAL_DIR)/arm64
 	@echo "# compiling" $(notdir $<) "(arm64)"
 	$(SILENT)$(CXX) -c -target arm64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
 # The flags Windows adds for every target above (-mwindows and the subsystem) are for the host's
 # linker, and clang refuses -mwindows for wasm32, so they are left out here: the web renderer is
 # built the same on every platform.
-$(BUILD_GOAL_DIR_EMCC)/%.o:%.cpp
+$(BUILD_GOAL_DIR_EMCC)/%.o: %.cpp | $(BUILD_GOAL_DIR_EMCC)
 	@echo "# compiling with emcc " $(notdir $<)
 	$(SILENT)emcc -O3 -c $(filter-out -mwindows -Wl%,$(WBCFLAGS)) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $(@)
 
