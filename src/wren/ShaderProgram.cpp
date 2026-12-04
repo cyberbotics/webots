@@ -118,6 +118,9 @@ namespace wren {
                         "  gl_ClipDistance[2] = w + gl_Position.y;\n"
                         "  gl_ClipDistance[3] = w - gl_Position.y;\n"
                         "}\n";
+    // TEMPORARY (investigation of the macOS test suite): a fifth plane, just beyond the near plane
+    if (getenv("WREN_CLIP_NEAR"))
+      vertexShaderCode.insert(vertexShaderCode.size() - 2, "  gl_ClipDistance[4] = w + gl_Position.z;\n");
   }
 
   unsigned int ShaderProgram::compileShader(const std::string &path, unsigned int type) {

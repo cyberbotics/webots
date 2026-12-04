@@ -29,7 +29,7 @@ int main(int argc, char *argv[]) {
   const unsigned char *image;
   const char *color_names[3] = {"red", "green", "blue"};
   char *filenames[3][2];
-  enum BLOB_TYPE current_blob;
+  enum BLOB_TYPE current_blob = NONE;
   filenames[0][0] = "red_blob_0.png";
   filenames[1][0] = "green_blob_0.png";
   filenames[2][0] = "blue_blob_0.png";
@@ -63,6 +63,13 @@ int main(int argc, char *argv[]) {
     image = wb_camera_get_image(camera);
     if (pause_counter > 0)
       pause_counter--;
+    // TEMPORARY (investigation of the macOS test suite): while the robot stands still in front of a blob, save three more
+    // images of the same view
+    if (current_blob != NONE && pause_counter >= 12 && pause_counter <= 14) {
+      char still[64];
+      sprintf(still, "%s_still%d_%d.png", color_names[current_blob], 14 - pause_counter, run_count);
+      wb_camera_save_image(camera, still, 100);
+    }
     // Case 1
     // A blob has been found recently
     // The robot wait in front of him until pause_counter

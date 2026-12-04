@@ -99,7 +99,36 @@ jobs:
         export TESTS_HOME=$PWD # required by cache group in the test suite
         export WEBOTS_HOME_PATH=$PWD # required for tests to find Makefile.include
         export BRANCH_HASH=$(git log -1 --format='%H')
-        python tests/test_suite.py
+        # TEMPORARY: instead of the whole test suite ("python tests/test_suite.py"), the camera_revert test is run several
+        # times, with variants of its camera and of the clip planes, to find out why its images differ after a world reload
+        # on this runner. All the images it saves are uploaded.
+        WORLD=tests/api/worlds/camera_revert.wbt
+        IMAGES=tests/api/controllers/camera_revert
+        cp $WORLD $RUNNER_TEMP/camera_revert.wbt
+        NOMAKE=""
+        SUMMARY=""
+        for RUN in asis-1 asis-2 asis-3 nonoise-1 nonoise-2 plain-1 plain-2 plain-3 near-1 near-2 near-3; do
+          VARIANT=${RUN%-*}
+          cp $RUNNER_TEMP/camera_revert.wbt $WORLD
+          if [ $VARIANT != asis ]; then sed -i '' 's/noise 0.04/noise 0/' $WORLD; fi
+          if [ $VARIANT = plain ] || [ $VARIANT = near ]; then sed -i '' 's/antiAliasing TRUE/antiAliasing FALSE/' $WORLD; fi
+          unset WREN_CLIP_NEAR
+          if [ $VARIANT = near ]; then export WREN_CLIP_NEAR=1; fi
+          rm -f $IMAGES/*.png
+          python tests/test_suite.py $NOMAKE $WORLD || true
+          NOMAKE="--nomake"
+          mkdir -p tests/variants/$RUN
+          cp $WORLD tests/variants/$RUN/
+          mv $IMAGES/*.png tests/variants/$RUN/ || true
+          mv tests/diagnostics tests/output.txt tests/webots_stdout.txt tests/webots_stderr.txt tests/variants/$RUN/ || true
+          RESULT=$(grep -h -E '^(OK: |FAILURE with )camera_revert' tests/variants/$RUN/output.txt | head -1 | cut -c1-200) || true
+          COUNT=$(find tests/variants/$RUN -name '*.png' | wc -l | tr -d ' ') || true
+          SUMMARY="$SUMMARY$RUN ($COUNT images): $RESULT%0A"
+          pkill -x webots || true
+          sleep 5
+        done
+        echo "::warning title=camera_revert runs::$SUMMARY"
+        exit 1  # the test suite was not run, and the images are only uploaded on failure
     - uses: actions/upload-artifact@v7
       if: failure()
       with:
@@ -109,6 +138,7 @@ jobs:
           tests/webots_stdout.txt
           tests/webots_stderr.txt
           tests/diagnostics/
+          tests/variants/
   delete-artifacts:
     needs: [build, test-suite]
     # not if the build job was skipped: there is no artifact then, and listing the artifacts of a run that has just

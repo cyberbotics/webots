@@ -33,6 +33,7 @@
 #endif
 
 #include <algorithm>
+#include <cstdlib>  // TEMPORARY
 #include <map>
 #include <string>
 
@@ -171,7 +172,7 @@ namespace wren {
       // the vertex shaders do with four user clip planes, see ShaderProgram::addUserClipPlanes().
       cRequiresUserClipPlanes = cRenderer && std::string(cRenderer).find("Apple Software Renderer") != std::string::npos;
       if (cRequiresUserClipPlanes) {
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < (getenv("WREN_CLIP_NEAR") ? 5 : 4); ++i)  // TEMPORARY: see ShaderProgram::addUserClipPlanes()
           glEnable(GL_CLIP_DISTANCE0 + i);
       }
 #endif
