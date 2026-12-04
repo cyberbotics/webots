@@ -111,3 +111,8 @@ Released on December 3rd, 2026.
     - **Windows: switched from the MSYS2 MINGW64 environment to UCRT64. The Webots binaries and the bundled MinGW-w64 compiler are now located in `msys64\ucrt64` instead of `msys64\mingw64` ([#7033](https://github.com/cyberbotics/webots/pull/7033)).**
     - Windows: replaced the custom build of assimp 5.2.3 with the assimp package of MSYS2 ([#7033](https://github.com/cyberbotics/webots/pull/7033)).
     - Added python3-dev (Ubuntu) and python3-devel (Fedora) to the Linux compilation dependencies ([#7141](https://github.com/cyberbotics/webots/pull/7141)).
+
+  ## Webots R2027b
+  
+  - New Robots, Devices and Objects
+    - Added a model of the [OneRobotics A1](https://github.com/katazen/onerobot_h1) 7-DoF robotic arm ([#7022](https://github.com/cyberbotics/webots/pull/7022)).
