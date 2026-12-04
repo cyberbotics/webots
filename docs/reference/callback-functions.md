@@ -74,13 +74,16 @@ Finally, note that ODE uses its own random number generator that you might also 
 
 This function is called whenever a collision occurs between two geoms.
 It may be called several times (or not at all) during a single simulation step, depending on the number of collisions.
+Webots also checks for collisions right after `webots_physics_init`, so it may call this function before the first simulation step.
 Generally, you should test whether the two colliding geoms passed as arguments correspond to objects for which you want to control the collision.
 If you don't wish to handle a particular collision you should return 0 to inform Webots that the default collision handling code must be used.
 
 Otherwise you should use the ODE's `dCollide` function to find the contact points between the colliding objects and then you can create contact joints using the ODE's `dJointCreateContact` function.
 Normally the contact joints should be created within the contact joint group given by the `dWebotsGetContactJointGroup` function.
-Note that this contact joint group is automatically emptied after each simulation step, see [here](execution-scheme.md).
-Then the contact joints should be attached to the corresponding bodies in order to prevent them from inter-penetrating.
+Attach the contact joints to the corresponding bodies to prevent them from inter-penetrating.
+Webots alternates between two contact joint groups.
+The next call to `dWorldStep` uses the joints you create here.
+Webots then destroys those joints after checking for new collisions, as shown in the [execution scheme](execution-scheme.md).
 Finally, the `webots_physics_collide` function should return either 1 or 2 to inform Webots that this collision was handled.
 If the value 2 is returned, Webots will moreover notify graphically that a collision occurred by changing the color of the corresponding boundingObject Geometry in the 3D view.
 
@@ -95,10 +98,10 @@ For example it can contain code to read the position and orientation of bodies o
 
 ### "void webots\_physics\_step\_end()"
 
-This function is called right after every physics simulation step (call to the ODE's `dWorldStep` function).
-It can be used to read values out of `dJointFeedback` structures.
-ODE's `dJointFeedback` structures are used to know how much torque and force is added by a specific joint to the joined bodies (see ODE User Guide for more information).
-For example, if the plugin has registered `dJointFeedback` structures (using the ODE's `dJointSetFeedback` function), then the structures will be filled during the `dWorldStep` function call and the result can be read straight afterwards in the `webots_physics_step_end` function call.
+Webots calls this function at the end of each physics simulation step, after `dWorldStep` and collision detection.
+If you registered a `dJointFeedback` structure with `dJointSetFeedback`, you can read the forces and torques that `dWorldStep` recorded there.
+By this point, Webots has destroyed the contact joints that `dWorldStep` just used.
+You can still read their feedback, but you must no longer use their `dJointID` values.
 
 ### "void webots\_physics\_cleanup()"
 
