@@ -396,6 +396,14 @@ bool WbSysInfo::isVirtualMachine() {
   }
 #endif
 #ifdef __APPLE__
+  // The kernel tells whether macOS runs as a guest. It is the only way to detect the virtual machines of the Apple
+  // virtualization framework (the ones running on Apple silicon), as their devices do not bear the name of a vendor.
+  int guest = 0;
+  size_t guestSize = sizeof(guest);
+  if (sysctlbyname("kern.hv_vmm_present", &guest, &guestSize, NULL, 0) == 0 && guest != 0) {
+    virtualMachine = 1;
+    return true;
+  }
   if (system("ioreg -l | grep -e Manufacturer -e 'Vendor Name' | grep -E 'VMware|VirtualBox|Oracle|Parallels' > /dev/null") ==
       0) {
     virtualMachine = 1;
