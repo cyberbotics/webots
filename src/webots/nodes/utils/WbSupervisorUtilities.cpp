@@ -495,6 +495,16 @@ const WbNode *WbSupervisorUtilities::getNodeFromDEF(const QString &defName, bool
     }
   }
 
+  const QList<WbNode *> &allDescendants = baseNode->subNodes(true, allowSearchInProto, false);
+  for (int i = 0; i < allDescendants.size(); ++i) {
+    const WbNode *child = allDescendants.at(i);
+    if (child->defName() == currentDefName) {
+      if (nextDefName.isEmpty())
+        return child;
+      return getNodeFromDEF(nextDefName, false, child);
+    }
+  }
+
   return NULL;
 }
 

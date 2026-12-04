@@ -14,6 +14,9 @@ int main(int argc, char **argv) {
   WbNodeRef solid_node = wb_supervisor_node_get_from_def("SOLID_PROTO_PARAMETER");
   ts_assert_pointer_not_null(solid_node, "wb_supervisor_node_get_from_def(\"SOLID_PROTO_PARAMETER\") failed");
 
+  WbNodeRef nested_node = wb_supervisor_node_get_from_def("SOLID_PROTO.SOLID_PROTO_NESTED");
+  ts_assert_pointer_not_null(nested_node, "wb_supervisor_node_get_from_def should skip levels in a DEF path");
+
   WbNodeRef internal_group = wb_supervisor_node_get_from_def("INTERNAL_GROUP");
   ts_assert_pointer_null(internal_group, "wb_supervisor_node_get_from_def should not return internal nodes");
 

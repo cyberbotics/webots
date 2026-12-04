@@ -47,6 +47,12 @@ DEF SOLID_PROTO SolidProto {
         }
       ]
     }
+    DEF SOLID_PROTO_NESTED_CONTAINER Group {
+      children [
+        DEF SOLID_PROTO_NESTED Solid {
+        }
+      ]
+    }
   ]
   boundingObject DEF BO Box {
     size 0.1 0.1 0.1

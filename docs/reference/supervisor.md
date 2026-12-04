@@ -122,6 +122,8 @@ In this case, after triggering the PROTO regeneration, the nodes and fields shou
 
 It is possible to use dots (.) as scoping operator in the DEF parameter.
 Dots can be used when looking for a specific node path in the node hierarchy.
+Each name after the first one can match a descendant at any level below the preceding node, so intermediate nodes do not need to be included in the path.
+Direct children are searched first.
 For example:
 
 ```c
@@ -129,6 +131,7 @@ WbNodeRef node = wb_supervisor_node_get_from_def("ROBOT.JOINT.SOLID");
 ```
 
 This means that we are searching for a node named "SOLID" inside a node named "JOINT", inside a node named "ROBOT".
+A path such as "ROBOT.SOLID" can also find "SOLID" when it is nested below intermediate nodes inside "ROBOT".
 
 The `wb_supervisor_node_get_from_id` function retrieves a handle to a node, but from its unique identifier (the `id` parameter).
 The function returns NULL if the given identifier doesn't match with any node of the current world.
