@@ -31,15 +31,15 @@ showdown.extension('wbVariables', function() {
   var vars = {
     webots: {
       version: {
-        major: 'R2025b',
+        major: 'R2027a',
         // full is equal to major for the first major version
         // and contains the revision number for subsequent versions
-        full: 'R2025b',
-        package: 'R2025b'
+        full: 'R2027a',
+        package: 'R2027a'
       }
     },
     date: {
-      year: 2024
+      year: 2026
     },
     url: {
       github_tree: `https://github.com/cyberbotics/webots/tree/` + branch,

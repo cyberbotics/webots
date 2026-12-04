@@ -340,6 +340,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Cannot insert %1 node in &apos;%2&apos; field of %3 node: a Transform node cannot contain %1 nodes, use a Pose node instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Cannot insert %1 node in &apos;%2&apos; field of %3 node that doesn&apos;t have a Robot ancestor.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -480,6 +484,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Failure exporting resource, too many resources share the same name: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Unknown WAVE format</source>
         <translation type="unfinished"></translation>
     </message>
@@ -536,6 +544,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Could not open audio device: &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create temporary audio file: &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Problem while saving file: &apos;%1&apos;</source>
         <translation type="unfinished">Problème lors de la sauvegarde du fichier : &apos;%1&apos;</translation>
     </message>
@@ -582,6 +598,11 @@ Invalid USE nodes that refer to DEF nodes defined outside the %2 node are turned
     </message>
     <message>
         <source>Please modify the first line of &apos;%1&apos; to &quot;#%2 %3 utf8&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To fix the problem, you should set the full path of your python command in Webots-&gt;preferences-&gt;python command.
+</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -737,14 +758,6 @@ This can be caused by duplicate vertices in your mesh. Try to open your model in
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Failure exporting texture, too many textures share the same name: %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Failure exporting mesh, too many meshes share the same name: %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>URL &apos;%1&apos; changed by fallback mechanism. Ensure you are opening the correct world.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -831,13 +844,6 @@ To fix the problem, you should:
     </message>
 </context>
 <context>
-    <name>T</name>
-    <message>
-        <source>%1: Forced termination (because process didn&apos;t terminate itself after 1 second).</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>WbAboutBox</name>
     <message>
         <source>About Webots</source>
@@ -847,7 +853,8 @@ To fix the problem, you should:
 <context>
     <name>WbAbstractCamera</name>
     <message>
-        <source>Cannot allocate memory mapped file for camera image.</source>
+        <source>Cannot allocate memory mapped file for camera image.
+Caused by: %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1959,6 +1966,10 @@ Restore initial state of the simulation. (%1+Shift+T)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Could not create loading signal file: &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reading world file </source>
         <translation type="unfinished"></translation>
     </message>
@@ -2479,6 +2490,10 @@ Color %1: %2 %3 %4</source>
     </message>
     <message>
         <source>disconnected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: Forced termination (because process didn&apos;t terminate itself after 1 second).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3054,6 +3069,14 @@ and show the new robot window)</source>
     </message>
     <message>
         <source>could not open file: &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open theme file: &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open stylesheet file: &apos;%1&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4115,6 +4138,10 @@ and show the new robot window)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Could not open file for editing: &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The &apos;%1&apos; field of the robot has been changed to &quot;&lt;generic&gt;&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4753,6 +4780,10 @@ a larger node.</source>
 </context>
 <context>
     <name>WbNewWorldWizard</name>
+    <message>
+        <source>Could not create world file: &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Please specify a world name.</source>
         <translation type="unfinished"></translation>
@@ -5420,6 +5451,24 @@ https://cyberbotics.com/doc/guide/telemetry</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Webots (default)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blender</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selects the mouse navigation scheme used in the 3D view.
+  - Webots (default): left = orbit, right = pan, middle = zoom + rotate, wheel = zoom.
+  - Blender: middle = orbit, Shift+middle = pan, Ctrl+middle = zoom, wheel = zoom.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Default robot window web browser:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5454,6 +5503,10 @@ screenshot of the world in .jpg format when the it is saved, shared or exported.
     </message>
     <message>
         <source>Thumbnail:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mouse mode:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5619,6 +5672,10 @@ screenshot of the world in .jpg format when the it is saved, shared or exported.
 <context>
     <name>WbProtoManager</name>
     <message>
+        <source>Please adapt your project to R2027a following these instructions: https://cyberbotics.com/doc/guide/upgrading-webots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&apos;%1&apos; must be converted because EXTERNPROTO declarations are missing.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5672,10 +5729,6 @@ screenshot of the world in .jpg format when the it is saved, shared or exported.
     </message>
     <message>
         <source>Cannot check if &apos;%1&apos; exists because category &apos;%2&apos; is unknown.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Please adapt your project to R2025a following these instructions: https://cyberbotics.com/doc/guide/upgrading-webots</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6082,6 +6135,10 @@ Do you want to continue?</source>
     <message>
         <source>Impossible to write file: &apos;%1&apos;.</source>
         <translation type="unfinished">Impossible d&apos;écrire le fichier : &apos;%1&apos;.</translation>
+    </message>
+    <message>
+        <source>Could not create temporary file: &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Conflicting declarations for &apos;%1&apos; are provided: %2 and %3, the first one will be used. To use the other instead you will need to change it manually in the world file.</source>
@@ -6692,6 +6749,10 @@ Please save the current world to get rid of this message.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>wb_supervisor_field_*_mf_*() called with index out of range.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>wb_supervisor_node_get_orientation() can exclusively be used with Pose (or derived).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6973,15 +7034,11 @@ Shouhaitez-vous le sauvegarder avant de fermer ?</translation>
         <translation type="unfinished">Fermer</translation>
     </message>
     <message>
-        <source>Welcome to Webots R2025a</source>
+        <source>Welcome to Webots %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&lt;b&gt;Thank you for using Webots R2025a.&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Find out the new features, enhancements and bug fixes of Webots R2025a in the &lt;a style=&apos;color: #5DADE2;&apos; href=&apos;https://cyberbotics.com/doc/reference/changelog-r2023&apos;&gt;changelog&lt;/a&gt;.</source>
+        <source>&lt;b&gt;Thank you for using Webots %1.&lt;/b&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6990,6 +7047,10 @@ Shouhaitez-vous le sauvegarder avant de fermer ?</translation>
     </message>
     <message>
         <source>&lt;p style=&quot;line-height:1.2&quot;&gt;Some features introduced in this version may break backward compatibility with your worlds and PROTO models. &lt;br /&gt; &lt;br /&gt; Please refer to the &lt;a style=&apos;color: #5DADE2;&apos; href=&apos;https://cyberbotics.com/doc/guide/upgrading-webots&apos;&gt;upgrade guide&lt;/a&gt;.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find out the new features, enhancements and bug fixes of Webots %1 in the &lt;a style=&apos;color: #5DADE2;&apos; href=&apos;https://cyberbotics.com/doc/reference/changelog-r%2&apos;&gt;changelog&lt;/a&gt;.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

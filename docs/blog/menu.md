@@ -15,3 +15,4 @@
 - [Webots R2023a](Webots-2023-a-release.md)
 - [Webots R2023b](Webots-2023-b-release.md)
 - [Webots R2025a](Webots-2025-a-release.md)
+- [Webots R2027a](Webots-2027-a-release.md)
