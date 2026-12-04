@@ -94,6 +94,8 @@ def setupWebots():
     """Find webots binary thanks to WEBOTS_HOME."""
     os.putenv('WEBOTS_TEST_SUITE', 'TRUE')
     os.putenv('WEBOTS_EMPTY_PROJECT_PATH', defaultProjectPath)
+    # where a test that fails saves what its cameras, range-finders and lidars measure
+    os.putenv('TEST_SUITE_DIAGNOSTICS_PATH', diagnosticsFolderPath)
 
     if sys.platform == 'win32':
         webotsFullPath = os.path.join(os.path.normpath(os.environ['WEBOTS_HOME']), 'msys64', 'ucrt64', 'bin', 'webots.exe')
@@ -286,11 +288,46 @@ def describeStuckWebots(pid, name):
     output(['screencapture', '-x', prefix + 'screen.png'])
 
 
+def keepWebotsLogs(name, outputSize):
+    """Copy the logs of Webots to the diagnostics folder if failures were reported since the output file had this size.
+
+    Otherwise, they are lost at the next launch of Webots.
+    """
+    with open(outputFilename, 'rb') as file:
+        file.seek(outputSize)
+        if b'FAILURE' not in file.read():
+            return
+    for filename in (webotsStdOutFilename, webotsStdErrFilename):
+        shutil.copyfile(filename, os.path.join(diagnosticsFolderPath, name + '_' + os.path.basename(filename)))
+
+
+def annotateFailures(groupName):
+    """On GitHub, list the failures of a group of tests in an annotation of the workflow run.
+
+    The annotations are displayed on the page of the run: the failures can be read there without searching the job log.
+    """
+    if 'GITHUB_ACTIONS' not in os.environ:
+        return
+    with open(outputFilename, errors='replace') as file:
+        lines = file.read().partition('### ' + groupName + ' test')[2].splitlines()
+    failed = [line[:200] for line in lines if line.startswith('FAILURE')]
+    if not failed:
+        return
+    message = '\n'.join(failed)
+    for character, code in (('%', '%25'), ('\r', '%0D'), ('\n', '%0A')):  # as required in a workflow command
+        message = message.replace(character, code)
+    # in a single write, so that the lines printed by the thread monitoring the output file cannot split it
+    sys.stdout.write(f'\n::error title={len(failed)} failures in the {groupName} tests on {sys.platform}::{message}\n')
+    sys.stdout.flush()
+
+
 def runGroupTest(groupName, firstSimulation, worldsCount, failures):
     global webotsHasStarted, webotsDoesNotStart
 
     if not os.path.exists(firstSimulation):
         return
+
+    outputSize = os.path.getsize(outputFilename)
 
     # clear stdout and stderr files
     open(webotsStdErrFilename, 'w').close()
@@ -415,6 +452,10 @@ def runGroupTest(groupName, firstSimulation, worldsCount, failures):
                             'Cannot get the core dump file: "%s" does not exist.' % core_dump_file
                         )
 
+    # a launch of Webots for a single world is named after this world
+    world = '' if worldsCount > 1 else '_' + os.path.splitext(os.path.basename(firstSimulation))[0]
+    keepWebotsLogs(groupName + world, outputSize)
+
 
 for file in args.worlds:
     if not os.path.exists(file):
@@ -435,6 +476,8 @@ if not args.nomake:
     executeMake()
 webotsFullPath, webotsVersion, webotsSysInfo, webotsEmptyWorldPath = setupWebots()
 resetOutputFile()
+shutil.rmtree(diagnosticsFolderPath, ignore_errors=True)
+os.makedirs(diagnosticsFolderPath, exist_ok=True)
 
 finalMessage = 'Test suite complete'
 outputMonitor = OutputMonitor()
@@ -499,6 +542,8 @@ for groupName in testGroups:
                 f.write(world + '\n')
 
         runGroupTest(groupName, worldsList[0], len(worldsList), failures)
+
+    annotateFailures(groupName)
 
     # undo changes (to avoid generating useless diffs)
     if groupName == 'cache':
