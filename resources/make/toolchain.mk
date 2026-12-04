@@ -117,28 +117,22 @@ endif
 
 TARGETS += $(MAIN_TARGET) $(EXTRA_TARGETS) $(WREN_TARGET)
 
-# goal
+# goal: "all" and the main target build the release goal, as does a bare "make";
+# otherwise the first supported goal wins, so that "make clean release" builds in build/release.
 SUPPORTED_TARGETS = all release debug profile
-ifeq ($(MAKECMDGOALS),)
+ifneq ($(filter all,$(MAKECMDGOALS)),)
  GOAL = release
- GOAL_EMCC = emcc
-else
- ifdef MAIN_TARGET
-  ifeq ($(MAKECMDGOALS),$(MAIN_TARGET))
-   GOAL_TMP = true
-  endif
- endif
- ifeq ($(MAKECMDGOALS),all)
-  GOAL_TMP = true
- endif
+else ifneq ($(and $(MAIN_TARGET),$(filter $(MAIN_TARGET),$(MAKECMDGOALS))),)
+ GOAL = release
+else ifneq ($(filter $(SUPPORTED_TARGETS),$(MAKECMDGOALS)),)
+ GOAL = $(firstword $(filter $(SUPPORTED_TARGETS),$(MAKECMDGOALS)))
+else ifeq ($(MAKECMDGOALS),)
+ GOAL = release
+endif
 
- ifdef GOAL_TMP
-   GOAL = release
- else
-  ifneq ($(filter $(SUPPORTED_TARGETS),$(MAKECMDGOALS)),)
-   GOAL = $(MAKECMDGOALS)
-  endif
- endif
+# the web renderer objects are built with emcc in their own directory, whatever the goal
+ifdef WREN
+ GOAL_EMCC = emcc
 endif
 
 # build directory
@@ -146,16 +140,22 @@ BUILD_DIR = build
 BUILD_GOAL_DIR = $(BUILD_DIR)/$(GOAL)
 BUILD_GOAL_DIR_EMCC = $(BUILD_DIR)/$(GOAL_EMCC)
 
+BUILD_DIRECTORIES =
 ifdef GOAL
-ifdef FAT_BINARY
- $(shell mkdir $(BUILD_DIR) $(BUILD_GOAL_DIR) $(BUILD_GOAL_DIR)/x86_64 $(BUILD_GOAL_DIR)/arm64 2> /dev/null)
-else
- $(shell mkdir $(BUILD_DIR) $(BUILD_GOAL_DIR) 2> /dev/null)
+ BUILD_DIRECTORIES += $(BUILD_DIR) $(BUILD_GOAL_DIR)
+ ifdef FAT_BINARY
+  BUILD_DIRECTORIES += $(BUILD_GOAL_DIR)/x86_64 $(BUILD_GOAL_DIR)/arm64
+ endif
+ ifdef GOAL_EMCC
+  BUILD_DIRECTORIES += $(BUILD_GOAL_DIR_EMCC)
+ endif
 endif
-endif
+BUILD_DIRECTORIES := $(sort $(BUILD_DIRECTORIES))
 
-ifdef GOAL_EMCC
- $(shell mkdir $(BUILD_DIR) $(BUILD_GOAL_DIR_EMCC) 2> /dev/null)
+# Makefiles with their own rules writing into these directories rely on them existing once
+# this file is read; the rules in rules.mk also create them again after a "clean" goal.
+ifneq ($(BUILD_DIRECTORIES),)
+ $(shell mkdir -p $(BUILD_DIRECTORIES) 2> /dev/null)
 endif
 
 # files to remove
