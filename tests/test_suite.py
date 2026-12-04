@@ -216,11 +216,14 @@ def generateWorldsList(groupName):
             #       on non-mac operating systems
             # billboard test not working in macos GitHub Action environment
             # billboard and robot window not working on windows GitHub Action environment.
+            # camera revert test requires a camera image to be identical, byte for byte, before and after a world reload:
+            #       the software OpenGL renderer of the macos GitHub Action environment does not render the same image twice
             if (not filename.endswith('_temp.wbt') and
                     not ('GITHUB_ACTIONS' in os.environ and (
                         filename.endswith('speaker.wbt') or
                         filename.endswith('local_proto_with_texture.wbt') or
                         (filename.endswith('billboard.wbt') and sys.platform == 'darwin') or
+                        (filename.endswith('camera_revert.wbt') and sys.platform == 'darwin') or
                         (filename.endswith('billboard.wbt') and sys.platform == 'win32') or
                         (filename.endswith('robot_window_html.wbt') and sys.platform == 'linux') or
                         (filename.endswith('robot_window_html.wbt') and sys.platform == 'win32')
