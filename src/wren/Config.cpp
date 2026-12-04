@@ -33,10 +33,6 @@
 #include <glad/glad.h>
 #endif
 
-#include <cstdio>
-#include <cstdlib>
-#include <string>
-
 namespace wren {
   namespace config {
 
@@ -203,15 +199,7 @@ namespace wren {
     }
 
     bool requiresFlushAfterDraw() {
-      static const bool noFlush = diagnostic("noflush");  // TEMPORARY
-      return cRequiresFlushAfterDraw && !noFlush;
-    }
-
-    // TEMPORARY (investigation of the macOS test suite)
-    bool diagnostic(const char *variant) {
-      const char *value = getenv("WREN_GL_DIAGNOSTIC");
-      const std::string variants = std::string(",") + (value ? value : "") + ",";
-      return variants.find(std::string(",") + variant + ",") != std::string::npos;
+      return cRequiresFlushAfterDraw;
     }
 
     bool requiresDepthBufferDistortion() {
@@ -287,11 +275,6 @@ void wr_config_set_bounding_volume_program(WrShaderProgram *program) {
 
 void wr_config_set_requires_flush_after_draw(bool require) {
   wren::config::setRequiresFlushAfterDraw(require);
-  // TEMPORARY (investigation of the macOS test suite): the OpenGL context in use and whether a virtual machine was detected
-  const char *variants = getenv("WREN_GL_DIAGNOSTIC");
-  if (variants)
-    fprintf(stderr, "WREN_GL_DIAGNOSTIC=%s: flush after draw: %d, renderer: %s, version: %s\n", variants, require,
-            reinterpret_cast<const char *>(glGetString(GL_RENDERER)), reinterpret_cast<const char *>(glGetString(GL_VERSION)));
 }
 
 void wr_config_set_requires_depth_buffer_distortion(bool require) {

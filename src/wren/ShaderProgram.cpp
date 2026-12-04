@@ -14,7 +14,6 @@
 
 #include "ShaderProgram.hpp"
 
-#include "Config.hpp"
 #include "ContainerUtils.hpp"
 #include "Debug.hpp"
 #include "GlState.hpp"
@@ -109,19 +108,6 @@ namespace wren {
 
 #ifdef __EMSCRIPTEN__
     shaderCode.replace(0, 17, "#version 300 es");
-#else
-    // TEMPORARY (investigation of the macOS test suite): clip the primitives with user clip planes lying slightly inside
-    // ("clipin") or outside ("clipout") the sides of the view volume, so that the renderer does not receive primitives
-    // extending (far) beyond the viewport
-    const bool clipIn = config::diagnostic("clipin");
-    const size_t mainFunction = shaderCode.find("void main()");
-    if (type == GL_VERTEX_SHADER && (clipIn || config::diagnostic("clipout")) && mainFunction != std::string::npos) {
-      shaderCode.replace(mainFunction, 11, "void wrenMain()");
-      shaderCode += std::string("\nvoid main() {\n  wrenMain();\n  float clipW = ") + (clipIn ? "0.9999" : "1.05") +
-                    " * gl_Position.w;\n"
-                    "  gl_ClipDistance[0] = clipW + gl_Position.x;\n  gl_ClipDistance[1] = clipW - gl_Position.x;\n"
-                    "  gl_ClipDistance[2] = clipW + gl_Position.y;\n  gl_ClipDistance[3] = clipW - gl_Position.y;\n}\n";
-    }
 #endif
 
     const char *cString = shaderCode.c_str();

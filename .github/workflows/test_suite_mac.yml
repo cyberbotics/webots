@@ -99,26 +99,7 @@ jobs:
         export TESTS_HOME=$PWD # required by cache group in the test suite
         export WEBOTS_HOME_PATH=$PWD # required for tests to find Makefile.include
         export BRANCH_HASH=$(git log -1 --format='%H')
-        # TEMPORARY: instead of the whole test suite ("python tests/test_suite.py"), a few worlds are run with several
-        # variants of the rendering, to find out why triangles are missing in the images rendered on this runner.
-        echo "::notice title=macOS runner::$(sysctl kern.hv_vmm_present hw.model | tr '\n' ' ')"
-        WORLDS=""
-        for WORLD in api/worlds/supervisor_node_set_visibility api/worlds/pen api/worlds/led api/worlds/camera_color_focus \
-                     api/worlds/lidar_vs_range_finder api/worlds/camera_image_update api/worlds/supervisor_export_image \
-                     cache/worlds/basenode_with_texture protos/worlds/proto_nested_fixed protos/worlds/proto_nested \
-                     protos/worlds/proto_nested_internal_1 rendering/worlds/cadshape_node \
-                     rendering/worlds/relative_asset_resolution rendering/worlds/normals rendering/worlds/vertex_merging; do
-          WORLDS="$WORLDS tests/$WORLD.wbt"
-        done
-        NOMAKE=""
-        for VARIANT in default clipin clipout finish noflush nocull nodepth nomerge; do
-          WREN_GL_DIAGNOSTIC=$VARIANT python tests/test_suite.py $NOMAKE $WORLDS || true
-          NOMAKE="--nomake"
-          mkdir -p tests/variants/$VARIANT
-          mv tests/diagnostics tests/output.txt tests/webots_stdout.txt tests/webots_stderr.txt tests/variants/$VARIANT/ || true
-          sleep 5
-        done
-        exit 1  # the test suite was not run, and the results of the variants are only uploaded on failure
+        python tests/test_suite.py
     - uses: actions/upload-artifact@v7
       if: failure()
       with:
@@ -128,7 +109,6 @@ jobs:
           tests/webots_stdout.txt
           tests/webots_stderr.txt
           tests/diagnostics/
-          tests/variants/
   delete-artifacts:
     needs: [build, test-suite]
     # not if the build job was skipped: there is no artifact then, and listing the artifacts of a run that has just

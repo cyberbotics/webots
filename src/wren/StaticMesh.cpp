@@ -1705,10 +1705,7 @@ namespace wren {
     bind();
 
     glDrawElements(drawingMode, mCacheData->mIndexCount, GL_UNSIGNED_INT, NULL);
-    static const bool finish = config::diagnostic("finish");  // TEMPORARY
-    if (finish)
-      glFinish();
-    else if (config::requiresFlushAfterDraw())
+    if (config::requiresFlushAfterDraw())
       glFlush();
   }
 
@@ -1845,9 +1842,7 @@ namespace wren {
   // from its creation on.
   void StaticMesh::setup() {
     mUnmergedVertexCount = mCoords.size();
-    static const bool noMerge = config::diagnostic("nomerge");  // TEMPORARY
-    if (!noMerge)
-      mergeIdenticalVertices();
+    mergeIdenticalVertices();
     Mesh::setup();
   }
 

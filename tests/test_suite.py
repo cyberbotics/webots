@@ -306,36 +306,19 @@ def annotateFailures(groupName):
 
     The annotations are displayed on the page of the run: the failures can be read there without searching the job log.
     """
-    if 'GITHUB_ACTIONS' not in os.environ or 'WREN_GL_DIAGNOSTIC' in os.environ:  # TEMPORARY: see annotateVariant
+    if 'GITHUB_ACTIONS' not in os.environ:
         return
     with open(outputFilename, errors='replace') as file:
         lines = file.read().partition('### ' + groupName + ' test')[2].splitlines()
     failed = [line[:200] for line in lines if line.startswith('FAILURE')]
     if not failed:
         return
-    annotate('error', f'{len(failed)} failures in the {groupName} tests on {sys.platform}', '\n'.join(failed))
-
-
-def annotate(level, title, message):
-    """Add an annotation to the workflow run on GitHub."""
+    message = '\n'.join(failed)
     for character, code in (('%', '%25'), ('\r', '%0D'), ('\n', '%0A')):  # as required in a workflow command
         message = message.replace(character, code)
     # in a single write, so that the lines printed by the thread monitoring the output file cannot split it
-    sys.stdout.write(f'\n::{level} title={title}::{message}\n')
+    sys.stdout.write(f'\n::error title={len(failed)} failures in the {groupName} tests on {sys.platform}::{message}\n')
     sys.stdout.flush()
-
-
-def annotateVariant():
-    """TEMPORARY: summarize in a single annotation a run with the rendering variant named in WREN_GL_DIAGNOSTIC."""
-    variant = os.environ.get('WREN_GL_DIAGNOSTIC')
-    if 'GITHUB_ACTIONS' not in os.environ or not variant:
-        return
-    with open(outputFilename, errors='replace') as file:
-        lines = file.read().splitlines()
-    failed = [line[:160] for line in lines if line.startswith('FAILURE')]
-    passed = [line[4:] for line in lines if line.startswith('OK: ')]
-    annotate('error' if failed else 'notice', f'variant {variant}: {len(failed)} failures, {len(passed)} OK',
-             '\n'.join(failed + ['OK: ' + ' '.join(passed)]))
 
 
 def runGroupTest(groupName, firstSimulation, worldsCount, failures):
@@ -580,7 +563,5 @@ if outputMonitor.command.isRunning():
 with open(outputFilename, 'r') as file:
     content = file.read()
     failures += content.count('FAILURE')
-
-annotateVariant()  # TEMPORARY
 
 sys.exit(failures)

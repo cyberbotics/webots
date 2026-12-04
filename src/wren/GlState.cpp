@@ -15,7 +15,6 @@
 #include "GlState.hpp"
 
 #include "Cache.hpp"
-#include "Config.hpp"
 #include "Debug.hpp"
 #include "GlslLayout.hpp"
 #include "UniformBuffer.hpp"
@@ -164,10 +163,6 @@ namespace wren {
       glstate::setPolygonMode(GL_FILL);
 #ifndef __EMSCRIPTEN__
       glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);  // for proper interpolation across cubemap faces
-      // TEMPORARY (investigation of the macOS test suite): the clip distances set in ShaderProgram::compileShader()
-      if (config::diagnostic("clipin") || config::diagnostic("clipout"))
-        for (int i = 0; i < 4; ++i)
-          glEnable(GL_CLIP_DISTANCE0 + i);
 #endif
 
       checkError();
@@ -206,9 +201,6 @@ namespace wren {
     }
 
     void setDepthTest(bool enable) {
-      static const bool noDepthTest = config::diagnostic("nodepth");  // TEMPORARY
-      if (noDepthTest)
-        enable = false;
       if (cDepthTest != enable) {
         cDepthTest = enable;
         if (enable)
@@ -297,9 +289,6 @@ namespace wren {
     }
 
     void setCullFace(bool enable) {
-      static const bool noCullFace = config::diagnostic("nocull");  // TEMPORARY
-      if (noCullFace)
-        enable = false;
       if (cCullFace != enable) {
         cCullFace = enable;
         if (enable)
