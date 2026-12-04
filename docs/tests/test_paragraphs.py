@@ -7,6 +7,22 @@ import unittest
 from books import Books, without_code_blocks
 
 
+def without_headers(markdown):
+    """Remove Markdown headings."""
+    return re.sub(r'^ {0,3}#.*', '', markdown, flags=re.M)
+
+
+class TestHeaders(unittest.TestCase):
+    """Unit test of Markdown heading removal."""
+
+    def test_indented_and_consecutive_headers(self):
+        markdown = '# Title\n ## One\n  ## Two\n   ## Three\nParagraph.\n'
+        self.assertEqual(without_headers(markdown), '\n\n\n\nParagraph.\n')
+
+    def test_indented_code_is_not_a_header(self):
+        self.assertEqual(without_headers('    # Code\n'), '    # Code\n')
+
+
 class TestParagraphs(unittest.TestCase):
     """Unit test of the Markdown lists."""
 
@@ -40,8 +56,7 @@ class TestParagraphs(unittest.TestCase):
                 content = re.sub(r'%tab-component.+?(?=%end)%end', '\n', content, flags=re.S)
                 content = re.sub(r'%robot.*\n', '\n', content, flags=re.S)
                 # - Headers.
-                content = re.sub(r'^#.*', '\n', content)
-                content = re.sub(r'\n#.*', '\n', content)
+                content = without_headers(content)
                 # - Items.
                 content = re.sub(r'\n\s*-.+?(?=\n\n)', '\n', content, flags=re.S)
                 content = re.sub(r'\n\s*-.+?(?=\n$)', '\n', content, flags=re.S)
