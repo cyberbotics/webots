@@ -117,6 +117,10 @@ namespace wren {
     const char *version();
     const char *glslVersion();
 
+    // Whether the vertex shaders have to clip the primitives on the sides of the view volume, because the OpenGL renderer
+    // does not clip them correctly, see ShaderProgram::addUserClipPlanes()
+    bool requiresUserClipPlanes();
+
     // This function returns different values for each GPU vendor:
     //  - NVIDIA: returns the total memory.
     //  - AMD: returns the free memory.
