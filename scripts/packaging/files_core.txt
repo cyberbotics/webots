@@ -280,6 +280,11 @@ resources/wren/textures/*.png
 resources/Makefile.include
 resources/Makefile.java.include
 resources/Makefile.os.include
+resources/make/
+resources/make/os.mk
+resources/make/rules.mk
+resources/make/sdk.mk
+resources/make/toolchain.mk
 resources/qt_warning_filters.conf
 resources/stylesheet.linux.qss [linux]
 resources/stylesheet.macos.qss [mac]

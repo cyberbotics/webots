@@ -103,39 +103,23 @@ add_library(${CONTROLLER_LIBRARY_NAME} SHARED ${CONTROLLER_SOURCES} ${CONTROLLER
     $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include/webots/controller/c>
 )
-# Find libraries on Windows (using MSYS2)
-if (WIN32)
-    # Directly use MSYSTEM_PREFIX for library paths
-    set(winsock_LIBRARY_PATH "$ENV{MSYSTEM_PREFIX}/lib/libws2_32.a")
-
-    # Check if winsock library exists and link it
-    if (EXISTS ${winsock_LIBRARY_PATH})
-        message(STATUS "winsock library found: ${winsock_LIBRARY_PATH}")
-    else()
-        message(FATAL_ERROR "winsock library not found at ${winsock_LIBRARY_PATH}. Please ensure it is installed in your MSYS2 environment.")
-    endif()
-
-    # Link libraries if found
-    target_link_libraries(Controller
-        PRIVATE
-        ${winsock_LIBRARY_PATH}
-    )
+if(WIN32)
+  set_target_properties(${CONTROLLER_LIBRARY_NAME} PROPERTIES PREFIX "")
+  if(MINGW)
+    set_target_properties(${CONTROLLER_LIBRARY_NAME} PROPERTIES IMPORT_PREFIX "lib")
+  endif()
+  target_link_libraries(${CONTROLLER_LIBRARY_NAME} PRIVATE ws2_32)
+else()
+  find_package(Threads REQUIRED)
+  target_link_libraries(${CONTROLLER_LIBRARY_NAME}
+    PRIVATE
+      m
+      ${CMAKE_DL_LIBS}
+      Threads::Threads
+  )
 endif()
 
 target_compile_definitions(${CONTROLLER_LIBRARY_NAME}
   PUBLIC
     "LIBCONTROLLER_VERSION=\"${WEBOTS_VERSION}\""
 )
-# Link necessary libraries to the controller
-target_link_libraries(${CONTROLLER_LIBRARY_NAME}
-  PUBLIC
-  #    glad
-  #   ${Freetype_LIBRARIES}
-)
-
-# Set properties for the library (adjust as needed)
-#set_target_properties(${CONTROLLER_LIBRARY_NAME} PROPERTIES
-#  VERSION 0.1
-#  SOVERSION 0
-#  PUBLIC_HEADER "${CONTROLLER_HEADERS}"
-#)

@@ -26,6 +26,24 @@ WEBOTS_CONTROLLER_C_INCLUDE_PATH ?= $(WEBOTS_HOME)/include/controller/c
 WEBOTS_CONTROLLER_CPP_INCLUDE_PATH ?= $(WEBOTS_HOME)/include/controller/cpp
 WEBOTS_ODE_INCLUDE_PATH ?= $(WEBOTS_HOME)/include
 
+# Only consult pkg-config on Linux when WEBOTS_HOME does not carry an in-tree
+# controller/ODE build (packaged install) or when a build-tree override path is
+# active, so a system-installed Webots never hijacks a local Make checkout.
+WEBOTS_USE_CONTROLLER_PKG_CONFIG := false
+WEBOTS_USE_ODE_PKG_CONFIG := false
+ifeq ($(OSTYPE),linux)
+ ifeq ($(wildcard $(WEBOTS_HOME)/lib/controller/libController.so),)
+  WEBOTS_USE_CONTROLLER_PKG_CONFIG := true
+ else ifneq ($(WEBOTS_CONTROLLER_LIB_PATH),$(WEBOTS_HOME)/lib/controller)
+  WEBOTS_USE_CONTROLLER_PKG_CONFIG := true
+ endif
+ ifeq ($(wildcard $(WEBOTS_HOME)/lib/webots/libode.so),)
+  WEBOTS_USE_ODE_PKG_CONFIG := true
+ else ifneq ($(WEBOTS_LIB_PATH),$(WEBOTS_HOME)/lib/webots)
+  WEBOTS_USE_ODE_PKG_CONFIG := true
+ endif
+endif
+
 ifeq ($(GOAL),debug)
  WBCFLAGS += -ggdb
 endif
@@ -80,7 +98,7 @@ ifdef USE_CXX
  endif
  ifndef EXCLUDE_CONTROLLERS
   ifeq ($(OSTYPE),linux)
-   ifeq ($(call webots_pkg_config_exists,webots-controller),true)
+   ifeq ($(WEBOTS_USE_CONTROLLER_PKG_CONFIG)-$(call webots_pkg_config_exists,webots-controller),true-true)
     INCLUDE += $(call webots_pkg_config_cflags,webots-controller)
     DYNAMIC_LIBRARIES += $(call webots_pkg_config_libs,webots-controller)
    else
@@ -89,7 +107,7 @@ ifdef USE_CXX
    endif
    ifdef USE_C_API
    else
-    ifeq ($(call webots_pkg_config_exists,webots-cpp-controller),true)
+    ifeq ($(WEBOTS_USE_CONTROLLER_PKG_CONFIG)-$(call webots_pkg_config_exists,webots-cpp-controller),true-true)
      INCLUDE += $(call webots_pkg_config_cflags,webots-cpp-controller)
      DYNAMIC_LIBRARIES += $(call webots_pkg_config_libs,webots-cpp-controller)
     else
@@ -130,7 +148,7 @@ else
  endif
  ifndef EXCLUDE_CONTROLLERS
   ifeq ($(OSTYPE),linux)
-   ifeq ($(call webots_pkg_config_exists,webots-controller),true)
+   ifeq ($(WEBOTS_USE_CONTROLLER_PKG_CONFIG)-$(call webots_pkg_config_exists,webots-controller),true-true)
     INCLUDE += $(call webots_pkg_config_cflags,webots-controller)
     DYNAMIC_LIBRARIES += $(call webots_pkg_config_libs,webots-controller)
    else
@@ -188,7 +206,7 @@ endif
 
 ifdef USE_ODE
  ifeq ($(OSTYPE),linux)
-  ifeq ($(call webots_pkg_config_exists,webots-ode),true)
+  ifeq ($(WEBOTS_USE_ODE_PKG_CONFIG)-$(call webots_pkg_config_exists,webots-ode),true-true)
    INCLUDE += $(call webots_pkg_config_cflags,webots-ode)
    DYNAMIC_LIBRARIES += $(call webots_pkg_config_libs,webots-ode)
   else

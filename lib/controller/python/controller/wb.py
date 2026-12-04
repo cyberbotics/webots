@@ -18,6 +18,11 @@ import sys
 
 
 def _linux_controller_library_path(name):
+    env_lib_path = os.environ.get('WEBOTS_CONTROLLER_LIB_PATH')
+    if env_lib_path:
+        env_path = os.path.abspath(os.path.join(env_lib_path, name))
+        if os.path.isfile(env_path):
+            return env_path
     sdk_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', name))
     if os.path.isfile(sdk_path):
         return sdk_path

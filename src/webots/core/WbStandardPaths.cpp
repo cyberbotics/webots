@@ -54,54 +54,39 @@ const QString &WbStandardPaths::webotsHomePath() {
   const int depth = 3;
 #endif
   if (path.isEmpty()) {
-    const QString envHome = QProcessEnvironment::systemEnvironment().value("WEBOTS_HOME");
-    if (!envHome.isEmpty()) {
-      QString candidate = QDir::cleanPath(envHome);
-#ifdef __APPLE__
-      const QString resourcesDir = candidate + "/Contents/Resources";
-#else
-      const QString resourcesDir = candidate + "/resources";
-#endif
-      if (QDir(resourcesDir).exists()) {
-        if (!candidate.endsWith('/'))
-          candidate += '/';
-        path = candidate;
-        return path;
-      }
-    }
-
     QString exePath;
 
-// Get absolute path to executable
+    // Get absolute path to executable
 #ifdef _WIN32
     wchar_t winPath[MAX_PATH];
-    if (GetModuleFileNameW(NULL, winPath, MAX_PATH)) {
+    if (GetModuleFileNameW(NULL, winPath, MAX_PATH))
       exePath = QDir::cleanPath(QString::fromWCharArray(winPath));
-    }
 #elif defined(__linux__)
     char linuxPath[PATH_MAX];
-    ssize_t count = readlink("/proc/self/exe", linuxPath, PATH_MAX);
-    if (count != -1) {
+    const ssize_t count = readlink("/proc/self/exe", linuxPath, sizeof(linuxPath) - 1);
+    if (count > 0) {
       linuxPath[count] = '\0';
       exePath = QFileInfo(linuxPath).absoluteFilePath();
     }
 #elif defined(__APPLE__)
     char macPath[PATH_MAX];
     uint32_t size = sizeof(macPath);
-    if (_NSGetExecutablePath(macPath, &size) == 0) {
+    if (_NSGetExecutablePath(macPath, &size) == 0)
       exePath = QFileInfo(macPath).absoluteFilePath();
-    }
 #endif
 
-    if (exePath.isEmpty() && QCoreApplication::instance()) {
+    if (exePath.isEmpty() && QCoreApplication::instance())
       exePath = QCoreApplication::applicationFilePath();
-    }
 
     QFileInfo exeInfo(exePath);
     QString currentPath = exeInfo.absolutePath();
-
     QDir dir(currentPath);
 
+#ifdef __APPLE__
+    const QDir bundleHome(dir.filePath("../.."));
+    if (bundleHome.exists("Contents/Resources"))
+      path = bundleHome.absolutePath() + "/";
+#else
     // Check for a CMake installation relative to the executable.
 #ifdef WEBOTS_PACKAGE_HOME_DIR
     const QDir packageHome(dir.filePath(WEBOTS_PACKAGE_HOME_DIR));
@@ -110,8 +95,10 @@ const QString &WbStandardPaths::webotsHomePath() {
 #endif
     if (packageHome.exists("resources"))
       path = packageHome.absolutePath() + "/";
+#endif
+
     if (path.isEmpty()) {
-      // Fall back to a source tree if we're in a build directory
+      // Fall back to a source tree if running from an in-repo build directory or traditional layout.
       QDir probe(dir);
       for (int i = 0; i < 5; ++i) {
         if (probe.exists("resources") && probe.exists("projects")) {
@@ -122,6 +109,26 @@ const QString &WbStandardPaths::webotsHomePath() {
           break;
       }
     }
+
+    if (path.isEmpty()) {
+      // Allow WEBOTS_HOME as a fallback (e.g., detached out-of-tree build directories).
+      const QString envHome = QProcessEnvironment::systemEnvironment().value("WEBOTS_HOME");
+      if (!envHome.isEmpty()) {
+        QString candidate = QDir::cleanPath(envHome);
+#ifdef __APPLE__
+        const QString resourcesDir = candidate + "/Contents/Resources";
+#else
+        const QString resourcesDir = candidate + "/resources";
+#endif
+        if (QDir(resourcesDir).exists()) {
+          if (!candidate.endsWith('/'))
+            candidate += '/';
+          path = candidate;
+          return path;
+        }
+      }
+    }
+
     // Fall back to standard path calculation
     if (path.isEmpty()) {
       for (int i = 0; i < depth; i++) {
@@ -159,9 +166,9 @@ const QString &WbStandardPaths::controllerLibPath() {
 #elif defined(_WIN32)
     QDir packagePrefix(webotsHomePath());
     if (packagePrefix.cdUp() && packagePrefix.cdUp()) {
-      const QString packageLibraryPath = packagePrefix.filePath("bin");
-      if (QDir(packageLibraryPath).exists())
-        return QDir::cleanPath(packageLibraryPath) + "/";
+      const QDir packageLibraryDir(packagePrefix.filePath("bin"));
+      if (packageLibraryDir.exists("Controller.dll") || packageLibraryDir.exists("libController.dll"))
+        return packageLibraryDir.absolutePath() + "/";
     }
 #endif
     return webotsHomePath() + cMacOsContents + "lib/controller/";

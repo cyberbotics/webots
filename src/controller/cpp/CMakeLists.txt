@@ -66,9 +66,9 @@ target_link_libraries(${CONTROLLER_CPP_LIBRARY_NAME}
   Controller
 )
 
-# Set properties for the library (adjust as needed)
-#set_target_properties(${CONTROLLER_CPP_LIBRARY_NAME} PROPERTIES
-#  VERSION 0.1
-#  SOVERSION 0
-#  PUBLIC_HEADER "${CONTROLLER_CPP_HEADERS}" # No need for PUBLIC_HEADER with C++
-#)
+if(WIN32)
+  set_target_properties(${CONTROLLER_CPP_LIBRARY_NAME} PROPERTIES PREFIX "")
+  if(MINGW)
+    set_target_properties(${CONTROLLER_CPP_LIBRARY_NAME} PROPERTIES IMPORT_PREFIX "lib")
+  endif()
+endif()

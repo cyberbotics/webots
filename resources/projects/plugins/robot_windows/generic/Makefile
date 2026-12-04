@@ -27,7 +27,11 @@ WEBOTS_HOME_PATH?=$(subst $(space),\ ,$(strip $(subst \,/,$(WEBOTS_HOME))))
 include $(WEBOTS_HOME_PATH)/resources/Makefile.os.include
 
 ifeq ($(OSTYPE),linux)
- LIBRARIES += -Wl,-rpath,'$$ORIGIN'/../../../../../lib/controller
+ ifdef WEBOTS_GENERIC_WINDOW_RPATH_REL
+  LIBRARIES += -Wl,-rpath,'$$ORIGIN'/$(WEBOTS_GENERIC_WINDOW_RPATH_REL)
+ else
+  LIBRARIES += -Wl,-rpath,'$$ORIGIN'/../../../../../lib/controller
+ endif
 endif
 
 include $(WEBOTS_HOME_PATH)/resources/Makefile.include

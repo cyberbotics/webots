@@ -15,7 +15,11 @@ set "PKG_CONFIG_PATH=%WEBOTS_DEV_PKG_CONFIG_PATH%;%PKG_CONFIG_PATH%"
 set "PATH=@WEBOTS_DEV_CMD_PATH@;%PATH%"
 
 if "%~1"=="" goto launch_webots
+set "WEBOTS_FIRST_ARG=%~1"
+if "%WEBOTS_FIRST_ARG:~0,1%"=="-" goto launch_webots_with_args
 if exist "%~1" goto launch_webots_with_args
+where "%~1" >nul 2>nul
+if errorlevel 1 goto launch_webots_with_args
 goto run_command
 
 :launch_webots

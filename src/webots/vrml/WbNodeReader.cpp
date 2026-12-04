@@ -49,28 +49,21 @@ WbNode *WbNodeReader::createNode(const QString &modelName, WbTokenizer *tokenize
                                  const QString &fileName) {
   if (mMode == NORMAL) {
     WbNodeFactory *factory = WbNodeFactory::instance();
-    if (!factory) {
+    if (!factory)
       return NULL;
-    }
-    QString compatibleName = WbNodeModel::compatibleNodeName(modelName);
-    WbNode *node = factory->createNode(compatibleName, tokenizer);
-    return node;
+    return factory->createNode(WbNodeModel::compatibleNodeName(modelName), tokenizer);
   }
 
-  if (modelName == "Transform") {
-    bool isPose = WbVrmlNodeUtilities::transformBackwardCompatibility(tokenizer);
-    return isPose ? new WbNode("Pose", worldPath, tokenizer) : new WbNode("Transform", worldPath, tokenizer);
-  } else {
-    if (WbNodeModel::findModel(modelName)) {
-      WbNode *node = new WbNode(modelName, worldPath, tokenizer);
-      return node;
-    }
+  if (modelName == "Transform")
+    return WbVrmlNodeUtilities::transformBackwardCompatibility(tokenizer) ? new WbNode("Pose", worldPath, tokenizer) :
+                                                                            new WbNode("Transform", worldPath, tokenizer);
+  else {
+    if (WbNodeModel::findModel(modelName))
+      return new WbNode(modelName, worldPath, tokenizer);
   }
   WbProtoModel *const proto = WbProtoManager::instance()->findModel(modelName, worldPath, fileName);
-  if (proto) {
-    WbNode *node = WbNode::createProtoInstance(proto, tokenizer, worldPath);
-    return node;
-  }
+  if (proto)
+    return WbNode::createProtoInstance(proto, tokenizer, worldPath);
 
   if (tokenizer)
     tokenizer->reportError(QObject::tr("Skipped unknown '%1' node or PROTO").arg(modelName));

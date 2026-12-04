@@ -110,7 +110,12 @@ else ifneq ($(filter $(SUPPORTED_TARGETS),$(MAKECMDGOALS)),)
  GOAL = $(firstword $(filter $(SUPPORTED_TARGETS),$(MAKECMDGOALS)))
 else ifeq ($(MAKECMDGOALS),)
  GOAL = release
- GOAL_EMCC = emcc
+endif
+
+ifdef WREN
+ ifdef GOAL
+  GOAL_EMCC = emcc
+ endif
 endif
 
 BUILD_DIR = build

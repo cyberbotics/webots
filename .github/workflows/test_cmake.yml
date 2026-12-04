@@ -24,16 +24,35 @@ jobs:
           sudo apt-get install -y cmake ninja-build pkg-config \
             qt6-base-dev qt6-declarative-dev qt6-websockets-dev \
             libassimp-dev libcups2-dev libfreetype-dev libgl-dev libglm-dev libglu1-mesa-dev \
-            libois-dev libopenal-dev libopenvr-dev libpopt-dev libstb-dev
+            libois-dev libopenal-dev libpopt-dev libstb-dev
       - name: Configure, build, and install
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DWEBOTS_BUILD_JAVA=OFF
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 4 --target webots webots_controller_sdk
           cmake --install build --prefix "$PWD/stage"
       - name: Check the staged installation
         run: |
+          set -eu
           QT_QPA_PLATFORM=offscreen stage/bin/webots --version
-          test -f stage/share/webots/projects/samples/tutorials/controllers/epuck_go_forward/epuck_go_forward.c
+          test -f stage/share/webots/resources/projects/plugins/physics/physics.o
+          test ! -e stage/bin/libpico.so
+          # Verify a copied sample controller and physics plugin build against the staged SDK
+          PC_DIR="$(dirname "$(find "$PWD/stage" -name webots-controller.pc | head -n 1)")"
+          WORK="$(mktemp -d)"
+          mkdir -p "$WORK/controllers" "$WORK/plugins/physics"
+          cp -r stage/share/webots/projects/samples/tutorials/controllers/epuck_go_forward "$WORK/controllers/"
+          make -C "$WORK/controllers/epuck_go_forward" \
+            WEBOTS_HOME="$PWD/stage/share/webots" \
+            PKG_CONFIG_PATH="$PC_DIR" \
+            clean release
+          test -x "$WORK/controllers/epuck_go_forward/epuck_go_forward"
+          cp -r stage/share/webots/projects/samples/howto/physics/plugins/physics/flying_mybot "$WORK/plugins/physics/"
+          make -C "$WORK/plugins/physics/flying_mybot" \
+            WEBOTS_HOME="$PWD/stage/share/webots" \
+            PKG_CONFIG_PATH="$PC_DIR" \
+            clean release
+          test -f "$WORK/plugins/physics/flying_mybot/libflying_mybot.so"
+          rm -rf "$WORK"
 
   windows:
     name: CMake (Windows UCRT64)
@@ -56,14 +75,17 @@ jobs:
       - name: Configure, build, and install
         run: |
           set -e
-          export MSYSTEM_PREFIX="$(cygpath -am /ucrt64)"
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DWEBOTS_BUILD_JAVA=OFF
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
           cmake --build build --parallel 4 --target webots webots_controller_sdk
           cmake --install build --prefix "$(cygpath -am stage)"
       - name: Check the staged installation
         run: |
           set -e
           test -f stage/bin/webots.exe
-          test -f stage/bin/libController.dll
+          test -f stage/bin/Controller.dll
+          test -f stage/bin/CppController.dll
+          test -f stage/bin/ode.dll
+          test -f stage/share/webots/resources/projects/plugins/physics/physics.o
           test -f stage/share/webots/projects/samples/tutorials/controllers/epuck_go_forward/epuck_go_forward.c
+          QT_QPA_PLATFORM=offscreen timeout 30 stage/bin/webots.exe --version

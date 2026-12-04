@@ -116,11 +116,17 @@ ifeq ($(OSTYPE),windows)
 endif
 
 ifeq ($(OSTYPE),linux)
- QT_CFLAGS ?= $(shell pkg-config --cflags Qt6Core Qt6Gui Qt6Widgets 2>/dev/null)
- QT_LIBRARIES ?= $(shell pkg-config --libs Qt6Core Qt6Gui Qt6Widgets 2>/dev/null)
  QT_INCLUDE_DIR ?= $(WEBOTS_HOME)/include/qt
  QT_LIB_DIR ?= $(WEBOTS_HOME)/lib/webots
- MOC ?= $(shell command -v moc-qt6 2>/dev/null || test ! -x /usr/lib/qt6/moc || echo /usr/lib/qt6/moc || command -v moc 2>/dev/null || echo "$(WEBOTS_HOME)/bin/qt/moc")
+ ifneq ($(wildcard $(WEBOTS_HOME)/bin/qt/moc),)
+  MOC ?= "$(WEBOTS_HOME)/bin/qt/moc"
+ else
+  MOC ?= $(shell if command -v moc-qt6 >/dev/null 2>&1; then command -v moc-qt6; elif [ -x /usr/lib/qt6/moc ]; then echo /usr/lib/qt6/moc; elif [ -x /usr/lib/qt6/libexec/moc ]; then echo /usr/lib/qt6/libexec/moc; elif command -v moc >/dev/null 2>&1; then command -v moc; else echo "$(WEBOTS_HOME)/bin/qt/moc"; fi)
+ endif
+ ifeq ($(wildcard $(QT_INCLUDE_DIR)/QtCore),)
+  QT_CFLAGS ?= $(shell pkg-config --cflags Qt6Core Qt6Gui Qt6Widgets 2>/dev/null)
+  QT_LIBRARIES ?= $(shell pkg-config --libs Qt6Core Qt6Gui Qt6Widgets 2>/dev/null)
+ endif
  MOC_PLATFORM_FLAGS = -D__linux__
  ifeq ($(strip $(QT_CFLAGS)),)
   INCLUDE += -isystem "$(QT_INCLUDE_DIR)" -isystem "$(QT_INCLUDE_DIR)/QtCore" -isystem "$(QT_INCLUDE_DIR)/QtGui" -isystem "$(QT_INCLUDE_DIR)/QtWidgets"

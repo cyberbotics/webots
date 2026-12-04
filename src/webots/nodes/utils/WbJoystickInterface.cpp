@@ -17,10 +17,17 @@
 
 #include <math.h>
 
+#if defined(__has_include) && __has_include(<OIS/OISEffect.h>)
+#include <OIS/OISEffect.h>
+#include <OIS/OISException.h>
+#include <OIS/OISForceFeedback.h>
+#include <OIS/OISInputManager.h>
+#else
 #include <OISEffect.h>
 #include <OISException.h>
 #include <OISForceFeedback.h>
 #include <OISInputManager.h>
+#endif
 
 #define SIGMOID_LAMBDA 0.0001
 

@@ -1,34 +1,22 @@
-cmake_minimum_required(VERSION 3.10)
-project(Webots VERSION 1.0)
-
-# Set C++ standard
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
 # Enable PIC globally
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# Enable RTTI globally
-add_compile_options(-frtti)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -frtti")
+# Enable RTTI for C++ and default symbol visibility
+add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-frtti> -fvisibility=default)
 if(WIN32)
-    add_definitions(-DUNICODE -D_UNICODE)
+  add_compile_definitions(UNICODE _UNICODE)
 endif()
-# Set visibility settings globally
-add_compile_options(-fvisibility=default)
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    add_compile_options(-fno-gnu-unique)
+  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fno-gnu-unique>)
 endif()
 
 # Add cmake modules
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(FileUtils)
 
-
 # Find OIS
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(OIS REQUIRED IMPORTED_TARGET OIS)
-
 
 # Add subdirectories
 add_subdirectory(app)
@@ -51,14 +39,13 @@ add_subdirectory(wren)
 
 # Main executable
 add_executable(webots gui/main.cpp)
-if(MINGW) # Or if you want it for other compilers, adjust the condition
-    target_link_options(webots PRIVATE "-Wl,-Map,${CMAKE_CURRENT_BINARY_DIR}/webots.map")
-    # For MSVC, the flag would be /MAP:"${CMAKE_CURRENT_BINARY_DIR}/webots.map"
-    # For Clang/LLD, it might be -Wl,--cref or -Wl,-Map=webots.map depending on the linker
-endif()
+# Export symbols from the executable (equivalent to -rdynamic on Linux) so
+# dynamically loaded physics plugins can resolve dWebots* symbols at runtime.
+set_target_properties(webots PROPERTIES ENABLE_EXPORTS ON)
+
 # Link main executable with all components
 target_link_libraries(webots
-    PRIVATE
+  PRIVATE
     app_lib
     gui_lib
     scene_tree_lib

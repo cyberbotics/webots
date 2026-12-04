@@ -1,9 +1,8 @@
 # ODE (Open Dynamics Engine) CMake configuration
 
-# ODE (Open Dynamics Engine) CMake configuration
+find_package(Threads REQUIRED)
 
-# Create ODE library target
-add_library(ode STATIC)
+add_library(ode SHARED)
 
 # Find all cpp files recursively in ode/src and its subdirectories
 file(GLOB_RECURSE ODE_SOURCES
@@ -20,8 +19,7 @@ file(GLOB_RECURSE OPCODE_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/OPCODE/*.cpp"
 )
 
-
-# Find all libccd collision detection library sources
+# Add libccd collision detection library sources
 target_sources(ode PRIVATE
     libccd/src/alloc.c
     libccd/src/ccd.c
@@ -29,10 +27,6 @@ target_sources(ode PRIVATE
     libccd/src/polytope.c
     libccd/src/support.c
     libccd/src/vec3.c
-)
-
-# Add source files
-target_sources(ode PRIVATE
     ${ODE_SOURCES}
     ${ODE_C_SOURCES}
     ${OPCODE_SOURCES}
@@ -43,61 +37,48 @@ target_include_directories(ode
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include/ode>
-        $<INSTALL_INTERFACE:include>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/webots>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/webots/ode>
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/ode/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/ode/src/fluid_dynamics
         ${CMAKE_CURRENT_SOURCE_DIR}/OPCODE
         ${CMAKE_CURRENT_SOURCE_DIR}/OPCODE/Ice
         ${CMAKE_CURRENT_SOURCE_DIR}/libccd/src
         ${CMAKE_CURRENT_SOURCE_DIR}/libccd/src/custom
 )
 
-# Define compile definitions and options
+# Match src/ode/Makefile definitions (multithreaded ODE + Release dNODEBUG)
 target_compile_definitions(ode
     PRIVATE
         dTRIMESH_ENABLED
         dTRIMESH_OPCODE
+        ODE_MT
+        ODE_LIB
+        ODE_THREADMODE_PTHREAD
+        $<$<CONFIG:Release>:dNODEBUG>
 )
 
-target_compile_options(ode PRIVATE
-    -I${CMAKE_SOURCE_DIR}/include
-    -fPIC
+target_link_libraries(ode
+    PRIVATE
+        Threads::Threads
 )
 
-# Set properties
 set_target_properties(ode PROPERTIES
-    VERSION 0.16.2
-    SOVERSION 8
-    PUBLIC_HEADER "${CMAKE_SOURCE_DIR}/include/ode/ode.h"
+    POSITION_INDEPENDENT_CODE ON
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
 )
+
+if(WIN32)
+    set_target_properties(ode PROPERTIES PREFIX "")
+    if(MINGW)
+        set_target_properties(ode PROPERTIES IMPORT_PREFIX "lib")
+    endif()
+endif()
 
 # Install rules
-include(GNUInstallDirs)
 install(TARGETS ode
-    EXPORT odeTargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/webots
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}/webots
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-    #PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ode
-    INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
-
-# Export targets
-#install(EXPORT odeTargets
-#    FILE odeTargets.cmake
-#    NAMESPACE ode::
-#    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ode
-#)
-#
-## Create and install config file
-#include(CMakePackageConfigHelpers)
-#configure_package_config_file(
-#    ${CMAKE_CURRENT_SOURCE_DIR}/odeConfig.cmake.in
-#    ${CMAKE_CURRENT_BINARY_DIR}/odeConfig.cmake
-#    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ode
-#)
-#
-#install(FILES
-#    ${CMAKE_CURRENT_BINARY_DIR}/odeConfig.cmake
-#    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ode
-#)

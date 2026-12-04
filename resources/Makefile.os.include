@@ -12,4 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-include $(dir $(lastword $(MAKEFILE_LIST)))make/os.mk
+ifdef WEBOTS_HOME_PATH
+ include $(WEBOTS_HOME_PATH)/resources/make/os.mk
+else ifdef WEBOTS_HOME
+ null :=
+ space := $(null) $(null)
+ include $(subst $(space),\ ,$(strip $(subst \,/,$(WEBOTS_HOME))))/resources/make/os.mk
+else
+ include $(dir $(lastword $(MAKEFILE_LIST)))make/os.mk
+endif

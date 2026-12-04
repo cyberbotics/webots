@@ -13,7 +13,6 @@
 // limitations under the License.
 
 #include "WbNodeFactory.hpp"
-#include <QDebug>  // For qDebug
 
 static WbNodeFactory *gInstance = 0;
 

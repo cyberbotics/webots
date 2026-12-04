@@ -17,7 +17,6 @@
 #include "WbAnimationRecorder.hpp"
 #include "WbApplicationInfo.hpp"
 #include "WbBoundingSphere.hpp"
-#include "WbConcreteNodeFactory.hpp"
 #include "WbControlledWorld.hpp"
 #include "WbDownloadManager.hpp"
 #include "WbLog.hpp"

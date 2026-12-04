@@ -112,10 +112,6 @@
 
 #include <QtCore/QStringList>
 
-// Forward declaration for WbNodeFactory::instance() to be callable from constructor/destructor if needed for logging
-// though it's not strictly necessary for these specific logs.
-// class WbNodeFactory;
-
 WbConcreteNodeFactory *WbConcreteNodeFactory::getInstance() {
   static WbConcreteNodeFactory instance;
   return &instance;
@@ -303,14 +299,10 @@ WbNode *WbConcreteNodeFactory::createNode(const QString &modelName, WbTokenizer 
     return new WbVacuumGripper(tokenizer);
   if (modelName == "Viewpoint")
     return new WbViewpoint(tokenizer);
-  if (modelName == "WorldInfo") {
-    WbNode *node = new WbWorldInfo(tokenizer);
-    return node;
-  }
-  if (modelName == "Zoom") {
-    WbNode *node = new WbZoom(tokenizer);
-    return node;
-  }
+  if (modelName == "WorldInfo")
+    return new WbWorldInfo(tokenizer);
+  if (modelName == "Zoom")
+    return new WbZoom(tokenizer);
 
   // look for PROTOs
   WbProtoModel *model;
@@ -323,20 +315,16 @@ WbNode *WbConcreteNodeFactory::createNode(const QString &modelName, WbTokenizer 
     model = WbProtoManager::instance()->findModel(modelName, worldPath, parentFilePath);
   }
 
-  if (!model) {
+  if (!model)
     return NULL;
-  }
 
   // reset global parent that could be changed while parsing the PROTO model
-  if (parentNode) {
+  if (parentNode)
     WbNode::setGlobalParentNode(parentNode);
-  }
   WbNode *protoInstance =
     WbNode::createProtoInstance(model, tokenizer, WbWorld::instance() ? WbWorld::instance()->fileName() : "");
-
-  if (protoInstance) {
+  if (protoInstance)
     WbTemplateManager::instance()->subscribe(protoInstance, false);
-  }
 
   WbNodeUtilities::fixBackwardCompatibility(protoInstance);
 
