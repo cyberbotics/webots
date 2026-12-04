@@ -15,6 +15,7 @@
 #include "GlState.hpp"
 
 #include "Cache.hpp"
+#include "Config.hpp"
 #include "Debug.hpp"
 #include "GlslLayout.hpp"
 #include "UniformBuffer.hpp"
@@ -201,6 +202,9 @@ namespace wren {
     }
 
     void setDepthTest(bool enable) {
+      static const bool noDepthTest = config::diagnostic("nodepth");  // TEMPORARY
+      if (noDepthTest)
+        enable = false;
       if (cDepthTest != enable) {
         cDepthTest = enable;
         if (enable)
@@ -289,6 +293,9 @@ namespace wren {
     }
 
     void setCullFace(bool enable) {
+      static const bool noCullFace = config::diagnostic("nocull");  // TEMPORARY
+      if (noCullFace)
+        enable = false;
       if (cCullFace != enable) {
         cCullFace = enable;
         if (enable)

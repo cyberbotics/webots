@@ -50,6 +50,10 @@ namespace wren {
 
     unsigned int maxVerticesPerMeshForShadowRendering();
 
+    // TEMPORARY (investigation of the macOS test suite): whether the WREN_GL_DIAGNOSTIC environment variable, a list of
+    // rendering variants separated by commas, includes this one
+    bool diagnostic(const char *variant);
+
     void cleanup();
   };  // namespace config
 
