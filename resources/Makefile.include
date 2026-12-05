@@ -129,6 +129,6 @@ endif
 ### Paths, build goal, compilation flags and rules
 ###-----------------------------------------------------------------------------
 
-include $(WEBOTS_HOME_PATH)/resources/make/toolchain.mk
-include $(WEBOTS_HOME_PATH)/resources/make/sdk.mk
+include $(WEBOTS_HOME_PATH)/resources/make/targets.mk
+include $(WEBOTS_HOME_PATH)/resources/make/flags.mk
 include $(WEBOTS_HOME_PATH)/resources/make/rules.mk
