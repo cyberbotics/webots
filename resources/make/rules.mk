@@ -43,8 +43,10 @@ $(SUPPORTED_TARGETS): $(TARGETS)
 # we need to be able to execute a make clean inside subdirectories targets (defined as EXTRA_TARGETS)
 clean: $(EXTRA_TARGETS)
 
-# the build directories are order-only prerequisites of the files built in them, so that they are
-# created again when a "clean" goal removed them earlier in the same make invocation
+# the build directories are order-only prerequisites of the linked files, and the pattern rules
+# create their own, so that they are created again when a "clean" goal removed them earlier in the
+# same make invocation; the pattern rules keep no order-only prerequisite, so that a project Makefile
+# defining a rule with the same target and prerequisite patterns still replaces them
 $(BUILD_DIRECTORIES):
 	$(SILENT)mkdir -p "$@"
 
@@ -167,19 +169,23 @@ else
  DEPENDENCY_TARGETS = -MT $(BUILD_GOAL_DIR)/$*.o
 endif
 
-$(BUILD_GOAL_DIR)/%.d: %.c | $(BUILD_GOAL_DIR)
+$(BUILD_GOAL_DIR)/%.d: %.c
+	@mkdir -p $(@D)
 	@echo "# updating" $(notdir $@)
 	$(SILENT)$(CC) $(INCLUDE) $(WBCFLAGS) $(CFLAGS) -MM $< $(DEPENDENCY_TARGETS) > $@
 
-$(BUILD_GOAL_DIR)/%.d: %.cc | $(BUILD_GOAL_DIR)
+$(BUILD_GOAL_DIR)/%.d: %.cc
+	@mkdir -p $(@D)
 	@echo "# updating" $(notdir $@)
 	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< $(DEPENDENCY_TARGETS) > $@
 
-$(BUILD_GOAL_DIR)/%.d: %.c++ | $(BUILD_GOAL_DIR)
+$(BUILD_GOAL_DIR)/%.d: %.c++
+	@mkdir -p $(@D)
 	@echo "# updating" $(notdir $@)
 	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< $(DEPENDENCY_TARGETS) > $@
 
-$(BUILD_GOAL_DIR)/%.d: %.cpp | $(BUILD_GOAL_DIR)
+$(BUILD_GOAL_DIR)/%.d: %.cpp
+	@mkdir -p $(@D)
 	@echo "# updating" $(notdir $@)
 	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< $(DEPENDENCY_TARGETS) > $@
 
@@ -201,58 +207,71 @@ endif
 ###-----------------------------------------------------------------------------
 ### Generic rules to make the object files
 ###-----------------------------------------------------------------------------
-$(BUILD_GOAL_DIR)/%.o: %.c | $(BUILD_GOAL_DIR)
+$(BUILD_GOAL_DIR)/%.o: %.c
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<)
 	$(SILENT)$(CC) -c $(WBCFLAGS) $(CFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/x86_64/%.o: %.c | $(BUILD_GOAL_DIR)/x86_64
+$(BUILD_GOAL_DIR)/x86_64/%.o: %.c
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<) "(x86_64)"
 	$(SILENT)$(CC) -c -target x86_64-apple-macos12 $(WBCFLAGS) $(CFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/arm64/%.o: %.c | $(BUILD_GOAL_DIR)/arm64
+$(BUILD_GOAL_DIR)/arm64/%.o: %.c
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<) "(arm64)"
 	$(SILENT)$(CC) -c -target arm64-apple-macos12 $(WBCFLAGS) $(CFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/%.o: %.cc | $(BUILD_GOAL_DIR)
+$(BUILD_GOAL_DIR)/%.o: %.cc
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<)
 	$(SILENT)$(CXX) -c $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/%.o: %.c++ | $(BUILD_GOAL_DIR)
+$(BUILD_GOAL_DIR)/%.o: %.c++
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<)
 	$(SILENT)$(CXX) -c $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/%.o: %.cpp | $(BUILD_GOAL_DIR)
+$(BUILD_GOAL_DIR)/%.o: %.cpp
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<)
 	$(SILENT)$(CXX) -c $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/x86_64/%.o: %.cpp | $(BUILD_GOAL_DIR)/x86_64
+$(BUILD_GOAL_DIR)/x86_64/%.o: %.cpp
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<) "(x86_64)"
 	$(SILENT)$(CXX) -c -target x86_64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/arm64/%.o: %.cpp | $(BUILD_GOAL_DIR)/arm64
+$(BUILD_GOAL_DIR)/arm64/%.o: %.cpp
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<) "(arm64)"
 	$(SILENT)$(CXX) -c -target arm64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/x86_64/%.o: %.cc | $(BUILD_GOAL_DIR)/x86_64
+$(BUILD_GOAL_DIR)/x86_64/%.o: %.cc
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<) "(x86_64)"
 	$(SILENT)$(CXX) -c -target x86_64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/arm64/%.o: %.cc | $(BUILD_GOAL_DIR)/arm64
+$(BUILD_GOAL_DIR)/arm64/%.o: %.cc
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<) "(arm64)"
 	$(SILENT)$(CXX) -c -target arm64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/x86_64/%.o: %.c++ | $(BUILD_GOAL_DIR)/x86_64
+$(BUILD_GOAL_DIR)/x86_64/%.o: %.c++
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<) "(x86_64)"
 	$(SILENT)$(CXX) -c -target x86_64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
-$(BUILD_GOAL_DIR)/arm64/%.o: %.c++ | $(BUILD_GOAL_DIR)/arm64
+$(BUILD_GOAL_DIR)/arm64/%.o: %.c++
+	@mkdir -p $(@D)
 	@echo "# compiling" $(notdir $<) "(arm64)"
 	$(SILENT)$(CXX) -c -target arm64-apple-macos12 $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $@
 
 # The flags Windows adds for every target above (-mwindows and the subsystem) are for the host's
 # linker, and clang refuses -mwindows for wasm32, so they are left out here: the web renderer is
 # built the same on every platform.
-$(BUILD_GOAL_DIR_EMCC)/%.o: %.cpp | $(BUILD_GOAL_DIR_EMCC)
+$(BUILD_GOAL_DIR_EMCC)/%.o: %.cpp
+	@mkdir -p $(@D)
 	@echo "# compiling with emcc " $(notdir $<)
 	$(SILENT)emcc -O3 -c $(filter-out -mwindows -Wl%,$(WBCFLAGS)) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) $< -o $(@)
 
