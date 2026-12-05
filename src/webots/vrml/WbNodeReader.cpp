@@ -47,8 +47,12 @@ WbNodeReader::~WbNodeReader() {
 
 WbNode *WbNodeReader::createNode(const QString &modelName, WbTokenizer *tokenizer, const QString &worldPath,
                                  const QString &fileName) {
-  if (mMode == NORMAL)
-    return WbNodeFactory::instance()->createNode(WbNodeModel::compatibleNodeName(modelName), tokenizer);
+  if (mMode == NORMAL) {
+    WbNodeFactory *factory = WbNodeFactory::instance();
+    if (!factory)
+      return NULL;
+    return factory->createNode(WbNodeModel::compatibleNodeName(modelName), tokenizer);
+  }
 
   if (modelName == "Transform")
     return WbVrmlNodeUtilities::transformBackwardCompatibility(tokenizer) ? new WbNode("Pose", worldPath, tokenizer) :
@@ -61,7 +65,8 @@ WbNode *WbNodeReader::createNode(const QString &modelName, WbTokenizer *tokenize
   if (proto)
     return WbNode::createProtoInstance(proto, tokenizer, worldPath);
 
-  tokenizer->reportError(QObject::tr("Skipped unknown '%1' node or PROTO").arg(modelName));
+  if (tokenizer)
+    tokenizer->reportError(QObject::tr("Skipped unknown '%1' node or PROTO").arg(modelName));
   return NULL;
 }
 

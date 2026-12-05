@@ -13,7 +13,9 @@
 // limitations under the License.
 
 #include "WbApplication.hpp"
+#include "WbConcreteNodeFactory.hpp"
 #include "WbGuiApplication.hpp"
+#include "WbStandardPaths.hpp"
 
 #include <QtCore/QDir>
 #include <QtCore/QFileInfo>
@@ -93,6 +95,8 @@ static void quitApplication(int sig) {
 }
 
 int main(int argc, char *argv[]) {
+  // Ensure the concrete node factory singleton is registered before reading worlds.
+  WbConcreteNodeFactory::getInstance();
 #ifdef _WIN32
   // on Windows, the webots binary is located in $WEBOTS_HOME/msys64/ucrt64/bin/webots
   // we need to use GetModuleFileName as argv[0] doesn't always provide an absolute path
@@ -147,11 +151,7 @@ int main(int argc, char *argv[]) {
 #endif
     );
 
-#ifdef __APPLE__
-  QString qtFiltersFilePath = QDir::fromNativeSeparators(webotsDirPath + "/Contents/Resources/qt_warning_filters.conf");
-#else
-  QString qtFiltersFilePath = QDir::fromNativeSeparators(webotsDirPath + "/resources/qt_warning_filters.conf");
-#endif
+  QString qtFiltersFilePath = QDir::fromNativeSeparators(WbStandardPaths::resourcesPath() + "qt_warning_filters.conf");
   // load qt warning filters from file
   QFile qtFiltersFile(qtFiltersFilePath);
   if (qtFiltersFile.open(QIODevice::ReadOnly)) {

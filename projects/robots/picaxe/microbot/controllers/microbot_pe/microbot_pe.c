@@ -14,9 +14,13 @@
  * limitations under the License.
  */
 
-#ifndef _WIN32  // not supported on Linux and macOS
-int main() {
-  return 1;
+#ifndef _WIN32
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+  fputs("Microbot PE requires PICAXE Editor on Windows.\n", stderr);
+  return EXIT_FAILURE;
 }
 #else
 

@@ -25,5 +25,6 @@ WbNodeFactory::WbNodeFactory() {
 }
 
 WbNodeFactory::~WbNodeFactory() {
-  gInstance = 0;
+  if (gInstance == this)  // Only nullify if it's us
+    gInstance = 0;
 }

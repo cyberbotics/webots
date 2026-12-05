@@ -30,7 +30,13 @@
 #include <QtCore/QTimer>
 
 #ifdef _WIN32
+#include <windows.h>
 #include "../../../include/controller/c/webots/utils/system.h"
+#elif defined(__linux__)
+#include <limits.h>
+#include <unistd.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
 #endif
 
 const QString &WbStandardPaths::webotsHomePath() {
@@ -42,15 +48,100 @@ const QString &WbStandardPaths::webotsHomePath() {
   // on macOS, the webots binary is located in $WEBOTS_HOME/Contents/MacOS/webots
   const int depth = 2;
 #else
-  // on Windows, the webots binary is located in $WEBOTS_HOME/msys64/ucrt64/bin/webots
+  // on Windows, the webots binary can be in either:
+  // - $WEBOTS_HOME/msys64/ucrt64/bin/webots (depth=3)
+  // - install_dir/bin/webots.exe (relative to share/webots/resources/)
   const int depth = 3;
 #endif
   if (path.isEmpty()) {
-    QDir dir(QCoreApplication::applicationDirPath());
-    for (int i = 0; i < depth; i++)
-      if (!dir.cdUp())
-        assert(false);
-    path = dir.absolutePath() + "/";
+    QString exePath;
+
+    // Get absolute path to executable
+#ifdef _WIN32
+    wchar_t winPath[MAX_PATH];
+    if (GetModuleFileNameW(NULL, winPath, MAX_PATH))
+      exePath = QDir::cleanPath(QString::fromWCharArray(winPath));
+#elif defined(__linux__)
+    char linuxPath[PATH_MAX];
+    const ssize_t count = readlink("/proc/self/exe", linuxPath, sizeof(linuxPath) - 1);
+    if (count > 0) {
+      linuxPath[count] = '\0';
+      exePath = QFileInfo(linuxPath).absoluteFilePath();
+    }
+#elif defined(__APPLE__)
+    char macPath[PATH_MAX];
+    uint32_t size = sizeof(macPath);
+    if (_NSGetExecutablePath(macPath, &size) == 0)
+      exePath = QFileInfo(macPath).absoluteFilePath();
+#endif
+
+    if (exePath.isEmpty() && QCoreApplication::instance())
+      exePath = QCoreApplication::applicationFilePath();
+
+    QFileInfo exeInfo(exePath);
+    QString currentPath = exeInfo.absolutePath();
+    QDir dir(currentPath);
+
+#ifdef __APPLE__
+    const QDir bundleHome(dir.filePath("../.."));
+    if (bundleHome.exists("Contents/Resources"))
+      path = bundleHome.absolutePath() + "/";
+#else
+    // Check for a CMake installation relative to the executable.
+#ifdef WEBOTS_PACKAGE_HOME_DIR
+    const QDir packageHome(dir.filePath(WEBOTS_PACKAGE_HOME_DIR));
+#else
+    const QDir packageHome(dir.filePath("../share/webots"));
+#endif
+    if (packageHome.exists("resources"))
+      path = packageHome.absolutePath() + "/";
+#endif
+
+    if (path.isEmpty()) {
+      // Fall back to a source tree if running from an in-repo build directory or traditional layout.
+      QDir probe(dir);
+      for (int i = 0; i < 5; ++i) {
+        if (probe.exists("resources") && probe.exists("projects")) {
+          path = probe.absolutePath() + "/";
+          return path;
+        }
+        if (!probe.cdUp())
+          break;
+      }
+    }
+
+    if (path.isEmpty()) {
+      // Allow WEBOTS_HOME as a fallback (e.g., detached out-of-tree build directories).
+      const QString envHome = QProcessEnvironment::systemEnvironment().value("WEBOTS_HOME");
+      if (!envHome.isEmpty()) {
+        QString candidate = QDir::cleanPath(envHome);
+#ifdef __APPLE__
+        const QString resourcesDir = candidate + "/Contents/Resources";
+#else
+        const QString resourcesDir = candidate + "/resources";
+#endif
+        if (QDir(resourcesDir).exists()) {
+          if (!candidate.endsWith('/'))
+            candidate += '/';
+          path = candidate;
+          return path;
+        }
+      }
+    }
+
+    // Fall back to standard path calculation
+    if (path.isEmpty()) {
+      for (int i = 0; i < depth; i++) {
+        if (!dir.cdUp()) {
+          QString error = QString("Failed to find Webots home directory. Current path: %1\nExecutable path: %2")
+                            .arg(currentPath)
+                            .arg(exePath);
+          qCritical() << error;
+          assert(false && error.toUtf8().constData());
+        }
+      }
+      path = dir.absolutePath() + "/";
+    }
   }
   return path;
 };
@@ -67,8 +158,31 @@ const QString &WbStandardPaths::webotsLibPath() {
 }
 
 const QString &WbStandardPaths::controllerLibPath() {
-  static QString path = webotsHomePath() + cMacOsContents + "lib/controller/";
+  static const QString path = [] {
+#ifdef WEBOTS_PACKAGE_CONTROLLER_LIB_DIR
+    const QDir packageLibraryDir(QDir(webotsHomePath()).filePath(WEBOTS_PACKAGE_CONTROLLER_LIB_DIR));
+    if (packageLibraryDir.exists("libController.so"))
+      return packageLibraryDir.absolutePath() + "/";
+#elif defined(_WIN32)
+    QDir packagePrefix(webotsHomePath());
+    if (packagePrefix.cdUp() && packagePrefix.cdUp()) {
+      const QDir packageLibraryDir(packagePrefix.filePath("bin"));
+      if (packageLibraryDir.exists("Controller.dll") || packageLibraryDir.exists("libController.dll"))
+        return packageLibraryDir.absolutePath() + "/";
+    }
+#endif
+    return webotsHomePath() + cMacOsContents + "lib/controller/";
+  }();
   return path;
+}
+
+QString WbStandardPaths::controllerSdkIncludePath() {
+#ifdef WEBOTS_PACKAGE_CONTROLLER_INCLUDE_DIR
+  const QDir includeRoot(QDir(webotsHomePath()).filePath(WEBOTS_PACKAGE_CONTROLLER_INCLUDE_DIR));
+#else
+  const QDir includeRoot(QDir(webotsHomePath()).filePath("../../include/webots"));
+#endif
+  return includeRoot.exists("controller/c/webots/robot.h") ? includeRoot.absolutePath() : QString();
 }
 
 #ifdef _WIN32

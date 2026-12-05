@@ -530,6 +530,17 @@ void WbRobot::updateControllerDir() {
   } else if (controllerName() != "<none>" && controllerName() != "<extern>") {
     QStringList path;
     path << WbProject::current()->controllersPath() + controllerName() + '/';
+    const QString &currentProjectPath = WbProject::current()->path();
+    const QString &homeProjectsPath = WbStandardPaths::projectsPath();
+    if (!currentProjectPath.startsWith(homeProjectsPath)) {
+      const int index = currentProjectPath.indexOf("/projects/");
+      if (index != -1) {
+        const QString relativeProjectPath = currentProjectPath.mid(index + 10);
+        const QString candidateProjectPath = homeProjectsPath + relativeProjectPath;
+        if (QDir(candidateProjectPath).exists())
+          path << QDir(candidateProjectPath).absolutePath() + "/controllers/" + controllerName() + '/';
+      }
+    }
     const WbProtoModel *const protoModel = proto();
     if (protoModel)
       path << QDir::cleanPath(protoModelProjectPath() + "/controllers/" + controllerName()) + '/';
@@ -540,12 +551,34 @@ void WbRobot::updateControllerDir() {
     path.removeDuplicates();
 
     mControllerDir = "";
-    const int size = path.size();
-    for (int i = 0; i < size; ++i) {
-      if (!QDir(path[i]).exists())
-        continue;
-      mControllerDir = path[i];
-      break;
+    const QString currentControllerDir = path.first();
+    if (QDir(currentControllerDir).exists()) {
+      // Always honor a controller directory inside the current project so an
+      // unbuilt or freshly cleaned local controller never silently falls back
+      // to a prebuilt copy in the read-only installation.
+      mControllerDir = currentControllerDir;
+    } else {
+      QString fallbackDir;
+      const int size = path.size();
+      for (int i = 1; i < size; ++i) {
+        if (!QDir(path[i]).exists())
+          continue;
+        if (fallbackDir.isEmpty())
+          fallbackDir = path[i];
+        const QDir dir(path[i]);
+        const QString controllerBase = controllerName();
+        const QString exeName = controllerBase + WbStandardPaths::executableExtension();
+        if (dir.exists("Dockerfile") || dir.exists(exeName) ||
+            dir.exists(QString("build/release/%1%2").arg(controllerBase).arg(WbStandardPaths::executableExtension())) ||
+            dir.exists(controllerBase + ".class") || dir.exists(controllerBase + ".jar") ||
+            dir.exists(controllerBase + ".py") || dir.exists(controllerBase + ".m") || dir.exists(controllerBase + ".bsg")) {
+          mControllerDir = path[i];
+          break;
+        }
+      }
+
+      if (mControllerDir.isEmpty())
+        mControllerDir = fallbackDir;
     }
 
     if (mControllerDir.isEmpty()) {

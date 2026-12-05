@@ -22,6 +22,7 @@ namespace WbStandardPaths {
   const QString &webotsHomePath();     // e.g. /usr/local/webots/
   const QString &webotsLibPath();      // e.g. /usr/local/webots/lib/webots/
   const QString &controllerLibPath();  // e.g. /usr/local/webots/lib/controller/
+  QString controllerSdkIncludePath();
 #ifdef _WIN32
   const QString &webotsMsys64Path();  // e.g. C:/Program Files/Webots/msys64/
 #endif
