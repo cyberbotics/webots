@@ -159,21 +159,29 @@ endif
 ###-----------------------------------------------------------------------------
 ### Rules to make automatic dependencies adapted from the GNU make info file
 ###-----------------------------------------------------------------------------
+# a fat binary compiles every source twice, into the x86_64 and arm64 subdirectories, so the
+# dependencies must name both objects for a header change to rebuild them
+ifdef FAT_BINARY
+ DEPENDENCY_TARGETS = -MT $(BUILD_GOAL_DIR)/x86_64/$*.o -MT $(BUILD_GOAL_DIR)/arm64/$*.o
+else
+ DEPENDENCY_TARGETS = -MT $(BUILD_GOAL_DIR)/$*.o
+endif
+
 $(BUILD_GOAL_DIR)/%.d: %.c | $(BUILD_GOAL_DIR)
 	@echo "# updating" $(notdir $@)
-	$(SILENT)$(CC) $(INCLUDE) $(WBCFLAGS) $(CFLAGS) -MM $< -MT $(@:.d=.o) > $@
+	$(SILENT)$(CC) $(INCLUDE) $(WBCFLAGS) $(CFLAGS) -MM $< $(DEPENDENCY_TARGETS) > $@
 
 $(BUILD_GOAL_DIR)/%.d: %.cc | $(BUILD_GOAL_DIR)
 	@echo "# updating" $(notdir $@)
-	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< -MT $(@:.d=.o) > $@
+	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< $(DEPENDENCY_TARGETS) > $@
 
 $(BUILD_GOAL_DIR)/%.d: %.c++ | $(BUILD_GOAL_DIR)
 	@echo "# updating" $(notdir $@)
-	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< -MT $(@:.d=.o) > $@
+	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< $(DEPENDENCY_TARGETS) > $@
 
 $(BUILD_GOAL_DIR)/%.d: %.cpp | $(BUILD_GOAL_DIR)
 	@echo "# updating" $(notdir $@)
-	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< -MT $(@:.d=.o) > $@
+	$(SILENT)$(CXX) $(INCLUDE) $(WBCFLAGS) $(WBCXXFLAGS) $(CFLAGS) $(CXXFLAGS) -MM $< $(DEPENDENCY_TARGETS) > $@
 
 # dependencies, for every C and C++ source suffix; they are not needed when cleaning, and
 # generating them would only recreate the build directory that "clean" removes

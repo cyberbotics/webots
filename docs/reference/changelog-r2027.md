@@ -4,6 +4,8 @@
 Released on ??.
   - Bug Fixes
     - Fixed the project's `.wbproj` file not being hidden on Windows when the project path contains non-ASCII characters ([#7157](https://github.com/cyberbotics/webots/pull/7157)).
+    - Fixed `make clean release` and other combinations of goals in controller, plugin and library Makefiles ([#7158](https://github.com/cyberbotics/webots/pull/7158)).
+    - Fixed controllers, plugins and libraries not being rebuilt when a header changes, for `.cc` and `.c++` sources and for macOS fat binaries ([#7158](https://github.com/cyberbotics/webots/pull/7158)).
 
 ## Webots R2027a Revision 1
 Released on XXX XXth, 2026.
