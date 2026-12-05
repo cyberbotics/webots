@@ -31,9 +31,9 @@ int main(int argc, char **argv) {
                              "wb_supervisor_node_get_from_def should backtrack over duplicate direct children");
   WbFieldRef direct_duplicated_c_translation = wb_supervisor_node_get_field(direct_duplicated_c, "translation");
   const double DIRECT_DUPLICATED_C_TRANSLATION[] = {0.4, 0.0, 0.0};
-  ts_assert_doubles_in_delta(3, wb_supervisor_field_get_sf_vec3f(direct_duplicated_c_translation),
-                             DIRECT_DUPLICATED_C_TRANSLATION, 0.000001,
-                             "wb_supervisor_node_get_from_def should return the matching descendant of the second direct duplicate");
+  ts_assert_doubles_in_delta(
+    3, wb_supervisor_field_get_sf_vec3f(direct_duplicated_c_translation), DIRECT_DUPLICATED_C_TRANSLATION, 0.000001,
+    "wb_supervisor_node_get_from_def should return the matching descendant of the second direct duplicate");
 
   // The direct DUPLICATE_PRECEDENCE_B must win over the nested one.
   WbNodeRef precedence_c = wb_supervisor_node_get_from_def("SOLID_PROTO.DUPLICATE_PRECEDENCE_B.PRECEDENCE_C");
