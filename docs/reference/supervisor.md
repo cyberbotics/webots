@@ -123,7 +123,7 @@ In this case, after triggering the PROTO regeneration, the nodes and fields shou
 It is possible to use dots (.) as scoping operator in the DEF parameter.
 Dots can be used when looking for a specific node path in the node hierarchy.
 Each name after the first one can match a descendant at any level below the preceding node, so intermediate nodes do not need to be included in the path.
-Direct children are searched first.
+If several descendants match, direct children are searched first, then all descendants in depth-first order.
 For example:
 
 ```c

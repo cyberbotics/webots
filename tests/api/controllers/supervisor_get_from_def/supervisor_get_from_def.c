@@ -17,6 +17,35 @@ int main(int argc, char **argv) {
   WbNodeRef nested_node = wb_supervisor_node_get_from_def("SOLID_PROTO.SOLID_PROTO_NESTED");
   ts_assert_pointer_not_null(nested_node, "wb_supervisor_node_get_from_def should skip levels in a DEF path");
 
+  // The first DUPLICATE_B has no DUPLICATE_C, so the search must backtrack and use the second one.
+  WbNodeRef duplicated_c = wb_supervisor_node_get_from_def("SOLID_PROTO.DUPLICATE_B.DUPLICATE_C");
+  ts_assert_pointer_not_null(duplicated_c, "wb_supervisor_node_get_from_def should backtrack over duplicate DEF names");
+  WbFieldRef duplicated_c_translation = wb_supervisor_node_get_field(duplicated_c, "translation");
+  const double DUPLICATED_C_TRANSLATION[] = {0.1, 0.0, 0.0};
+  ts_assert_doubles_in_delta(3, wb_supervisor_field_get_sf_vec3f(duplicated_c_translation), DUPLICATED_C_TRANSLATION, 0.000001,
+                             "wb_supervisor_node_get_from_def should return the matching descendant of the second duplicate");
+
+  // Both DIRECT_DUPLICATE_B nodes are direct children; the first one has no DIRECT_DUPLICATE_C.
+  WbNodeRef direct_duplicated_c = wb_supervisor_node_get_from_def("SOLID_PROTO.DIRECT_DUPLICATE_B.DIRECT_DUPLICATE_C");
+  ts_assert_pointer_not_null(direct_duplicated_c,
+                             "wb_supervisor_node_get_from_def should backtrack over duplicate direct children");
+  WbFieldRef direct_duplicated_c_translation = wb_supervisor_node_get_field(direct_duplicated_c, "translation");
+  const double DIRECT_DUPLICATED_C_TRANSLATION[] = {0.4, 0.0, 0.0};
+  ts_assert_doubles_in_delta(3, wb_supervisor_field_get_sf_vec3f(direct_duplicated_c_translation),
+                             DIRECT_DUPLICATED_C_TRANSLATION, 0.000001,
+                             "wb_supervisor_node_get_from_def should return the matching descendant of the second direct duplicate");
+
+  // The direct DUPLICATE_PRECEDENCE_B must win over the nested one.
+  WbNodeRef precedence_c = wb_supervisor_node_get_from_def("SOLID_PROTO.DUPLICATE_PRECEDENCE_B.PRECEDENCE_C");
+  ts_assert_pointer_not_null(precedence_c, "wb_supervisor_node_get_from_def should search direct children first");
+  WbFieldRef precedence_c_translation = wb_supervisor_node_get_field(precedence_c, "translation");
+  const double PRECEDENCE_C_TRANSLATION[] = {0.2, 0.0, 0.0};
+  ts_assert_doubles_in_delta(3, wb_supervisor_field_get_sf_vec3f(precedence_c_translation), PRECEDENCE_C_TRANSLATION, 0.000001,
+                             "wb_supervisor_node_get_from_def should prefer the direct child match");
+
+  WbNodeRef missing_node = wb_supervisor_node_get_from_def("SOLID_PROTO.EMITTER");
+  ts_assert_pointer_null(missing_node, "wb_supervisor_node_get_from_def should not find a node outside the base subtree");
+
   WbNodeRef internal_group = wb_supervisor_node_get_from_def("INTERNAL_GROUP");
   ts_assert_pointer_null(internal_group, "wb_supervisor_node_get_from_def should not return internal nodes");
 
