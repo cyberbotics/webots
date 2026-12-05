@@ -1,5 +1,10 @@
 # Webots R2027 Change Log
 
+## Webots R2027b
+Released on ??.
+  - Bug Fixes
+    - Fixed a crash at startup when no splash screen image is found ([#7166](https://github.com/cyberbotics/webots/pull/7166)).
+
 ## Webots R2027a Revision 1
 Released on XXX XXth, 2026.
   - Bug Fixes
