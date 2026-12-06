@@ -392,7 +392,9 @@ void WbSimulationCluster::fillSurfaceParameters(const WbContactProperties *cp, c
       contactNormal *= -1;
     }
   }
-  if (t) {
+  const double surfaceVelocity = t ? t->contactSurfaceVelocity() : 0.0;
+  // Keep the contact's original friction direction when the track is stationary.
+  if (surfaceVelocity != 0.0) {
     contactNormal.normalize();
     const WbMatrix4 m(t->matrix());
     WbVector3 bodyZAxis(m(0, 2), m(1, 2), m(2, 2));
@@ -416,7 +418,7 @@ void WbSimulationCluster::fillSurfaceParameters(const WbContactProperties *cp, c
     sign *= (fabs(acos(dotProduct) - M_PI_2) / M_PI_2);
 
     contact->surface.mode = contact->surface.mode | dContactMotion1;
-    contact->surface.motion1 = t->contactSurfaceVelocity() * sign;
+    contact->surface.motion1 = surfaceVelocity * sign;
     if (trackBody != NULL) {
       contact->surface.mode = contact->surface.mode | dContactFDir1;
       WbVector3 forceDir(m(0, 0), m(1, 0), m(2, 0));
