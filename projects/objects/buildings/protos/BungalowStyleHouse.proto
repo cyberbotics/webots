@@ -29,7 +29,7 @@ PROTO BungalowStyleHouse [
     const scale = fields.scale.value;
   >%
   Solid {
-    %< if (fields.appearance.value !== undefined && fields.appearance.value.fields.baseColor !== undefined) { >%
+    %< if (fields.appearance.value && fields.appearance.value.fields.baseColor !== undefined) { >%
       %< let color = fields.appearance.value.fields.baseColor.value; >%
       recognitionColors [
         %<= color.r >% %<= color.g >% %<= color.b >%

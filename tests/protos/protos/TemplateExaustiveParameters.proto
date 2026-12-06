@@ -19,6 +19,7 @@ PROTO TemplateExaustiveParameters [
   field SFString   sfs3 "lua string"
   field SFNode     sfn1 NULL
   field SFNode     sfn2 NULL
+  field SFNode     emptyNode NULL
 
   # note: only one multiple field is tested
   #       this should be sufficient because the internal code
@@ -56,12 +57,14 @@ PROTO TemplateExaustiveParameters [
         message = 'default value test failed';
       else if (fields.controller.value === fields.controller.defaultValue)
         message = 'non-default value test failed';
-      else if (fields.sfn1.value === undefined || fields.sfn1.value.fields.material.value === undefined ||
+      else if (fields.emptyNode.value !== null || fields.emptyNode.defaultValue !== null)
+        message = 'empty SFNode test failed';
+      else if (fields.sfn1.value === null || fields.sfn1.value.fields.material.value === null ||
               fields.sfn1.value.fields.material.value.fields.shininess.value !== 0.5)
         message = 'regular SFNode test failed';
       else if (fields.sfn1.value.node_name != 'Appearance')
         message = 'regular SFNode.node_name test failed';
-      else if (fields.sfn2.value === undefined || fields.sfn2.value.fields.boxLengths.value === undefined ||
+      else if (fields.sfn2.value === null || fields.sfn2.value.fields.boxLengths.value === undefined ||
                fields.sfn2.value.fields.boxLengths.value.x !== 0.2 || fields.sfn2.value.fields.boxSize !== undefined ||
                fields.sfn2.value.fields.size !== undefined)
         message = 'PROTO SFNode test failed';
