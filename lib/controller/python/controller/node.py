@@ -89,18 +89,18 @@ class Node:
     def getId(self) -> int:
         return self.id
 
-    def getParentNode(self) -> Node:
+    def getParentNode(self) -> typing.Optional['Node']:
         node = wb.wb_supervisor_node_get_parent_node(self._ref)
         return Node(ref=node) if node else None
 
     def isProto(self) -> bool:
         return wb.wb_supervisor_node_is_proto(self._ref) != 0
 
-    def getProto(self) -> Proto:
+    def getProto(self) -> typing.Optional[Proto]:
         proto = wb.wb_supervisor_node_get_proto(self._ref)
         return Proto(proto) if proto else None
 
-    def getFromProtoDef(self, DEF: str) -> Node:
+    def getFromProtoDef(self, DEF: str) -> typing.Optional['Node']:
         node = wb.wb_supervisor_node_get_from_proto_def(self._ref, str.encode(DEF))
         return Node(ref=node) if node else None
 

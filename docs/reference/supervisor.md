@@ -196,15 +196,16 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Node
+from typing import Optional
+from controller import Node, Proto
 
 class Node:
-    def getId(self):
-    def getDef(self):
-    def getParentNode(self):
-    def isProto(self):
-    def getProto(self):
-    def getFromProtoDef(self, name):
+    def getId(self) -> int:
+    def getDef(self) -> str:
+    def getParentNode(self) -> Optional[Node]:
+    def isProto(self) -> bool:
+    def getProto(self) -> Optional[Proto]:
+    def getFromProtoDef(self, DEF: str) -> Optional[Node]:
     # ...
 ```
 
