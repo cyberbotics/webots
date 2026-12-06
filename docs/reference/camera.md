@@ -895,33 +895,39 @@ Here is an example:
 
 <!-- -->
 
-> **Note** [Python]: The `getImage` function returns a byte array (`bytes`).
-This `bytes` is closely related to the `const char *` of the C API.
-`imageGet*`-like functions can be used to get the channels of the camera Here is an example:
+> **Note** [Python]: `getImage()` returns a flat `bytes` buffer with four bytes per pixel in blue, green, red, alpha order.
+Pass the buffer, the image width and the pixel coordinates to `Camera.imageGetGray()` to average the three color channels.
+This example assumes the device is named `camera`.
+It enables the camera and waits one sampling period before reading the center pixel.
 
 > ```python
-> #...
-> cameraData = camera.getImage()
+> from controller import Camera, Robot
 >
-> # get the gray component of the pixel (5,10)
-> gray = Camera.imageGetGray(cameraData, camera.getWidth(), 5, 10)
+> robot = Robot()
+> camera = robot.getDevice('camera')
+> time_step = int(robot.getBasicTimeStep())
+> camera.enable(time_step)
+>
+> if robot.step(time_step) != -1:
+>     image = camera.getImage()
+>     if image:
+>         width = camera.getWidth()
+>         x = width // 2
+>         y = camera.getHeight() // 2
+>         print(Camera.imageGetGray(image, width, x, y))
 > ```
 
-> Another way to get the camera image in Python is to use the `getImageArray` method which returns a `list<list<list<int>>>`.
-This three dimensional list can be directly used for accessing the RGB pixels value. However, this method runs significantly slower than the `getImage` method.
-Here is an example:
+> For direct indexing, replace the image read inside the step above with the following code.
+`getImageArray()` builds a list of RGB values indexed by `[x][y]`.
+Converting the whole image to a list is slower than reading a single pixel from the byte buffer.
 
 > ```python
 > image = camera.getImageArray()
 > if image:
->     # display the components of each pixel
->     for x in range(0,camera.getWidth()):
->         for y in range(0,camera.getHeight()):
->             red   = image[x][y][0]
->             green = image[x][y][1]
->             blue  = image[x][y][2]
->             gray  = (red + green + blue) / 3
->             print('r='+str(red)+' g='+str(green)+' b='+str(blue))
+>     x = camera.getWidth() // 2
+>     y = camera.getHeight() // 2
+>     red, green, blue = image[x][y]
+>     print(red, green, blue)
 > ```
 
 <!-- -->
