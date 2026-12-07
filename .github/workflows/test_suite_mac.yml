@@ -89,6 +89,8 @@ jobs:
       with:
         python-version: 3.11
     - name: Test
+      # without a limit, a run in which Webots gets stuck lasts until the 6 hours limit of the job
+      timeout-minutes: 180
       run: |
         brew install urdfdom
         export WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE=true
@@ -98,6 +100,15 @@ jobs:
         export WEBOTS_HOME_PATH=$PWD # required for tests to find Makefile.include
         export BRANCH_HASH=$(git log -1 --format='%H')
         python tests/test_suite.py
+    - uses: actions/upload-artifact@v7
+      if: failure()
+      with:
+        name: test-results-${{ matrix.os }}
+        path: |
+          tests/output.txt
+          tests/webots_stdout.txt
+          tests/webots_stderr.txt
+          tests/diagnostics/
   delete-artifacts:
     needs: [build, test-suite]
     # not if the build job was skipped: there is no artifact then, and listing the artifacts of a run that has just
