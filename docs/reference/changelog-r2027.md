@@ -7,6 +7,8 @@ Released on XXX XXth, 2026.
   - Bug Fixes
     - Fixed Webots getting stuck at startup on macOS when it receives no event from the system, for example when started minimized on a continuous integration machine ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
     - Fixed objects partly or completely missing in the 3D view and in the images of the cameras, range-finders and lidars when Webots runs in a macOS virtual machine on Apple silicon, where OpenGL is only provided by a software renderer that fails to draw triangles extending beyond the viewport ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
+    - Fixed `from controller import Pen` raising an `ImportError` in Python controllers, as the `controller` package did not export the `Pen` class ([#7172](https://github.com/cyberbotics/webots/pull/7172)).
+    - Fixed `Camera.imageGetGray` returning a `float` instead of an `int` in Python controllers, as documented and as in the C API ([#7172](https://github.com/cyberbotics/webots/pull/7172)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.
