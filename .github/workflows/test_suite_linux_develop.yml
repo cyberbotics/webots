@@ -64,6 +64,14 @@ jobs:
         export PATH=$JAVA_HOME/bin:$PATH
         export LIBGL_ALWAYS_SOFTWARE=true
         xvfb-run --auto-servernum make distrib -j4
+    - name: Add Develop Suffix to Package Names
+      # master may carry the same version and its packages go to the same nightly release
+      run: |
+        cd distribution
+        for f in *; do
+          n=$(echo "$f" | sed -E 's/(20[0-9]{2}[a-z](-rev[0-9]+)?)/\1-develop/')
+          if [ -f "$f" ] && [ "$n" != "$f" ]; then mv "$f" "$n"; fi
+        done
     - name: Create/Update GitHub release
       if: ${{ matrix.os == 'ubuntu-22.04' && (github.event_name == 'push' || github.event_name == 'schedule') }}
       run: |

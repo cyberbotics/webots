@@ -1,5 +1,16 @@
 # Webots R2027 Change Log
 
+## Webots R2027b
+Released on ??.
+  - Bug Fixes
+    - Fixed the project's `.wbproj` file not being hidden on Windows when the project path contains non-ASCII characters ([#7157](https://github.com/cyberbotics/webots/pull/7157)).
+
+## Webots R2027a Revision 1
+Released on XXX XXth, 2026.
+  - Bug Fixes
+    - Fixed Webots getting stuck at startup on macOS when it receives no event from the system, for example when started minimized on a continuous integration machine ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
+    - Fixed objects partly or completely missing in the 3D view and in the images of the cameras, range-finders and lidars when Webots runs in a macOS virtual machine on Apple silicon, where OpenGL is only provided by a software renderer that fails to draw triangles extending beyond the viewport ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
+
 ## Webots R2027a
 Released on December 3rd, 2026.
   - New Features
