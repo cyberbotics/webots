@@ -47,6 +47,67 @@ DEF SOLID_PROTO SolidProto {
         }
       ]
     }
+    DEF SOLID_PROTO_NESTED_CONTAINER Group {
+      children [
+        DEF SOLID_PROTO_NESTED Solid {
+          name "solid proto nested"
+        }
+      ]
+    }
+    DEF DUPLICATE_B_CONTAINER Group {
+      children [
+        DEF DUPLICATE_B Group {
+          children [
+            Solid {
+              name "first duplicate b child"
+            }
+          ]
+        }
+        DEF DUPLICATE_B_OWNER Group {
+          children [
+            DEF DUPLICATE_B Group {
+              children [
+                DEF DUPLICATE_C Transform {
+                  translation 0.1 0 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+    DEF DIRECT_DUPLICATE_B Group {
+      children [
+        Solid {
+          name "first direct duplicate b child"
+        }
+      ]
+    }
+    DEF DIRECT_DUPLICATE_B Group {
+      children [
+        DEF DIRECT_DUPLICATE_C Transform {
+          translation 0.4 0 0
+        }
+      ]
+    }
+    DEF DUPLICATE_PRECEDENCE_CONTAINER Group {
+      children [
+        DEF DUPLICATE_PRECEDENCE_B Group {
+          children [
+            DEF PRECEDENCE_C Transform {
+              translation 0.3 0 0
+            }
+          ]
+        }
+      ]
+    }
+    DEF DUPLICATE_PRECEDENCE_B Group {
+      children [
+        DEF PRECEDENCE_C Transform {
+          translation 0.2 0 0
+        }
+      ]
+    }
   ]
   boundingObject DEF BO Box {
     size 0.1 0.1 0.1
