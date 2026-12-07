@@ -5,6 +5,7 @@ Released on XXX XXth, 2026.
   - Enhancements
     - Allowed the DEF paths passed to `wb_supervisor_node_get_from_def` to skip intermediate nodes, searching direct children first and then all descendants in depth-first order ([#7159](https://github.com/cyberbotics/webots/pull/7159)).
   - Bug Fixes
+    - Fixed a crash when loading worlds containing hidden kinematic parameters inside template PROTO nodes ([#7148](https://github.com/cyberbotics/webots/pull/7148)).
     - Fixed Webots getting stuck at startup on macOS when it receives no event from the system, for example when started minimized on a continuous integration machine ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
     - Fixed objects partly or completely missing in the 3D view and in the images of the cameras, range-finders and lidars when Webots runs in a macOS virtual machine on Apple silicon, where OpenGL is only provided by a software renderer that fails to draw triangles extending beyond the viewport ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
 
@@ -40,7 +41,6 @@ Released on December 3rd, 2026.
     - **Removed `libController.a` and `libCppController.a` libraries on Windows. Please use `Controller.lib` and `CppController.lib` instead ([#6753](https://github.com/cyberbotics/webots/pull/6753)).**
     - Unified the timestep values used in the template controllers across all languages to use the truncated value returned by `wb_robot_get_basic_time_step()` ([#7013](https://github.com/cyberbotics/webots/pull/7013)).
   - Bug Fixes
-    - Fixed a crash when loading worlds containing hidden kinematic parameters inside template PROTO nodes ([#7148](https://github.com/cyberbotics/webots/pull/7148)).
     - Fixed the `tiago_hey5_hand` controller of the `tiago_hey5_hand.wbt` sample world of the TIAGo robot, which was not compiled ([#6093](https://github.com/cyberbotics/webots/pull/6093)).
     - Fixed the OSM importer rotating elevation terrain and placing imported buildings at zero altitude when using `--enable-3D` ([#7101](https://github.com/cyberbotics/webots/pull/7101)).
     - Fixed [Connector](connector.md) nodes snapping to a skewed orientation when one of the connectors is static or when their x-axes are already collinear ([#7138](https://github.com/cyberbotics/webots/pull/7138)).
