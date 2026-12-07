@@ -29,19 +29,19 @@ class Supervisor(Robot):
     def getSelf(self) -> Node:
         return Node(tag=0)
 
-    def getFromDef(self, d: str) -> Node:
+    def getFromDef(self, d: str) -> typing.Optional[Node]:
         node = Node(DEF=d)
         return node if node._ref else None
 
-    def getFromId(self, id) -> Node:
+    def getFromId(self, id) -> typing.Optional[Node]:
         node = Node(id=id)
         return node if node._ref else None
 
-    def getFromDevice(self, tag) -> Node:
+    def getFromDevice(self, tag) -> typing.Optional[Node]:
         node = Node(tag=tag)
         return node if node._ref else None
 
-    def getSelected(self) -> Node:
+    def getSelected(self) -> typing.Optional[Node]:
         node = Node(selected=True)
         return node if node._ref else None
 

@@ -81,7 +81,7 @@ class Field:
     def getCount(self) -> int:
         return self.count
 
-    def getActualField(self) -> 'Field':
+    def getActualField(self) -> typing.Optional['Field']:
         field = wb.wb_supervisor_field_get_actual_field(self._ref)
         return Field(field) if field else None
 

@@ -119,22 +119,22 @@ class Node:
     def exportString(self):
         return wb.wb_supervisor_node_export_string(self._ref).decode()
 
-    def getField(self, fieldName: str) -> Field:
+    def getField(self, fieldName: str) -> typing.Optional[Field]:
         field = wb.wb_supervisor_node_get_field(self._ref, str.encode(fieldName))
         return Field(field) if field else None
 
-    def getFieldByIndex(self, index: int) -> Field:
+    def getFieldByIndex(self, index: int) -> typing.Optional[Field]:
         field = wb.wb_supervisor_node_get_field_by_index(self._ref, index)
         return Field(field) if field else None
 
     def getNumberOfFields(self) -> int:
         return self.number_of_fields
 
-    def getBaseNodeField(self, fieldName: str) -> Field:
+    def getBaseNodeField(self, fieldName: str) -> typing.Optional[Field]:
         field = wb.wb_supervisor_node_get_base_node_field(self._ref, str.encode(fieldName))
         return Field(field) if field else None
 
-    def getBaseNodeFieldByIndex(self, index: int) -> Field:
+    def getBaseNodeFieldByIndex(self, index: int) -> typing.Optional[Field]:
         field = wb.wb_supervisor_node_get_base_node_field_by_index(self._ref, index)
         return Field(field) if field else None
 
@@ -344,12 +344,12 @@ wb.wb_supervisor_field_get_mf_node.restype = ctypes.c_void_p
 wb.wb_supervisor_field_get_sf_node.restype = ctypes.c_void_p
 
 
-def getSFNode(self) -> Node:
+def getSFNode(self) -> typing.Optional[Node]:
     node = wb.wb_supervisor_field_get_sf_node(self._ref)
     return Node(ref=node) if node else None
 
 
-def getMFNode(self, index: int) -> Node:
+def getMFNode(self, index: int) -> typing.Optional[Node]:
     node = wb.wb_supervisor_field_get_mf_node(self._ref, index)
     return Node(ref=node) if node else None
 
