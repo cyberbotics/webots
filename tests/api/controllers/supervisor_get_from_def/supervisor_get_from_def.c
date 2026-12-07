@@ -35,7 +35,8 @@ int main(int argc, char **argv) {
     3, wb_supervisor_field_get_sf_vec3f(direct_duplicated_c_translation), DIRECT_DUPLICATED_C_TRANSLATION, 0.000001,
     "wb_supervisor_node_get_from_def should return the matching descendant of the second direct duplicate");
 
-  // The direct DUPLICATE_PRECEDENCE_B must win over the nested one.
+  // DUPLICATE_PRECEDENCE_CONTAINER precedes the direct DUPLICATE_PRECEDENCE_B in the world, so a plain
+  // depth-first search would reach the nested one first; the direct children must nevertheless win.
   WbNodeRef precedence_c = wb_supervisor_node_get_from_def("SOLID_PROTO.DUPLICATE_PRECEDENCE_B.PRECEDENCE_C");
   ts_assert_pointer_not_null(precedence_c, "wb_supervisor_node_get_from_def should search direct children first");
   WbFieldRef precedence_c_translation = wb_supervisor_node_get_field(precedence_c, "translation");

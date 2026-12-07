@@ -90,13 +90,6 @@ DEF SOLID_PROTO SolidProto {
         }
       ]
     }
-    DEF DUPLICATE_PRECEDENCE_B Group {
-      children [
-        DEF PRECEDENCE_C Transform {
-          translation 0.2 0 0
-        }
-      ]
-    }
     DEF DUPLICATE_PRECEDENCE_CONTAINER Group {
       children [
         DEF DUPLICATE_PRECEDENCE_B Group {
@@ -105,6 +98,13 @@ DEF SOLID_PROTO SolidProto {
               translation 0.3 0 0
             }
           ]
+        }
+      ]
+    }
+    DEF DUPLICATE_PRECEDENCE_B Group {
+      children [
+        DEF PRECEDENCE_C Transform {
+          translation 0.2 0 0
         }
       ]
     }
