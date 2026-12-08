@@ -382,7 +382,7 @@ void WbSimulationCluster::fillSurfaceParameters(const WbContactProperties *cp, c
   // add tracks surface velocity
   const WbTrack *t = dynamic_cast<const WbTrack *>(s1);
   WbVector3 contactNormal(contact->geom.normal);
-  dBodyID trackBody;
+  dBodyID trackBody = NULL;
   if (t)
     trackBody = dGeomGetBody(wg1->odeGeom());
   else {
@@ -393,8 +393,9 @@ void WbSimulationCluster::fillSurfaceParameters(const WbContactProperties *cp, c
     }
   }
   const double surfaceVelocity = t ? t->contactSurfaceVelocity() : 0.0;
-  // Keep the contact's original friction direction when the track is stationary.
-  if (surfaceVelocity != 0.0) {
+  // Ignore residual belt motion below 1 micrometer per second so a position
+  // controller holding the belt does not override the contact friction.
+  if (t && fabs(surfaceVelocity) > 1e-6) {
     contactNormal.normalize();
     const WbMatrix4 m(t->matrix());
     WbVector3 bodyZAxis(m(0, 2), m(1, 2), m(2, 2));

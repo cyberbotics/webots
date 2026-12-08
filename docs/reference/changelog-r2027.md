@@ -5,7 +5,7 @@ Released on XXX XXth, 2026.
   - Enhancements
     - Allowed the DEF paths passed to `wb_supervisor_node_get_from_def` to skip intermediate nodes, searching direct children first and then all descendants in depth-first order ([#7159](https://github.com/cyberbotics/webots/pull/7159)).
   - Bug Fixes
-    - Fixed stationary [Track](track.md) nodes overriding the contact friction direction ([#2388](https://github.com/cyberbotics/webots/issues/2388)).
+    - Fixed stationary and nearly stationary [Track](track.md) nodes overriding the contact friction direction ([#7167](https://github.com/cyberbotics/webots/pull/7167)).
     - Fixed Webots getting stuck at startup on macOS when it receives no event from the system, for example when started minimized on a continuous integration machine ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
     - Fixed objects partly or completely missing in the 3D view and in the images of the cameras, range-finders and lidars when Webots runs in a macOS virtual machine on Apple silicon, where OpenGL is only provided by a software renderer that fails to draw triangles extending beyond the viewport ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
 

@@ -4,6 +4,10 @@ EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
 EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
 
 WorldInfo {
+  info [
+    "Compares a plain incline and a Track under load at zero, near-zero and moving belt speeds."
+  ]
+  title "Track contact friction test"
   basicTimeStep 16
   contactProperties [
     ContactProperties {
@@ -15,6 +19,10 @@ WorldInfo {
       bounce 0
     }
   ]
+}
+Viewpoint {
+  orientation -0.22526625 0.09330834 0.96981889 2.37762969
+  position 1.8 -1.8 1.9
 }
 Solid {
   translation 0 -0.35 0.65
@@ -51,6 +59,9 @@ Robot {
         LinearMotor {
           name "belt"
         }
+        PositionSensor {
+          name "belt position"
+        }
       ]
     }
     TestSuiteEmitter {
@@ -60,8 +71,9 @@ Robot {
   controller "track_stationary_contact"
   supervisor TRUE
 }
+# Both loads start against the top faces of their inclines.
 DEF PLAIN_LOAD Solid {
-  translation -0.338 -0.35 0.555
+  translation -0.338 -0.35 0.5299
   rotation 0 1 0 -0.5235987756
   children [
     DEF LOAD_SHAPE Shape {
@@ -79,7 +91,7 @@ DEF PLAIN_LOAD Solid {
   }
 }
 DEF TRACK_LOAD Solid {
-  translation -0.338 0.35 0.555
+  translation -0.338 0.35 0.5299
   rotation 0 1 0 -0.5235987756
   children [
     USE LOAD_SHAPE
