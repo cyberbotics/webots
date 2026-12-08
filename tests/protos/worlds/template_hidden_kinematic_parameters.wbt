@@ -1,0 +1,57 @@
+#VRML_SIM R2027a utf8
+
+EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
+EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
+EXTERNPROTO "webots://tests/protos/protos/TemplateHiddenKinematicNestedChild.proto"
+EXTERNPROTO "webots://tests/protos/protos/TemplateHiddenKinematicParent.proto"
+EXTERNPROTO "webots://tests/protos/protos/TemplateHiddenKinematicRegenerator.proto"
+
+WorldInfo {
+  coordinateSystem "NUE"
+}
+Viewpoint {
+  orientation -0.35 0.9 0.25 1.2
+  position 3.5 2.0 3.5
+}
+Background {
+  skyColor [
+    0.4 0.7 1
+  ]
+}
+DirectionalLight {
+  direction 0.2 -1 0.5
+}
+DEF CASE1 TemplateHiddenKinematicParent {
+  hidden translation_1 0.25 0.35 0.45
+  hidden rotation_1 0 1 0 0.75
+  nestedChild DEF CASE1_CHILD TemplateHiddenKinematicNestedChild {
+  }
+}
+DEF CASE2 TemplateHiddenKinematicRegenerator {
+  hidden translation_0 1.2 0.3 -0.4
+  hidden rotation_0 0 1 0 0.8
+  hidden position_0_0 0.65
+  name "case2"
+}
+DEF CASE3 TemplateHiddenKinematicRegenerator {
+  hidden translation_0 -1.5 0.25 0.5
+  hidden rotation_0 1 0 0 0.4
+  hidden position_0_5 1.23
+  translation -2.0 0.5 1.0
+  rotation 0 0 1 0.5
+  name "case3"
+  hasJoint FALSE
+}
+Robot {
+  children [
+    TestSuiteEmitter {
+    }
+  ]
+  controller "template_hidden_kinematic_parameters"
+  controllerArgs [
+    "template_hidden_kinematic_parameters"
+  ]
+  supervisor TRUE
+}
+TestSuiteSupervisor {
+}
