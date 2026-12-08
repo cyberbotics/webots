@@ -54,6 +54,15 @@ jobs:
         export JAVA_HOME="$(/usr/libexec/java_home -v 16)"
         export PATH=/Library/Frameworks/Python.framework/Versions/3.11/bin:/usr/local/bin/:$PATH
         make distrib -j4
+    - name: Add Master Suffix to Package Names
+      # a nightly package would otherwise bear the name of the release package of the same version
+      if: ${{ github.event_name == 'schedule' }}
+      run: |
+        cd distribution
+        for f in *; do
+          n=$(echo "$f" | sed -E 's/(20[0-9]{2}[a-z](-rev[0-9]+)?)/\1-master/')
+          if [ -f "$f" ] && [ "$n" != "$f" ]; then mv "$f" "$n"; fi
+        done
     - name: Create/Update GitHub release
       if: ${{ (github.event_name == 'push' || github.event_name == 'schedule') }}
       run: |
