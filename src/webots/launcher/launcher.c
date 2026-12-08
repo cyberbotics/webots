@@ -33,8 +33,8 @@ static int fail(const char *function, const char *info) {
   DWORD e = GetLastError();
   if (e) {
     LPSTR m = NULL;
-    FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, e,
-                  MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US), (LPSTR)&m, 0, NULL);
+    FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, e,
+                   MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US), (LPSTR)&m, 0, NULL);
     char message[1024];
     const char *lf = info ? "\n" : "";
     const char *i = info ? info : "";
@@ -42,9 +42,9 @@ static int fail(const char *function, const char *info) {
     snprintf(message, sizeof(message), "%s failed with error %lu.\n%s%s%s", function, e, m, i, lf);
     LocalFree(m);
 #ifdef WEBOTSW
-    MessageBox(NULL, message, "Webots launcher error", MB_ICONERROR | MB_OK);
+    MessageBoxA(NULL, message, "Webots launcher error", MB_ICONERROR | MB_OK);
 #else
-    fprintf(stderr, message);
+    fprintf(stderr, "%s", message);
 #endif
   } else
     fprintf(stderr, "%s failed with no error.\n", function);

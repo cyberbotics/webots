@@ -34,10 +34,6 @@ class ContactPoint:
 
 
 class Node:
-    pass
-
-
-class Node:
     wb.wb_supervisor_node_get_root.restype = ctypes.c_void_p
     wb.wb_supervisor_node_get_selected.restype = ctypes.c_void_p
     wb.wb_supervisor_node_get_from_def.restype = ctypes.c_void_p
@@ -89,7 +85,7 @@ class Node:
     def getId(self) -> int:
         return self.id
 
-    def getParentNode(self) -> Node:
+    def getParentNode(self) -> 'Node':
         node = wb.wb_supervisor_node_get_parent_node(self._ref)
         return Node(ref=node) if node else None
 
@@ -100,7 +96,7 @@ class Node:
         proto = wb.wb_supervisor_node_get_proto(self._ref)
         return Proto(proto) if proto else None
 
-    def getFromProtoDef(self, DEF: str) -> Node:
+    def getFromProtoDef(self, DEF: str) -> 'Node':
         node = wb.wb_supervisor_node_get_from_proto_def(self._ref, str.encode(DEF))
         return Node(ref=node) if node else None
 
@@ -149,16 +145,16 @@ class Node:
         o = wb.wb_supervisor_node_get_orientation(self._ref)
         return [o[0], o[1], o[2], o[3], o[4], o[5], o[6], o[7], o[8]]
 
-    def getPose(self, fromNode: Node = None) -> typing.List[float]:
+    def getPose(self, fromNode: 'Node' = None) -> typing.List[float]:
         fromNodeRef = fromNode._ref if fromNode else None
         p = wb.wb_supervisor_node_get_pose(self._ref, fromNodeRef)
         return [p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15]]
 
-    def enablePoseTracking(self, samplingPeriod: int, fromNode: Node = None):
+    def enablePoseTracking(self, samplingPeriod: int, fromNode: 'Node' = None):
         fromNodeRef = fromNode._ref if fromNode else None
         wb.wb_supervisor_node_enable_pose_tracking(self._ref, samplingPeriod, fromNodeRef)
 
-    def disablePoseTracking(self, fromNode: Node = None):
+    def disablePoseTracking(self, fromNode: 'Node' = None):
         fromNodeRef = fromNode._ref if fromNode else None
         wb.wb_supervisor_node_disable_pose_tracking(self._ref, fromNodeRef)
 
@@ -211,7 +207,7 @@ class Node:
     def moveViewpoint(self):
         wb.wb_supervisor_node_move_viewpoint(self._ref)
 
-    def setVisibility(self, fromNode: Node, visible: bool):
+    def setVisibility(self, fromNode: 'Node', visible: bool):
         wb.wb_supervisor_node_set_visibility(self._ref, fromNode._ref, 1 if visible else 0)
 
     def addForce(self, force: typing.List[float], relative: bool):
