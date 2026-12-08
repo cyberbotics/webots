@@ -62,14 +62,14 @@ namespace webots {
 
 ```python
 from typing import Optional
-from controller import Node, Robot, Supervisor
+from controller import Device, Node, Robot, Supervisor
 
 class Supervisor(Robot):
     def getRoot(self) -> Node:
     def getSelf(self) -> Node:
     def getFromDef(self, d: str) -> Optional[Node]:
     def getFromId(self, id: int) -> Optional[Node]:
-    def getFromDevice(self, tag: int) -> Optional[Node]:
+    def getFromDevice(self, device: Device) -> Optional[Node]:
     def getSelected(self) -> Optional[Node]:
     # ...
 ```
@@ -1103,7 +1103,7 @@ from controller import ContactPoint, Node
 class Node:
     def getContactPoints(self, includeDescendants: bool = False) -> List[ContactPoint]:
     def enableContactPointsTracking(self, samplingPeriod: int, includeDescendants: bool = False) -> None:
-    def disableContactPointsTracking(self, includeDescendants: bool = False) -> None:
+    def disableContactPointsTracking(self) -> None:
     # ...
 ```
 
@@ -2570,7 +2570,7 @@ from controller import Robot, Supervisor
 
 class Supervisor(Robot):
     def worldLoad(self, filename: str) -> None:
-    def worldSave(self, filename: Optional[str] = None) -> int:
+    def worldSave(self, filename: Optional[str] = None) -> bool:
     def worldReload(self) -> None:
     # ...
 ```
@@ -2859,8 +2859,8 @@ namespace webots {
 from controller import Robot, Supervisor
 
 class Supervisor(Robot):
-    def animationStartRecording(self, filename: str) -> int:
-    def animationStopRecording(self) -> int:
+    def animationStartRecording(self, filename: str) -> bool:
+    def animationStopRecording(self) -> bool:
     # ...
 ```
 
@@ -3733,8 +3733,7 @@ supervisor = Supervisor()
 
 rootNode = supervisor.getRoot()  # get root of the scene tree
 rootChildrenField = rootNode.getField('children')
-if rootChildrenField is not None:
-    rootChildrenField.importMFNodeFromString(4, 'DEF MY_ROBOT Robot { controller "my_controller" }')
+rootChildrenField.importMFNodeFromString(4, 'DEF MY_ROBOT Robot { controller "my_controller" }')
 
 ...
 

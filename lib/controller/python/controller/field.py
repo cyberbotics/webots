@@ -250,7 +250,7 @@ class Field:
     @property
     def value(self) -> typing.Union[bool, int, float, str, typing.List[float]]:
         if self.type == Field.SF_BOOL:
-            return wb.wb_supervisor_field_get_sf_bool(self._ref)
+            return wb.wb_supervisor_field_get_sf_bool(self._ref) != 0
         elif self.type == Field.SF_INT32:
             return wb.wb_supervisor_field_get_sf_int32(self._ref)
         elif self.type == Field.SF_FLOAT:
