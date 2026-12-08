@@ -137,7 +137,8 @@ geometry IndexedFaceSet {
 
 For an `SFNode` field, a VRML `NULL` value becomes JavaScript `null` in both `value` and `defaultValue`.
 A missing property still evaluates to `undefined`.
-If a template tests an empty node with `fields.appearance.value === undefined`, change the comparison to `fields.appearance.value === null`.
+Before reading a node's fields, check that the node exists with `if (fields.appearance.value)`.
+This also works in older versions of Webots, where an empty node evaluates to `undefined`.
 
 %figure "Content of the context object"
 

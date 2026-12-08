@@ -62,6 +62,8 @@ PROTO TemplateExaustiveParameters [
       else if (fields.sfn1.value === null || fields.sfn1.value.fields.material.value === null ||
               fields.sfn1.value.fields.material.value.fields.shininess.value !== 0.5)
         message = 'regular SFNode test failed';
+      else if (fields.sfn1.value.fields.texture.value !== null)
+        message = 'nested empty SFNode test failed';
       else if (fields.sfn1.value.node_name != 'Appearance')
         message = 'regular SFNode.node_name test failed';
       else if (fields.sfn2.value === null || fields.sfn2.value.fields.boxLengths.value === undefined ||
