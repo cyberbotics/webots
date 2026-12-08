@@ -896,7 +896,9 @@ Here is an example:
 <!-- -->
 
 > **Note** [Python]: `getImage()` returns a flat `bytes` buffer with four bytes per pixel in blue, green, red, alpha order.
-Pass the buffer, the image width and the pixel coordinates to `Camera.imageGetGray()` to average the three color channels.
+Pass the buffer, the image width and the pixel coordinates to `Camera.imageGetRed()`, `Camera.imageGetGreen()`, `Camera.imageGetBlue()` or `Camera.imageGetGray()` to read one pixel.
+The first image is available after one sampling period.
+Calling `getImage()` or `getImageArray()` before enabling the camera or before the first image is available raises `ValueError`.
 This example assumes the device is named `camera`.
 It enables the camera and waits one sampling period before reading the center pixel.
 
@@ -910,24 +912,22 @@ It enables the camera and waits one sampling period before reading the center pi
 >
 > if robot.step(time_step) != -1:
 >     image = camera.getImage()
->     if image:
->         width = camera.getWidth()
->         x = width // 2
->         y = camera.getHeight() // 2
->         print(Camera.imageGetGray(image, width, x, y))
+>     width = camera.getWidth()
+>     x = width // 2
+>     y = camera.getHeight() // 2
+>     print(Camera.imageGetGray(image, width, x, y))
 > ```
 
-> For direct indexing, replace the image read inside the step above with the following code.
+> For direct indexing, use the following code as the body of the `if robot.step(time_step) != -1:` block above.
 `getImageArray()` builds a list of RGB values indexed by `[x][y]`.
 Converting the whole image to a list is slower than reading a single pixel from the byte buffer.
 
 > ```python
 > image = camera.getImageArray()
-> if image:
->     x = camera.getWidth() // 2
->     y = camera.getHeight() // 2
->     red, green, blue = image[x][y]
->     print(red, green, blue)
+> x = camera.getWidth() // 2
+> y = camera.getHeight() // 2
+> red, green, blue = image[x][y]
+> print(red, green, blue)
 > ```
 
 <!-- -->
