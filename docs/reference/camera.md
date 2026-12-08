@@ -898,7 +898,7 @@ Here is an example:
 > **Note** [Python]: `getImage()` returns a flat `bytes` buffer with four bytes per pixel in blue, green, red, alpha order.
 Pass the buffer, the image width and the pixel coordinates to `Camera.imageGetRed()`, `Camera.imageGetGreen()`, `Camera.imageGetBlue()` or `Camera.imageGetGray()` to read one pixel.
 The first image is available after one sampling period.
-Calling `getImage()` or `getImageArray()` before enabling the camera or before the first image is available raises `ValueError`.
+Calling `getImage()` or `getImageArray()` before enabling the camera or before the first `step()` after enabling it raises `ValueError`.
 This example assumes the device is named `camera`.
 It enables the camera and waits one sampling period before reading the center pixel.
 
