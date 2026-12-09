@@ -16,6 +16,7 @@ Webots will run on most recent Linux distributions running glibc2.11.1 or earlie
 This includes fairly recent Ubuntu, Debian, Fedora, SuSE, RedHat, etc.
 Webots comes in three different package types: `.deb` (Debian package), `.tar.bz2` (tarball package) and `.snap` (snap package).
 The Debian package is aimed at the latest LTS Ubuntu Linux distribution whereas the tarball and snap packages includes many dependency libraries and are therefore best suited for installation on other Linux distributions.
+Although Webots only officially supports the latest two Ubuntu LTS releases, many users report successfully running the Debian package on Debian 13.
 All these packages can be installed from our [official GitHub repository](https://github.com/cyberbotics/webots/releases).
 
 > **Note**: Webots will run much faster if you install an accelerated OpenGL drivers.

@@ -54,6 +54,15 @@ jobs:
         export JAVA_HOME="$(/usr/libexec/java_home -v 16)"
         export PATH=/Library/Frameworks/Python.framework/Versions/3.11/bin:/usr/local/bin/:$PATH
         make distrib -j4
+    - name: Add Master Suffix to Package Names
+      # a nightly package would otherwise bear the name of the release package of the same version
+      if: ${{ github.event_name == 'schedule' }}
+      run: |
+        cd distribution
+        for f in *; do
+          n=$(echo "$f" | sed -E 's/(20[0-9]{2}[a-z](-rev[0-9]+)?)/\1-master/')
+          if [ -f "$f" ] && [ "$n" != "$f" ]; then mv "$f" "$n"; fi
+        done
     - name: Create/Update GitHub release
       if: ${{ (github.event_name == 'push' || github.event_name == 'schedule') }}
       run: |
@@ -89,6 +98,8 @@ jobs:
       with:
         python-version: 3.11
     - name: Test
+      # without a limit, a run in which Webots gets stuck lasts until the 6 hours limit of the job
+      timeout-minutes: 180
       run: |
         brew install urdfdom
         export WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE=true
@@ -98,6 +109,15 @@ jobs:
         export WEBOTS_HOME_PATH=$PWD # required for tests to find Makefile.include
         export BRANCH_HASH=$(git log -1 --format='%H')
         python tests/test_suite.py
+    - uses: actions/upload-artifact@v7
+      if: failure()
+      with:
+        name: test-results-${{ matrix.os }}
+        path: |
+          tests/output.txt
+          tests/webots_stdout.txt
+          tests/webots_stderr.txt
+          tests/diagnostics/
   delete-artifacts:
     needs: [build, test-suite]
     # not if the build job was skipped: there is no artifact then, and listing the artifacts of a run that has just

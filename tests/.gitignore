@@ -1,4 +1,5 @@
 /cppcheck_report.txt
+/diagnostics/
 /output.txt
 /world_counter.txt
 /webots_stderr.txt
