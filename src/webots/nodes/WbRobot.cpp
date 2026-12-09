@@ -850,6 +850,7 @@ void WbRobot::dispatchMessage(QDataStream &stream) {
       else
         handleMessage(stream);
       // a request that was not read, like a command unknown to the robot, would be handled again forever
+      // cppcheck-suppress knownConditionTrueFalse
       valid = deviceObject->pos() > position;
     }
 
