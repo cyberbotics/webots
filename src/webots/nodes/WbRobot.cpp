@@ -827,26 +827,36 @@ void WbRobot::writeConfigure(WbDataStream &stream) {
 }
 
 void WbRobot::dispatchMessage(QDataStream &stream) {
+  QIODevice *const deviceObject = stream.device();
   while (!stream.atEnd()) {
     WbDeviceTag tag;
     stream >> tag;
     int size;
     stream >> size;
 
-    if (tag == 0) {
-      const int end = stream.device()->pos() + size;
-      do  // handle all requests for this robot
+    // the requests for the robot or for one of its devices are never empty and cannot be longer than what was received
+    bool valid = size > 0 && size <= deviceObject->bytesAvailable();
+    WbDevice *const d = (valid && tag != 0) ? findDevice(tag) : NULL;
+    if (valid && tag != 0 && d == NULL) {  // device was deleted in Webots (but the controller does not know about it)
+      stream.skipRawData(size);
+      continue;
+    }
+
+    const qint64 end = deviceObject->pos() + size;
+    while (valid && deviceObject->pos() < end) {  // handle all requests for this robot or device
+      const qint64 position = deviceObject->pos();
+      if (d)
+        d->handleMessage(stream);
+      else
         handleMessage(stream);
-      while (stream.device()->pos() < end);
-    } else {
-      WbDevice *const d = findDevice(tag);
-      if (d) {
-        const int end = stream.device()->pos() + size;
-        do  // handle all requests for this device
-          d->handleMessage(stream);
-        while (stream.device()->pos() < end);
-      } else  // device was deleted in Webots (but the controller does not know about it)
-        stream.skipRawData(size);
+      // a request that was not read, like a command unknown to the robot, would be handled again forever
+      valid = deviceObject->pos() > position;
+    }
+
+    if (!valid) {
+      // what follows in the stream cannot be interpreted as requests any more
+      warn(tr("Ignoring an invalid message received from the controller."));
+      return;
     }
   }
 }
