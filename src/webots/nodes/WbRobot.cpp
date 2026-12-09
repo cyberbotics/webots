@@ -835,30 +835,32 @@ void WbRobot::dispatchMessage(QDataStream &stream) {
     stream >> size;
 
     // the requests for the robot or for one of its devices are never empty and cannot be longer than what was received
-    bool valid = size > 0 && size <= deviceObject->bytesAvailable();
-    WbDevice *const d = (valid && tag != 0) ? findDevice(tag) : NULL;
-    if (valid && tag != 0 && d == NULL) {  // device was deleted in Webots (but the controller does not know about it)
+    if (size <= 0 || size > deviceObject->bytesAvailable()) {
+      // what follows in the stream cannot be interpreted as requests any more
+      warn(tr("Ignoring an invalid message received from the controller."));
+      return;
+    }
+
+    WbDevice *const d = tag == 0 ? NULL : findDevice(tag);
+    if (tag != 0 && d == NULL) {  // device was deleted in Webots (but the controller does not know about it)
       stream.skipRawData(size);
       continue;
     }
 
     const qint64 end = deviceObject->pos() + size;
-    while (valid && deviceObject->pos() < end) {  // handle all requests for this robot or device
+    do {  // handle all requests for this robot or device
       const qint64 position = deviceObject->pos();
       if (d)
         d->handleMessage(stream);
-      else
+      else  // tag == 0: the requests are for the robot itself
         handleMessage(stream);
-      // a request that was not read, like a command unknown to the robot, would be handled again forever
       // cppcheck-suppress knownConditionTrueFalse
-      valid = deviceObject->pos() > position;
-    }
-
-    if (!valid) {
-      // what follows in the stream cannot be interpreted as requests any more
-      warn(tr("Ignoring an invalid message received from the controller."));
-      return;
-    }
+      if (deviceObject->pos() <= position) {
+        // a request that was not read, like a command unknown to the robot, would be handled again forever
+        warn(tr("Ignoring an invalid message received from the controller."));
+        return;
+      }
+    } while (deviceObject->pos() < end);
   }
 }
 
