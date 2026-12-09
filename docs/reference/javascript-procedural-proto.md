@@ -852,6 +852,9 @@ However, special care should be taken when using PROTOs that have side effects (
 Additionally, Robot nodes will restart their controllers when regenerated.
 Using `tags: indirectFieldAccess` in the PROTO file will cause the PROTO to be regenerated whenever any field is modified, even if it is not used in a template statement.
 
+> **Note**: ODE-managed kinematic values (such as `translation`, `rotation`, and joint `position`) cannot be reliably restored for template generation if they are not specified explicitly (i.e. when loaded from [PROTO hidden fields](proto-hidden-fields.md)).
+Applying hidden kinematic parameters on world load or simulation reset drops template regeneration rather than re-evaluating the PROTO, so the generated body retains the structure built from the explicit or default field values.
+
 ### Optimization
 
 By default, PROTO files are considered to be deterministic.
