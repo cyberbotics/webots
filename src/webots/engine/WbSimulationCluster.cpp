@@ -392,10 +392,10 @@ void WbSimulationCluster::fillSurfaceParameters(const WbContactProperties *cp, c
       contactNormal *= -1;
     }
   }
-  const double surfaceVelocity = t ? t->contactSurfaceVelocity() : 0.0;
-  // Ignore residual belt motion below 1 micrometer per second so a position
+  // Ignore residual belt motion up to 1 micrometer per second so a position
   // controller holding the belt does not override the contact friction.
-  if (t && fabs(surfaceVelocity) > 1e-6) {
+  static const double MIN_TRACK_SURFACE_VELOCITY = 1e-6;
+  if (t && fabs(t->contactSurfaceVelocity()) > MIN_TRACK_SURFACE_VELOCITY) {
     contactNormal.normalize();
     const WbMatrix4 m(t->matrix());
     WbVector3 bodyZAxis(m(0, 2), m(1, 2), m(2, 2));
@@ -419,7 +419,7 @@ void WbSimulationCluster::fillSurfaceParameters(const WbContactProperties *cp, c
     sign *= (fabs(acos(dotProduct) - M_PI_2) / M_PI_2);
 
     contact->surface.mode = contact->surface.mode | dContactMotion1;
-    contact->surface.motion1 = surfaceVelocity * sign;
+    contact->surface.motion1 = t->contactSurfaceVelocity() * sign;
     if (trackBody != NULL) {
       contact->surface.mode = contact->surface.mode | dContactFDir1;
       WbVector3 forceDir(m(0, 0), m(1, 0), m(2, 0));
