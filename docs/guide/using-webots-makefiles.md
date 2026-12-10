@@ -106,6 +106,17 @@ To use the C API in a C++ controller you need to add this line in your controlle
 USE_C_API = true
 ```
 
+#### Using a Webots Installed with CMake
+
+A Webots installed with the CMake build, which is not officially supported, keeps its resources in `<prefix>/share/webots`, which is its `WEBOTS_HOME`, and its libraries and header files in `<prefix>/lib/webots` and `<prefix>/include/webots`.
+It describes them in the `webots-controller`, `webots-cpp-controller` and `webots-ode` pkg-config files of `<prefix>/lib/pkgconfig`.
+Setting `WEBOTS_USE_PKG_CONFIG` to `1` takes the libraries, the header files and the object file of the physics plugins from these pkg-config files, which requires `pkg-config`.
+Webots sets it when it builds a controller, and you can set it to build one from a terminal:
+
+```sh
+make WEBOTS_HOME=/usr/local/share/webots WEBOTS_USE_PKG_CONFIG=1
+```
+
 #### Verbose Compilation
 
 It is possible to display detailed information about the executed sequence of commands by setting the VERBOSE variable to a non-empty value in your controller Makefile:

@@ -405,6 +405,11 @@ void WbBuildEditor::make(const QString &target) {
   env.remove("CXX_SOURCES");
   env.remove("USE_C_API");
 
+  // a Webots installed by the CMake build takes the controller and ODE libraries and header files from its pkg-config
+  // files, as they are not in WEBOTS_HOME (see resources/make/flags.mk)
+  if (WbStandardPaths::isInstalledLayout())
+    env.insert("WEBOTS_USE_PKG_CONFIG", "1");
+
 #ifdef __APPLE__
   // we should add a new environment variable for the macOS build to include the "Contents/" directory
   env.insert("WEBOTS_HOME_PATH", WbStandardPaths::webotsHomePath() + "Contents/");

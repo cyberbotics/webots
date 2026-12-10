@@ -18,7 +18,8 @@
 # See documentation in $(WEBOTS_HOME_PATH)/resources/Makefile.include
 
 C_SOURCES = $(wildcard *.c)
-LIBRARIES = -lgeneric_robot_window
+LIBRARIES = -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lgeneric_robot_window
+MAIN_TARGET_COPY = $(CURDIR)/$(MAIN_TARGET)
 
 null :=
 space := $(null) $(null)
@@ -26,7 +27,11 @@ WEBOTS_HOME_PATH?=$(subst $(space),\ ,$(strip $(subst \,/,$(WEBOTS_HOME))))
 include $(WEBOTS_HOME_PATH)/resources/Makefile.os.include
 
 ifeq ($(OSTYPE),linux)
- LIBRARIES += -Wl,-rpath,'$$ORIGIN'/../../../../../lib/controller
+ ifdef WEBOTS_GENERIC_WINDOW_RPATH_REL
+  LIBRARIES += -Wl,-rpath,'$$ORIGIN'/$(WEBOTS_GENERIC_WINDOW_RPATH_REL)
+ else
+  LIBRARIES += -Wl,-rpath,'$$ORIGIN'/../../../../../lib/controller
+ endif
 endif
 
 include $(WEBOTS_HOME_PATH)/resources/Makefile.include

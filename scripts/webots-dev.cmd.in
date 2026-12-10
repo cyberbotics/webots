@@ -1,0 +1,29 @@
+@echo off
+setlocal
+
+set "WEBOTS_DEV_EXECUTABLE=@WEBOTS_DEV_EXECUTABLE@"
+
+set "WEBOTS_HOME=@WEBOTS_DEV_HOME@"
+set "WEBOTS_USE_PKG_CONFIG=1"
+
+set "PATH=@WEBOTS_DEV_CMD_PATH@;%PATH%"
+
+if "%~1"=="" goto launch_webots
+set "WEBOTS_FIRST_ARG=%~1"
+if "%WEBOTS_FIRST_ARG:~0,1%"=="-" goto launch_webots_with_args
+if exist "%~1" goto launch_webots_with_args
+where "%~1" >nul 2>nul
+if errorlevel 1 goto launch_webots_with_args
+goto run_command
+
+:launch_webots
+"%WEBOTS_DEV_EXECUTABLE%"
+exit /b %ERRORLEVEL%
+
+:launch_webots_with_args
+"%WEBOTS_DEV_EXECUTABLE%" %*
+exit /b %ERRORLEVEL%
+
+:run_command
+%*
+exit /b %ERRORLEVEL%

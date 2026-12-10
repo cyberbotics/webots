@@ -15,7 +15,11 @@
 #ifndef WB_JOYSTICK_LISTENER_HPP
 #define WB_JOYSTICK_LISTENER_HPP
 
+#if defined(__has_include) && __has_include(<OIS/OISJoyStick.h>)
 #include <OIS/OISJoyStick.h>
+#else
+#include <OISJoyStick.h>
+#endif
 #include <QtCore/QObject>
 
 class WbJoystickListener : public QObject, public OIS::JoyStickListener {
