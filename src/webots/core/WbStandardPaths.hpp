@@ -22,6 +22,9 @@ namespace WbStandardPaths {
   const QString &webotsHomePath();     // e.g. /usr/local/webots/
   const QString &webotsLibPath();      // e.g. /usr/local/webots/lib/webots/
   const QString &controllerLibPath();  // e.g. /usr/local/webots/lib/controller/
+  // home folder of a Webots installed by the CMake build, empty otherwise and in the official builds
+  QString installedHomePath(const QString &executableDirPath);
+  bool isInstalledLayout();  // true for <prefix>/bin/webots with its resources in <prefix>/share/webots
 #ifdef _WIN32
   const QString &webotsMsys64Path();  // e.g. C:/Program Files/Webots/msys64/
 #endif

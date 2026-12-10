@@ -16,18 +16,31 @@ import ctypes
 import os
 import sys
 
+
+def _controller_library_path(name):
+    # the libraries of WEBOTS_HOME, or, for a Webots installed by the CMake build on Linux or Windows, the ones in the
+    # folder that contains this package
+    home_path = os.path.join(os.environ['WEBOTS_HOME'], 'lib', 'controller', name)
+    if os.path.isfile(home_path):
+        return home_path
+    sdk_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', name))
+    if os.path.isfile(sdk_path):
+        return sdk_path
+    return home_path
+
+
 # Keep DLL directory handles alive to prevent garbage collection (Windows only)
 _dll_directory_handles = []
 
 if sys.platform == 'linux' or sys.platform == 'linux2':
-    path = os.path.join('lib', 'controller', 'libController.so')
+    path = _controller_library_path('libController.so')
 elif sys.platform == 'win32':
-    path = os.path.join('lib', 'controller', 'Controller.dll')
+    path = _controller_library_path('Controller.dll')
     # Since Python 3.8, dependent DLLs are no longer found via PATH on Windows.
     # Add directories containing required runtime DLLs to the search path.
     webots_home = os.environ['WEBOTS_HOME']
     for dll_dir in [
-        os.path.join(webots_home, 'lib', 'controller'),
+        os.path.dirname(path),
         # In the installed distribution, MinGW runtime DLLs (libgcc_s_seh-1.dll,
         # libwinpthread-1.dll, libstdc++-6.dll) are placed in msys64/ucrt64/bin/cpp.
         os.path.join(webots_home, 'msys64', 'ucrt64', 'bin', 'cpp'),
@@ -45,7 +58,7 @@ elif sys.platform == 'win32':
 elif sys.platform == 'darwin':
     path = os.path.join('Contents', 'lib', 'controller', 'libController.dylib')
 
-wb = ctypes.cdll.LoadLibrary(os.path.join(os.environ['WEBOTS_HOME'], path))
+wb = ctypes.cdll.LoadLibrary(path if os.path.isabs(path) else os.path.join(os.environ['WEBOTS_HOME'], path))
 
 if sys.platform == 'win32':
-    ctypes.cdll.LoadLibrary(os.path.join(os.environ['WEBOTS_HOME'], 'lib', 'controller', 'generic_robot_window.dll'))
+    ctypes.cdll.LoadLibrary(_controller_library_path('generic_robot_window.dll'))

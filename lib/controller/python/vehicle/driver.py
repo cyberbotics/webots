@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from controller import Supervisor
+from controller.wb import _controller_library_path
 import ctypes
 import os
 import sys
@@ -35,13 +36,13 @@ class Driver(Supervisor):
     @staticmethod
     def loadApi() -> ctypes.cdll:
         if sys.platform == 'linux' or sys.platform == 'linux2':
-            path = os.path.join('lib', 'controller')
-            car = 'libcar.so'
-            driver = 'libdriver.so'
+            ctypes.cdll.LoadLibrary(_controller_library_path('libcar.so'))
+            Driver.api = ctypes.cdll.LoadLibrary(_controller_library_path('libdriver.so'))
+            return
         elif sys.platform == 'win32':
-            path = os.path.join('lib', 'controller')
-            car = 'car.dll'
-            driver = 'driver.dll'
+            ctypes.cdll.LoadLibrary(_controller_library_path('car.dll'))
+            Driver.api = ctypes.cdll.LoadLibrary(_controller_library_path('driver.dll'))
+            return
         elif sys.platform == 'darwin':
             path = os.path.join('Contents', 'lib', 'controller')
             car = 'libcar.dylib'
