@@ -1,0 +1,52 @@
+# CMake-generated environment of the Webots of the build folder, laid out like an installation in @WEBOTS_DEV_PREFIX@.
+
+webots_dev_to_shell_path() {
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -u "$1"
+  else
+    printf '%s\n' "$1"
+  fi
+}
+
+WEBOTS_DEV_EXECUTABLE="$(webots_dev_to_shell_path "@WEBOTS_DEV_EXECUTABLE@")"
+# C:/... on Windows, which both the MSYS2 tools and the native ones, like pkg-config, understand
+if command -v cygpath >/dev/null 2>&1; then
+  export WEBOTS_HOME="$(cygpath -m "@WEBOTS_DEV_HOME@")"
+else
+  export WEBOTS_HOME="@WEBOTS_DEV_HOME@"
+fi
+# the Makefiles take the controller and ODE libraries and header files from the pkg-config files of this installation
+export WEBOTS_USE_PKG_CONFIG=1
+
+if [ -n "@WEBOTS_DEV_QT_QPA_PLATFORM@" ]; then
+  export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-@WEBOTS_DEV_QT_QPA_PLATFORM@}"
+fi
+export QT_ENABLE_HIGHDPI_SCALING="${QT_ENABLE_HIGHDPI_SCALING:-1}"
+
+if [ -z "${TMPDIR:-}" ]; then
+  export TMPDIR="/tmp"
+fi
+
+if [ -z "${WEBOTS_TMPDIR:-}" ]; then
+  export WEBOTS_TMPDIR="${TMPDIR%/}/webots-${USER:-user}"
+fi
+mkdir -p "$WEBOTS_TMPDIR" 2>/dev/null || :
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "$XDG_RUNTIME_DIR" ]; then
+  WEBOTS_DEV_RUNTIME_DIR="${TMPDIR%/}/webots-runtime-${UID:-$(id -u 2>/dev/null || echo user)}"
+  mkdir -p "$WEBOTS_DEV_RUNTIME_DIR" 2>/dev/null || :
+  chmod 700 "$WEBOTS_DEV_RUNTIME_DIR" 2>/dev/null || :
+  export XDG_RUNTIME_DIR="$WEBOTS_DEV_RUNTIME_DIR"
+  unset WEBOTS_DEV_RUNTIME_DIR
+fi
+
+# the controller libraries, for extern controllers
+webots_dev_lib_dir="$(webots_dev_to_shell_path "@WEBOTS_DEV_CONTROLLER_LIB_DIR@")"
+eval "webots_dev_current_path=\${@WEBOTS_DEV_PATH_ENVIRONMENT_VARIABLE@:-}"
+case ":${webots_dev_current_path}:" in
+  *:"$webots_dev_lib_dir":*) ;;
+  *) export @WEBOTS_DEV_PATH_ENVIRONMENT_VARIABLE@="$webots_dev_lib_dir${webots_dev_current_path:+:$webots_dev_current_path}" ;;
+esac
+
+unset -f webots_dev_to_shell_path
+unset webots_dev_lib_dir webots_dev_current_path

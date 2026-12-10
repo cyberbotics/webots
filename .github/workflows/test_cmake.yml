@@ -1,0 +1,232 @@
+name: CMake build
+
+on:
+  pull_request:
+    paths:
+      - '**/CMakeLists.txt'
+      - '**/*.cmake'
+      - 'scripts/*.in'
+      - 'scripts/build_controllers.sh'
+      - 'src/**'
+      - 'include/**'
+      - 'lib/controller/python/**'
+      - 'resources/Makefile*'
+      - 'resources/make/**'
+      - 'src/webots/launcher/webots-linux.sh'
+      - '.github/workflows/test_cmake.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: CMake (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build pkg-config \
+            qt6-base-dev qt6-declarative-dev qt6-websockets-dev \
+            libassimp-dev libcups2-dev libfreetype-dev libgl-dev libglm-dev libglu1-mesa-dev \
+            libois-dev libopenal-dev libpopt-dev libstb-dev xvfb
+      - name: Configure, build, and install
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 4
+          cmake --install build --prefix "$PWD/stage"
+      - name: Check the staged installation
+        run: |
+          set -eu
+          QT_QPA_PLATFORM=offscreen stage/bin/webots-bin --version
+          test -x stage/bin/webots
+          test -f stage/share/webots/resources/proto-list.xml
+          test -f stage/lib/webots/libgeneric_robot_window.so
+          test -f stage/lib/webots/libcar.so
+          test -f stage/share/webots/resources/projects/plugins/robot_windows/generic/libgeneric.so
+          test -f stage/share/webots/resources/projects/plugins/physics/physics.o
+          test ! -e stage/bin/libttspico.so
+          # Verify a copied sample controller and physics plugin build against the staged SDK,
+          # locating its pkg-config files from WEBOTS_HOME as a user would
+          WORK="$(mktemp -d)"
+          mkdir -p "$WORK/controllers" "$WORK/plugins/physics"
+          cp -r stage/share/webots/projects/samples/tutorials/controllers/epuck_go_forward "$WORK/controllers/"
+          make WEBOTS_HOME="$PWD/stage/share/webots" WEBOTS_USE_PKG_CONFIG=1 \
+             -C "$WORK/controllers/epuck_go_forward" clean release
+          test -x "$WORK/controllers/epuck_go_forward/epuck_go_forward"
+          cp -r stage/share/webots/projects/samples/howto/physics/plugins/physics/flying_mybot "$WORK/plugins/physics/"
+          make WEBOTS_HOME="$PWD/stage/share/webots" WEBOTS_USE_PKG_CONFIG=1 \
+             -C "$WORK/plugins/physics/flying_mybot" clean release
+          test -f "$WORK/plugins/physics/flying_mybot/libflying_mybot.so"
+          rm -rf "$WORK"
+      - name: Run a world with the staged installation
+        run: |
+          set -euo pipefail
+          WORK="$(mktemp -d)"
+          mkdir -p "$WORK/worlds" "$WORK/controllers/c_controller" "$WORK/controllers/python_supervisor"
+          cat > "$WORK/worlds/smoke.wbt" <<'WBT'
+          #VRML_SIM R2027a utf8
+          WorldInfo {
+            basicTimeStep 32
+          }
+          Viewpoint {
+          }
+          Robot {
+            name "c robot"
+            controller "c_controller"
+          }
+          Robot {
+            translation 1 0 0
+            name "python supervisor"
+            controller "python_supervisor"
+            supervisor TRUE
+          }
+          WBT
+          cat > "$WORK/controllers/c_controller/c_controller.c" <<'C'
+          #include <stdio.h>
+          #include <webots/robot.h>
+          int main() {
+            wb_robot_init();
+            while (wb_robot_step(32) != -1)
+              printf("C controller running\n");
+            wb_robot_cleanup();
+            return 0;
+          }
+          C
+          cat > "$WORK/controllers/python_supervisor/python_supervisor.py" <<'PY'
+          from controller import Supervisor
+          supervisor = Supervisor()
+          for _ in range(10):
+              supervisor.step(32)
+              print('Python supervisor running')
+          supervisor.simulationQuit(0)
+          PY
+          printf 'include $(WEBOTS_HOME)/resources/Makefile.include\n' > "$WORK/controllers/c_controller/Makefile"
+          make WEBOTS_HOME="$PWD/stage/share/webots" WEBOTS_USE_PKG_CONFIG=1 -C "$WORK/controllers/c_controller"
+          timeout 120 xvfb-run -a stage/bin/webots --batch --mode=fast --no-rendering --stdout --stderr \
+            "$WORK/worlds/smoke.wbt" 2>&1 | tee "$WORK/log.txt"
+          grep -q "C controller running" "$WORK/log.txt"
+          grep -q "Python supervisor running" "$WORK/log.txt"
+          # the same with the Webots of the build folder, which webots-dev runs like an installation
+          build/webots-dev make -C "$WORK/controllers/c_controller" clean release
+          timeout 120 xvfb-run -a build/webots-dev --batch --mode=fast --no-rendering --stdout --stderr \
+            "$WORK/worlds/smoke.wbt" 2>&1 | tee "$WORK/log-dev.txt"
+          grep -q "C controller running" "$WORK/log-dev.txt"
+          grep -q "Python supervisor running" "$WORK/log-dev.txt"
+          rm -rf "$WORK"
+
+  windows:
+    name: CMake (Windows UCRT64)
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          pacboy: >-
+            clang:p cmake:p gcc:p ninja:p pkgconf:p
+            qt6-base:p qt6-declarative:p qt6-websockets:p
+            assimp:p dlfcn:p freetype:p glm:p ois:p openal:p openvr:p popt:p python:p stb:p
+          install: git make
+      - name: Install the legacy DirectX runtime
+        # MSYS2's libOIS.dll links XINPUT1_3.dll, which only the DirectX End-User
+        # Runtime provides. Drop this once OIS loads XInput at runtime.
+        shell: pwsh
+        run: choco install directx --no-progress -y
+      - name: Configure, build, and install
+        run: |
+          set -e
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          cmake --build build --parallel 4
+          cmake --install build --prefix "$(cygpath -am stage)"
+      - name: Check the staged installation
+        run: |
+          set -e
+          test -f stage/bin/webots.exe
+          test -f stage/bin/Controller.dll
+          test -f stage/bin/CppController.dll
+          test -f stage/bin/ode.dll
+          test -f stage/share/webots/resources/projects/plugins/physics/physics.o
+          test -f stage/share/webots/projects/samples/tutorials/controllers/epuck_go_forward/epuck_go_forward.c
+          QT_QPA_PLATFORM=offscreen timeout 30 stage/bin/webots.exe --version
+          test -f stage/bin/python/controller/wb.py
+          test -f stage/bin/generic_robot_window.dll
+          test -f stage/bin/car.dll
+          test -f stage/share/webots/resources/proto-list.xml
+      - name: Install a software OpenGL renderer
+        uses: ssciwr/setup-mesa-dist-win@v3
+        with:
+          version: '24.2.1'
+          build-type: 'release-mingw'
+      - name: Run a world with the staged installation
+        run: |
+          set -euo pipefail
+          WORK="$(mktemp -d)"
+          mkdir -p "$WORK/worlds" "$WORK/controllers/c_controller" "$WORK/controllers/python_supervisor"
+          cat > "$WORK/worlds/smoke.wbt" <<'WBT'
+          #VRML_SIM R2027a utf8
+          WorldInfo {
+            basicTimeStep 32
+          }
+          Viewpoint {
+          }
+          Robot {
+            name "c robot"
+            controller "c_controller"
+          }
+          Robot {
+            translation 1 0 0
+            name "python supervisor"
+            controller "python_supervisor"
+            supervisor TRUE
+          }
+          WBT
+          cat > "$WORK/controllers/c_controller/c_controller.c" <<'C'
+          #include <stdio.h>
+          #include <webots/robot.h>
+          int main() {
+            wb_robot_init();
+            while (wb_robot_step(32) != -1)
+              printf("C controller running\n");
+            wb_robot_cleanup();
+            return 0;
+          }
+          C
+          cat > "$WORK/controllers/python_supervisor/python_supervisor.py" <<'PY'
+          from controller import Supervisor
+          supervisor = Supervisor()
+          for _ in range(10):
+              supervisor.step(32)
+              print('Python supervisor running')
+          supervisor.simulationQuit(0)
+          PY
+          printf 'include $(WEBOTS_HOME)/resources/Makefile.include\n' > "$WORK/controllers/c_controller/Makefile"
+          # build the C controller against the staged SDK, locating its pkg-config files from WEBOTS_HOME
+          make WEBOTS_HOME="$(cygpath -am stage/share/webots)" WEBOTS_USE_PKG_CONFIG=1 \
+            -C "$WORK/controllers/c_controller"
+          export MESA_GL_VERSION_OVERRIDE=3.3
+          export LIBGL_ALWAYS_SOFTWARE=true
+          timeout 300 stage/bin/webots.exe --batch --mode=fast --no-rendering --stdout --stderr \
+            "$(cygpath -am "$WORK/worlds/smoke.wbt")" 2>&1 | tee "$WORK/log.txt"
+          grep -q "C controller running" "$WORK/log.txt"
+          grep -q "Python supervisor running" "$WORK/log.txt"
+          # the same with the Webots of the build folder, which webots-dev runs like an installation
+          build/webots-dev make -C "$WORK/controllers/c_controller" clean release
+          timeout 300 build/webots-dev --batch --mode=fast --no-rendering --stdout --stderr \
+            "$(cygpath -am "$WORK/worlds/smoke.wbt")" 2>&1 | tee "$WORK/log-dev.txt"
+          grep -q "C controller running" "$WORK/log-dev.txt"
+          grep -q "Python supervisor running" "$WORK/log-dev.txt"
+          rm -rf "$WORK"
