@@ -1,17 +1,23 @@
 # Webots R2027 Change Log
 
 ## Webots R2027b
-Released on ??.
+Released on XXX XXth, 2027.
   - Bug Fixes
     - Fixed the project's `.wbproj` file not being hidden on Windows when the project path contains non-ASCII characters ([#7157](https://github.com/cyberbotics/webots/pull/7157)).
   - New Robots, Devices and Objects
     - Added a model of the [OneRobotics A1](https://github.com/katazen/onerobot_h1) 7-DoF robotic arm ([#7022](https://github.com/cyberbotics/webots/pull/7022)).
+    - Fixed `make clean release` and other combinations of goals in controller, plugin and library Makefiles ([#7158](https://github.com/cyberbotics/webots/pull/7158)).
+    - Fixed controllers, plugins and libraries not being rebuilt when a header changes, for `.cc` and `.c++` sources and for macOS fat binaries ([#7158](https://github.com/cyberbotics/webots/pull/7158)).
+    - Fixed a crash at startup when no splash screen image is found ([#7166](https://github.com/cyberbotics/webots/pull/7166)).
 
 ## Webots R2027a Revision 1
 Released on XXX XXth, 2026.
   - Enhancements
     - Allowed the DEF paths passed to `wb_supervisor_node_get_from_def` to skip intermediate nodes, searching direct children first and then all descendants in depth-first order ([#7159](https://github.com/cyberbotics/webots/pull/7159)).
   - Bug Fixes
+    - Fixed stationary and nearly stationary [Track](track.md) nodes overriding the contact friction direction ([#7167](https://github.com/cyberbotics/webots/pull/7167)).
+    - Fixed Python `Supervisor.getFromDevice` to accept a `Device` and corrected the return types of several Supervisor and Field methods ([#7168](https://github.com/cyberbotics/webots/pull/7168)).
+    - Fixed a crash when loading worlds containing hidden kinematic parameters inside template PROTO nodes ([#7148](https://github.com/cyberbotics/webots/pull/7148)).
     - Fixed Webots getting stuck at startup on macOS when it receives no event from the system, for example when started minimized on a continuous integration machine ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
     - Fixed objects partly or completely missing in the 3D view and in the images of the cameras, range-finders and lidars when Webots runs in a macOS virtual machine on Apple silicon, where OpenGL is only provided by a software renderer that fails to draw triangles extending beyond the viewport ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
 
