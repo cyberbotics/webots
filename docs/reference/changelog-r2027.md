@@ -4,6 +4,8 @@
 Released on XXX XXth, 2027.
   - Bug Fixes
     - Fixed the project's `.wbproj` file not being hidden on Windows when the project path contains non-ASCII characters ([#7157](https://github.com/cyberbotics/webots/pull/7157)).
+  - New Robots, Devices and Objects
+    - Added a model of the [OneRobotics A1](https://github.com/katazen/onerobot_h1) 7-DoF robotic arm ([#7022](https://github.com/cyberbotics/webots/pull/7022)).
     - Fixed `make clean release` and other combinations of goals in controller, plugin and library Makefiles ([#7158](https://github.com/cyberbotics/webots/pull/7158)).
     - Fixed controllers, plugins and libraries not being rebuilt when a header changes, for `.cc` and `.c++` sources and for macOS fat binaries ([#7158](https://github.com/cyberbotics/webots/pull/7158)).
     - Fixed a crash at startup when no splash screen image is found ([#7166](https://github.com/cyberbotics/webots/pull/7166)).
