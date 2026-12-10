@@ -2,6 +2,8 @@
 
 ## Webots R2027b
 Released on XXX XXth, 2027.
+  - Enhancements
+    - Allowed the location of the controller and ODE libraries and header files used by the controller, plugin and library Makefiles to be overridden ([#7180](https://github.com/cyberbotics/webots/pull/7180)).
   - Bug Fixes
     - Fixed the project's `.wbproj` file not being hidden on Windows when the project path contains non-ASCII characters ([#7157](https://github.com/cyberbotics/webots/pull/7157)).
     - Fixed `make clean release` and other combinations of goals in controller, plugin and library Makefiles ([#7158](https://github.com/cyberbotics/webots/pull/7158)).

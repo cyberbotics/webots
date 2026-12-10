@@ -58,6 +58,16 @@
 ### if you want to use the Webots C API in your C++ controller program:
 ### USE_C_API = true
 ###
+### ---- Webots SDK location ----
+### the Webots libraries and headers are taken from WEBOTS_HOME by default; to
+### build against libraries or headers located elsewhere, set these variables
+### before including this Makefile.include, or on the make command line:
+### WEBOTS_CONTROLLER_LIB_PATH = /path/to/the/controller/libraries
+### WEBOTS_CONTROLLER_C_INCLUDE_PATH = /path/to/include/controller/c
+### WEBOTS_CONTROLLER_CPP_INCLUDE_PATH = /path/to/include/controller/cpp
+### WEBOTS_LIB_PATH = /path/to/the/ode/library
+### WEBOTS_ODE_INCLUDE_PATH = /path/to/the/directory/containing/ode
+###
 ### ---- Debug mode ----
 ### if you want to display the gcc command line for compilation and link, as
 ### well as the rm command details used for cleaning:

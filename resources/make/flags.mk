@@ -66,6 +66,16 @@ endif
  DYNAMIC_LINK_FLAGS += -mmacosx-version-min=$(MACOSX_MIN_SDK_VERSION)
 endif
 
+# location of the Webots headers, which can be overridden by the caller
+ifeq ($(OSTYPE),darwin)
+ WEBOTS_INCLUDE_PATH = $(WEBOTS_HOME)/Contents/include
+else
+ WEBOTS_INCLUDE_PATH = $(WEBOTS_HOME)/include
+endif
+WEBOTS_CONTROLLER_C_INCLUDE_PATH ?= $(WEBOTS_INCLUDE_PATH)/controller/c
+WEBOTS_CONTROLLER_CPP_INCLUDE_PATH ?= $(WEBOTS_INCLUDE_PATH)/controller/cpp
+WEBOTS_ODE_INCLUDE_PATH ?= $(WEBOTS_INCLUDE_PATH)
+
 ifdef USE_CXX
  ifdef BUILD_STATIC_LIBRARY
   LINKER = ar
@@ -75,18 +85,10 @@ ifdef USE_CXX
  ifndef EXCLUDE_CONTROLLERS
   DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lController
   ifdef USE_C_API
-   ifeq ($(OSTYPE),darwin)
-    INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/controller/c"
-   else
-    INCLUDE += -I"$(WEBOTS_HOME)/include/controller/c"
-   endif
+   INCLUDE += -I"$(WEBOTS_CONTROLLER_C_INCLUDE_PATH)"
   else
    DYNAMIC_LIBRARIES += -lCppController
-   ifeq ($(OSTYPE),darwin)
-    INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/controller/cpp"
-   else
-    INCLUDE += -I"$(WEBOTS_HOME)/include/controller/cpp"
-   endif
+   INCLUDE += -I"$(WEBOTS_CONTROLLER_CPP_INCLUDE_PATH)"
   endif
   ifeq ($(OSTYPE),windows)
    DYNAMIC_LINK_FLAGS += -Wl,--enable-auto-import
@@ -103,11 +105,7 @@ else
   LINKER = $(CC)
  endif
  ifndef EXCLUDE_CONTROLLERS
-  ifeq ($(OSTYPE),darwin)
-   INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/controller/c"
-  else
-   INCLUDE += -I"$(WEBOTS_HOME)/include/controller/c"
-  endif
+  INCLUDE += -I"$(WEBOTS_CONTROLLER_C_INCLUDE_PATH)"
   DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lController
  endif
 endif
@@ -163,9 +161,8 @@ ifdef USE_ODE
  ifeq ($(OSTYPE),darwin)
   DYNAMIC_LINK_FLAGS += -flat_namespace -undefined suppress
   DYNAMIC_LIBRARIES += "$(WEBOTS_HOME)/Contents/Resources/projects/plugins/physics/physics.a"
-  INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/ode" -I"$(WEBOTS_HOME)/Contents/include"
  else
   DYNAMIC_LIBRARIES += "$(WEBOTS_HOME)/resources/projects/plugins/physics/physics.o"
-  INCLUDE += -I"$(WEBOTS_HOME)/include/ode" -I"$(WEBOTS_HOME)/include"
  endif
+ INCLUDE += -I"$(WEBOTS_ODE_INCLUDE_PATH)/ode" -I"$(WEBOTS_ODE_INCLUDE_PATH)"
 endif
