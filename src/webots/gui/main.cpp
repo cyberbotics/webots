@@ -14,6 +14,7 @@
 
 #include "WbApplication.hpp"
 #include "WbGuiApplication.hpp"
+#include "WbStandardPaths.hpp"
 
 #include <QtCore/QDir>
 #include <QtCore/QFileInfo>
@@ -150,7 +151,16 @@ int main(int argc, char *argv[]) {
 #ifdef __APPLE__
   QString qtFiltersFilePath = QDir::fromNativeSeparators(webotsDirPath + "/Contents/Resources/qt_warning_filters.conf");
 #else
-  QString qtFiltersFilePath = QDir::fromNativeSeparators(webotsDirPath + "/resources/qt_warning_filters.conf");
+#ifdef __linux__
+  const QString executableDirPath = QFileInfo(QFileInfo("/proc/self/exe").canonicalFilePath()).absolutePath();
+#else
+  const QString executableDirPath = QFileInfo(argv[0]).absolutePath();
+#endif
+  // an installed Webots keeps its resources apart from its executable
+  QString homePath = WbStandardPaths::installedHomePath(executableDirPath);
+  if (homePath.isEmpty())
+    homePath = webotsDirPath + "/";
+  QString qtFiltersFilePath = QDir::fromNativeSeparators(homePath + "resources/qt_warning_filters.conf");
 #endif
   // load qt warning filters from file
   QFile qtFiltersFile(qtFiltersFilePath);

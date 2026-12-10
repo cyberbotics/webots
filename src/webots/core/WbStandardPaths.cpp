@@ -33,6 +33,34 @@
 #include "../../../include/controller/c/webots/utils/system.h"
 #endif
 
+// Locations of an installed Webots, relative to its executable for the home folder, and relative to the home folder
+// for the others: <prefix>/bin/webots, <prefix>/share/webots, <prefix>/lib/webots and <prefix>/include/webots by
+// default. The CMake build defines them from its install directories.
+#ifndef WEBOTS_PACKAGE_HOME_DIR
+#define WEBOTS_PACKAGE_HOME_DIR "../share/webots"
+#endif
+#ifndef WEBOTS_PACKAGE_CONTROLLER_LIB_DIR
+#ifdef _WIN32
+#define WEBOTS_PACKAGE_CONTROLLER_LIB_DIR "../../bin"
+#else
+#define WEBOTS_PACKAGE_CONTROLLER_LIB_DIR "../../lib/webots"
+#endif
+#endif
+#ifndef WEBOTS_PACKAGE_CONTROLLER_INCLUDE_DIR
+#define WEBOTS_PACKAGE_CONTROLLER_INCLUDE_DIR "../../include/webots"
+#endif
+
+static bool gInstalledLayout = false;
+
+QString WbStandardPaths::installedHomePath(const QString &executableDirPath) {
+#ifdef __APPLE__
+  return QString();
+#else
+  const QDir home(QDir(executableDirPath).filePath(WEBOTS_PACKAGE_HOME_DIR));
+  return home.exists("resources") && home.exists("projects") ? home.absolutePath() + "/" : QString();
+#endif
+}
+
 const QString &WbStandardPaths::webotsHomePath() {
   static QString path;
 #ifdef __linux__
@@ -47,6 +75,11 @@ const QString &WbStandardPaths::webotsHomePath() {
 #endif
   if (path.isEmpty()) {
     QDir dir(QCoreApplication::applicationDirPath());
+    path = installedHomePath(dir.absolutePath());
+    if (!path.isEmpty()) {
+      gInstalledLayout = true;
+      return path;
+    }
     for (int i = 0; i < depth; i++)
       if (!dir.cdUp())
         assert(false);
@@ -67,8 +100,21 @@ const QString &WbStandardPaths::webotsLibPath() {
 }
 
 const QString &WbStandardPaths::controllerLibPath() {
-  static QString path = webotsHomePath() + cMacOsContents + "lib/controller/";
+  static QString path = isInstalledLayout() ?
+                          QDir(QDir(webotsHomePath()).filePath(WEBOTS_PACKAGE_CONTROLLER_LIB_DIR)).absolutePath() + "/" :
+                          webotsHomePath() + cMacOsContents + "lib/controller/";
   return path;
+}
+
+bool WbStandardPaths::isInstalledLayout() {
+  webotsHomePath();
+  return gInstalledLayout;
+}
+
+QString WbStandardPaths::controllerSdkIncludePath() {
+  if (!isInstalledLayout())
+    return QString();
+  return QDir(QDir(webotsHomePath()).filePath(WEBOTS_PACKAGE_CONTROLLER_INCLUDE_DIR)).absolutePath();
 }
 
 #ifdef _WIN32
