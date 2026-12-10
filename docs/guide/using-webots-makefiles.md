@@ -11,7 +11,7 @@ So if you are using any of these programming languages or Visual Studio then you
 When using C/C++ or Java, the presence of a Makefile in the controller directory is necessary.
 If the Makefile is missing Webots will automatically propose to create one.
 This Makefile can be modified with a text editor; its purpose is to define project specific variables and to include the global "Makefile.include" file.
-The global "Makefile.include" file is stored in "WEBOTS\_HOME/resources/" directory; it contains the effective build rules and may vary with the Webots version.
+The global "Makefile.include" file is stored in "WEBOTS\_HOME/resources/" directory; it includes the files of the "WEBOTS\_HOME/resources/make/" directory, which contain the effective build rules and may vary with the Webots version.
 Note that Webots Makefiles are platform and language independent.
 
 ### Controller with Several Source Files (C/C++)
