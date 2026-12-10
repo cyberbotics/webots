@@ -106,6 +106,25 @@ To use the C API in a C++ controller you need to add this line in your controlle
 USE_C_API = true
 ```
 
+#### Using Webots Libraries and Headers from Another Location
+
+By default, the Makefiles use the Webots libraries and header files located in the `WEBOTS_HOME` folder.
+To build a controller or a plugin against libraries or header files located elsewhere, for example a Webots build installed in another folder, set the following variables in your Makefile, in the environment or on the `make` command line:
+
+| Variable                               | Usage                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------- |
+| WEBOTS\_CONTROLLER\_LIB\_PATH          | Specifies the directory containing the controller libraries                     |
+| WEBOTS\_CONTROLLER\_C\_INCLUDE\_PATH   | Specifies the directory containing the header files of the C API                |
+| WEBOTS\_CONTROLLER\_CPP\_INCLUDE\_PATH | Specifies the directory containing the header files of the C++ API              |
+| WEBOTS\_LIB\_PATH                      | Specifies the directory containing the ODE library, used by the physics plugins |
+| WEBOTS\_ODE\_INCLUDE\_PATH             | Specifies the directory containing the `ode` folder of the ODE header files     |
+
+For example:
+
+```sh
+make WEBOTS_CONTROLLER_LIB_PATH=/opt/webots/lib/controller WEBOTS_CONTROLLER_C_INCLUDE_PATH=/opt/webots/include/controller/c
+```
+
 #### Verbose Compilation
 
 It is possible to display detailed information about the executed sequence of commands by setting the VERBOSE variable to a non-empty value in your controller Makefile:

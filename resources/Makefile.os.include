@@ -92,22 +92,22 @@ else
  ECHO = echo -e
 endif
 
-# extensions and prefixes
+# extensions and prefixes; the library paths can be overridden by the caller
 STATIC_LIB_EXTENSION = .a
 ifeq ($(OSTYPE),windows)
  EXE_EXTENSION = .exe
  SHARED_LIB_EXTENSION = .dll
- WEBOTS_LIB_PATH=$(subst \,/,$(WEBOTS_HOME))/msys64/ucrt64/bin
- WEBOTS_CONTROLLER_LIB_PATH=$(subst \,/,$(WEBOTS_HOME))/lib/controller
+ WEBOTS_LIB_PATH?=$(subst \,/,$(WEBOTS_HOME))/msys64/ucrt64/bin
+ WEBOTS_CONTROLLER_LIB_PATH?=$(subst \,/,$(WEBOTS_HOME))/lib/controller
 else
  LIB_PREFIX = lib
  ifeq ($(OSTYPE),linux)
   SHARED_LIB_EXTENSION = .so
-  WEBOTS_LIB_PATH=$(WEBOTS_HOME)/lib/webots
-  WEBOTS_CONTROLLER_LIB_PATH=$(WEBOTS_HOME)/lib/controller
+  WEBOTS_LIB_PATH?=$(WEBOTS_HOME)/lib/webots
+  WEBOTS_CONTROLLER_LIB_PATH?=$(WEBOTS_HOME)/lib/controller
  else # macOS
   SHARED_LIB_EXTENSION = .dylib
-  WEBOTS_LIB_PATH=$(WEBOTS_HOME)/Contents/lib/webots
-  WEBOTS_CONTROLLER_LIB_PATH=$(WEBOTS_HOME)/Contents/lib/controller
+  WEBOTS_LIB_PATH?=$(WEBOTS_HOME)/Contents/lib/webots
+  WEBOTS_CONTROLLER_LIB_PATH?=$(WEBOTS_HOME)/Contents/lib/controller
  endif
 endif
