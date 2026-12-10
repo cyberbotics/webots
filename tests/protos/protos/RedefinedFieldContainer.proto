@@ -1,6 +1,6 @@
 #VRML_SIM R2027a utf8
 
-EXTERNPROTO "webots://tests/api/protos/RedefinedFieldBase.proto"
+EXTERNPROTO "webots://tests/protos/protos/RedefinedFieldBase.proto"
 
 PROTO RedefinedFieldContainer [
   field MFNode children []
