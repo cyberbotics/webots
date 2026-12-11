@@ -1359,6 +1359,7 @@ void WbNode::redirectAliasedFields(WbField *param, WbNode *protoInstance, bool s
   gRestoreUniqueIdOnClone = false;
 
   // search self
+  QSet<WbNode *> copiedNodes;
   foreach (WbField *f, fieldsList) {
     if (f->alias() == param->name() && f->type() == param->type()) {
       f->setScope(param->scope());
@@ -1375,11 +1376,21 @@ void WbNode::redirectAliasedFields(WbField *param, WbNode *protoInstance, bool s
       } else
         f->redirectTo(param);
       gParent = tmpParent;
+
+      // the nodes now contained in the redirected field are copies of the parameter value and therefore belong to the
+      // scope of the PROTO instance owning the parameter: they must not be searched again for the same parameter,
+      // otherwise a homonymous field of a copied node redirects to the parameter again, cloning the parameter value
+      // inside itself indefinitely (see #6630)
+      foreach (WbNode *node, subNodes(f, false, false, false))
+        copiedNodes.insert(node);
     }
   }
 
   // do not search in sub nodes of a sub PROTO node
   foreach (WbNode *node, subNodes(false, !searchInParameters, searchInParameters)) {
+    if (copiedNodes.contains(node))
+      continue;
+
     if (node->isProtoInstance()) {
       // search also in parameters of direct sub PROTO nodes
       node->redirectAliasedFields(param, protoInstance, true, copyValueOnly);

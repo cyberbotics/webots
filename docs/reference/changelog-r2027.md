@@ -13,11 +13,13 @@ Released on XXX XXth, 2026.
   - Enhancements
     - Allowed the DEF paths passed to `wb_supervisor_node_get_from_def` to skip intermediate nodes, searching direct children first and then all descendants in depth-first order ([#7159](https://github.com/cyberbotics/webots/pull/7159)).
   - Bug Fixes
+    - Fixed Webots freezing when a controller, or a program connecting to its TCP port as an extern controller, sends an invalid message ([#7176](https://github.com/cyberbotics/webots/pull/7176)).
     - Fixed stationary and nearly stationary [Track](track.md) nodes overriding the contact friction direction ([#7167](https://github.com/cyberbotics/webots/pull/7167)).
     - Fixed Python `Supervisor.getFromDevice` to accept a `Device` and corrected the return types of several Supervisor and Field methods ([#7168](https://github.com/cyberbotics/webots/pull/7168)).
     - Fixed a crash when loading worlds containing hidden kinematic parameters inside template PROTO nodes ([#7148](https://github.com/cyberbotics/webots/pull/7148)).
     - Fixed Webots getting stuck at startup on macOS when it receives no event from the system, for example when started minimized on a continuous integration machine ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
     - Fixed objects partly or completely missing in the 3D view and in the images of the cameras, range-finders and lidars when Webots runs in a macOS virtual machine on Apple silicon, where OpenGL is only provided by a software renderer that fails to draw triangles extending beyond the viewport ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
+    - Fixed a crash when instantiating a PROTO containing a field with the same name as a field of an inner PROTO ([#7177](https://github.com/cyberbotics/webots/pull/7177)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.
