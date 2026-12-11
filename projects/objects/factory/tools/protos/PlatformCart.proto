@@ -15,7 +15,7 @@ PROTO PlatformCart [
 ]
 {
   %<
-    const isDynamic = fields.physics.value !== undefined;
+    const isDynamic = Boolean(fields.physics.value);
   >%
   Solid {
     translation IS translation

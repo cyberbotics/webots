@@ -206,7 +206,7 @@ QString WbProtoTemplateEngine::convertVariantToJavaScriptStatement(const WbVaria
 
         return nodeString;
       } else
-        return "undefined";
+        return "null";
     }
     default:
       assert(false);

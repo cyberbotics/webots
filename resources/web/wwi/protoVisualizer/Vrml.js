@@ -412,7 +412,7 @@ export class SFNode extends SingleValue {
       throw new Error('When exporting to JavaScript, the field should always be defined (or null).');
 
     if (this.value === null)
-      return;
+      return null;
 
     return this.value.toJS();
   }
