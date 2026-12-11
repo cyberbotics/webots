@@ -420,6 +420,12 @@ void WbBuildEditor::make(const QString &target) {
     env.insert("WEBOTS_ODE_INCLUDE_PATH", includePath);
     env.insert("WEBOTS_CONTROLLER_LIB_PATH", libraryPath);
     env.insert("WEBOTS_LIB_PATH", libraryPath);
+    // the pkg-config files are in <prefix>/<libdir>/pkgconfig
+    const QString pkgConfigPath = QDir::cleanPath(QDir(libraryPath).filePath("../pkgconfig"));
+    const QString inheritedPkgConfigPath = env.value("PKG_CONFIG_PATH");
+    env.insert("PKG_CONFIG_PATH", inheritedPkgConfigPath.isEmpty() ?
+                                    pkgConfigPath :
+                                    pkgConfigPath + QDir::listSeparator() + inheritedPkgConfigPath);
   }
 
 #ifdef __APPLE__

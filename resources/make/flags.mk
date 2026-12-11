@@ -76,6 +76,43 @@ WEBOTS_CONTROLLER_C_INCLUDE_PATH ?= $(WEBOTS_INCLUDE_PATH)/controller/c
 WEBOTS_CONTROLLER_CPP_INCLUDE_PATH ?= $(WEBOTS_INCLUDE_PATH)/controller/cpp
 WEBOTS_ODE_INCLUDE_PATH ?= $(WEBOTS_INCLUDE_PATH)
 
+# On Linux, an installed Webots provides pkg-config files in <prefix>/<libdir>/pkgconfig, while WEBOTS_HOME is
+# <prefix>/share/webots: search there after the caller's PKG_CONFIG_PATH. They are used only when WEBOTS_HOME has no
+# controller or ODE library of its own, or when the library path is overridden, so that an installed Webots is never
+# used instead of the one in WEBOTS_HOME. The path is passed to every $(shell) call explicitly because GNU Make
+# before 4.4 does not export variables to it.
+WEBOTS_USE_CONTROLLER_PKG_CONFIG := false
+WEBOTS_USE_ODE_PKG_CONFIG := false
+ifeq ($(OSTYPE),linux)
+ WEBOTS_PKG_CONFIG_DIRS := $(wildcard $(WEBOTS_HOME)/../../lib/pkgconfig $(WEBOTS_HOME)/../../lib64/pkgconfig \
+                                      $(WEBOTS_HOME)/../../lib/*/pkgconfig)
+ WEBOTS_PKG_CONFIG_PATH := $(subst $(space),:,$(strip $(subst :, ,$(PKG_CONFIG_PATH)) $(WEBOTS_PKG_CONFIG_DIRS)))
+ WEBOTS_PKG_CONFIG ?= pkg-config
+ webots_pkg_config = PKG_CONFIG_PATH="$(WEBOTS_PKG_CONFIG_PATH)" $(WEBOTS_PKG_CONFIG)
+ webots_pkg_config_exists = $(shell $(webots_pkg_config) --exists $(1) >/dev/null 2>&1 && echo true)
+ webots_pkg_config_cflags = $(shell $(webots_pkg_config) --cflags $(1) 2>/dev/null)
+ webots_pkg_config_libs = $(shell $(webots_pkg_config) --libs $(1) 2>/dev/null)
+ ifeq ($(wildcard $(WEBOTS_HOME)/lib/controller/libController.so),)
+  WEBOTS_USE_CONTROLLER_PKG_CONFIG := true
+ else ifneq ($(WEBOTS_CONTROLLER_LIB_PATH),$(WEBOTS_HOME)/lib/controller)
+  WEBOTS_USE_CONTROLLER_PKG_CONFIG := true
+ endif
+ ifeq ($(wildcard $(WEBOTS_HOME)/lib/webots/libode.so),)
+  WEBOTS_USE_ODE_PKG_CONFIG := true
+ else ifneq ($(WEBOTS_LIB_PATH),$(WEBOTS_HOME)/lib/webots)
+  WEBOTS_USE_ODE_PKG_CONFIG := true
+ endif
+ ifeq ($(WEBOTS_USE_CONTROLLER_PKG_CONFIG)-$(call webots_pkg_config_exists,webots-controller),true-true)
+  WEBOTS_CONTROLLER_PKG_CONFIG = webots-controller
+ endif
+ ifeq ($(WEBOTS_USE_CONTROLLER_PKG_CONFIG)-$(call webots_pkg_config_exists,webots-cpp-controller),true-true)
+  WEBOTS_CPP_CONTROLLER_PKG_CONFIG = webots-cpp-controller
+ endif
+ ifeq ($(WEBOTS_USE_ODE_PKG_CONFIG)-$(call webots_pkg_config_exists,webots-ode),true-true)
+  WEBOTS_ODE_PKG_CONFIG = webots-ode
+ endif
+endif
+
 ifdef USE_CXX
  ifdef BUILD_STATIC_LIBRARY
   LINKER = ar
@@ -83,9 +120,18 @@ ifdef USE_CXX
   LINKER = $(CXX)
  endif
  ifndef EXCLUDE_CONTROLLERS
-  DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lController
+  ifdef WEBOTS_CONTROLLER_PKG_CONFIG
+   INCLUDE += $(call webots_pkg_config_cflags,$(WEBOTS_CONTROLLER_PKG_CONFIG))
+   # libraries such as the vehicle ones are built next to the controller libraries
+   DYNAMIC_LIBRARIES += $(call webots_pkg_config_libs,$(WEBOTS_CONTROLLER_PKG_CONFIG)) -L"$(WEBOTS_CONTROLLER_LIB_PATH)"
+  else
+   DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lController
+  endif
   ifdef USE_C_API
    INCLUDE += -I"$(WEBOTS_CONTROLLER_C_INCLUDE_PATH)"
+  else ifdef WEBOTS_CPP_CONTROLLER_PKG_CONFIG
+   INCLUDE += $(call webots_pkg_config_cflags,$(WEBOTS_CPP_CONTROLLER_PKG_CONFIG))
+   DYNAMIC_LIBRARIES += $(call webots_pkg_config_libs,$(WEBOTS_CPP_CONTROLLER_PKG_CONFIG))
   else
    DYNAMIC_LIBRARIES += -lCppController
    INCLUDE += -I"$(WEBOTS_CONTROLLER_CPP_INCLUDE_PATH)"
@@ -105,8 +151,14 @@ else
   LINKER = $(CC)
  endif
  ifndef EXCLUDE_CONTROLLERS
-  INCLUDE += -I"$(WEBOTS_CONTROLLER_C_INCLUDE_PATH)"
-  DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lController
+  ifdef WEBOTS_CONTROLLER_PKG_CONFIG
+   INCLUDE += $(call webots_pkg_config_cflags,$(WEBOTS_CONTROLLER_PKG_CONFIG))
+   # libraries such as the vehicle ones are built next to the controller libraries
+   DYNAMIC_LIBRARIES += $(call webots_pkg_config_libs,$(WEBOTS_CONTROLLER_PKG_CONFIG)) -L"$(WEBOTS_CONTROLLER_LIB_PATH)"
+  else
+   INCLUDE += -I"$(WEBOTS_CONTROLLER_C_INCLUDE_PATH)"
+   DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lController
+  endif
  endif
 endif
 
@@ -154,7 +206,11 @@ endif
 ###-----------------------------------------------------------------------------
 
 ifdef USE_ODE
- DYNAMIC_LIBRARIES += -L"$(WEBOTS_LIB_PATH)" -lode
+ ifdef WEBOTS_ODE_PKG_CONFIG
+  DYNAMIC_LIBRARIES += $(call webots_pkg_config_libs,$(WEBOTS_ODE_PKG_CONFIG))
+ else
+  DYNAMIC_LIBRARIES += -L"$(WEBOTS_LIB_PATH)" -lode
+ endif
  ifeq ($(GOAL),profile)
   DYNAMIC_LIBRARIES += -lstdc++
  endif
@@ -164,5 +220,9 @@ ifdef USE_ODE
  else
   DYNAMIC_LIBRARIES += "$(WEBOTS_HOME)/resources/projects/plugins/physics/physics.o"
  endif
- INCLUDE += -I"$(WEBOTS_ODE_INCLUDE_PATH)/ode" -I"$(WEBOTS_ODE_INCLUDE_PATH)"
+ ifdef WEBOTS_ODE_PKG_CONFIG
+  INCLUDE += $(call webots_pkg_config_cflags,$(WEBOTS_ODE_PKG_CONFIG))
+ else
+  INCLUDE += -I"$(WEBOTS_ODE_INCLUDE_PATH)/ode" -I"$(WEBOTS_ODE_INCLUDE_PATH)"
+ endif
 endif

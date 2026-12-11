@@ -112,8 +112,11 @@
 
 #include <QtCore/QStringList>
 
-// this creates and destructs the global instance
-WbConcreteNodeFactory WbConcreteNodeFactory::gFactory;
+// created on first use, see main()
+WbConcreteNodeFactory *WbConcreteNodeFactory::getInstance() {
+  static WbConcreteNodeFactory instance;
+  return &instance;
+}
 
 WbNode *WbConcreteNodeFactory::createNode(const QString &modelName, WbTokenizer *tokenizer, WbNode *parentNode,
                                           const QString *protoUrl) {

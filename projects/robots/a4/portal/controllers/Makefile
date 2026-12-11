@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-ifeq ($(OS),Windows_NT)
+ifneq ($(filter Windows_NT,$(OS))$(filter 1,$(WEBOTS_PACKAGE_BUILD)),)
 TARGETS=portal_pe.Makefile
 else
 TARGETS=

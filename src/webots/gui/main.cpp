@@ -13,6 +13,7 @@
 // limitations under the License.
 
 #include "WbApplication.hpp"
+#include "WbConcreteNodeFactory.hpp"
 #include "WbGuiApplication.hpp"
 #include "WbStandardPaths.hpp"
 
@@ -94,6 +95,9 @@ static void quitApplication(int sig) {
 }
 
 int main(int argc, char *argv[]) {
+  // Create the node factory explicitly: when Webots is linked from static libraries, nothing else
+  // references WbConcreteNodeFactory.o, so a global instance in it would never be constructed.
+  WbConcreteNodeFactory::getInstance();
 #ifdef _WIN32
   // on Windows, the webots binary is located in $WEBOTS_HOME/msys64/ucrt64/bin/webots
   // we need to use GetModuleFileName as argv[0] doesn't always provide an absolute path
