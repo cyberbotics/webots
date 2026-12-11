@@ -440,9 +440,13 @@ void WbController::setProcessEnvironment() {
   // store a unique robot name for the controller
   env.insert("WEBOTS_ROBOT_NAME", mRobot->name());
 
-  // Add the Webots lib path to be able to load (at least) libController
-  QString ldLibraryPath = WbStandardPaths::controllerLibPath();
-  ldLibraryPath.chop(1);
+  // Add the Webots lib path to be able to load (at least) libController, unless the controller libraries are
+  // taken from another location, as the Makefiles allow it
+  QString ldLibraryPath = env.value("WEBOTS_CONTROLLER_LIB_PATH");
+  if (ldLibraryPath.isEmpty())
+    ldLibraryPath = WbStandardPaths::controllerLibPath();
+  if (ldLibraryPath.endsWith('/'))
+    ldLibraryPath.chop(1);
   addToPathEnvironmentVariable(env, ldEnvironmentVariable, ldLibraryPath, false, true);
   // Remove paths needed by Webots only
 #ifdef _WIN32

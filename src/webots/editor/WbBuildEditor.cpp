@@ -405,6 +405,23 @@ void WbBuildEditor::make(const QString &target) {
   env.remove("CXX_SOURCES");
   env.remove("USE_C_API");
 
+  // An installed Webots keeps its resources and projects in <prefix>/share/webots, and its libraries and
+  // header files in the platform's <prefix>/lib and <prefix>/include folders: tell the Makefiles where they are.
+  const QString includePath = WbStandardPaths::controllerSdkIncludePath();
+  if (!includePath.isEmpty()) {
+    const QDir includeDir(includePath);
+#ifdef _WIN32
+    const QString libraryPath = QDir(QDir(WbStandardPaths::webotsHomePath()).filePath("../../lib/webots")).absolutePath();
+#else
+    const QString libraryPath = QDir(WbStandardPaths::controllerLibPath()).absolutePath();
+#endif
+    env.insert("WEBOTS_CONTROLLER_C_INCLUDE_PATH", includeDir.filePath("controller/c"));
+    env.insert("WEBOTS_CONTROLLER_CPP_INCLUDE_PATH", includeDir.filePath("controller/cpp"));
+    env.insert("WEBOTS_ODE_INCLUDE_PATH", includePath);
+    env.insert("WEBOTS_CONTROLLER_LIB_PATH", libraryPath);
+    env.insert("WEBOTS_LIB_PATH", libraryPath);
+  }
+
 #ifdef __APPLE__
   // we should add a new environment variable for the macOS build to include the "Contents/" directory
   env.insert("WEBOTS_HOME_PATH", WbStandardPaths::webotsHomePath() + "Contents/");
