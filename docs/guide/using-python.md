@@ -51,7 +51,7 @@ If it displays the correct Python version, then, everything is setup properly an
 
 ### Libraries
 
-The `WEBOTS_HOME/projects/web/visual_tracking` sample simulation uses the Python [OpenCV](http://opencv.org/) and [NumPy](http://numpy.org/) packages.
+The `WEBOTS_HOME/projects/samples/robotbenchmark/visual_tracking/worlds/visual_tracking.wbt` sample simulation uses the Python [OpenCV](http://opencv.org/) and [NumPy](http://numpy.org/) packages.
 These packages have to be installed on the system in order to correctly run this simulation.
 Using Python *pip*, the *NumPy* package is automatically installed with *opencv-python* package.
 
