@@ -11,6 +11,7 @@ Released on XXX XXth, 2026.
     - Fixed a crash when loading worlds containing hidden kinematic parameters inside template PROTO nodes ([#7148](https://github.com/cyberbotics/webots/pull/7148)).
     - Fixed Webots getting stuck at startup on macOS when it receives no event from the system, for example when started minimized on a continuous integration machine ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
     - Fixed objects partly or completely missing in the 3D view and in the images of the cameras, range-finders and lidars when Webots runs in a macOS virtual machine on Apple silicon, where OpenGL is only provided by a software renderer that fails to draw triangles extending beyond the viewport ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
+    - Fixed the Python controller API star import, which raised a TypeError because `__all__` listed class objects instead of their names ([#7184](https://github.com/cyberbotics/webots/pull/7184)).
     - Fixed a crash when instantiating a PROTO containing a field with the same name as a field of an inner PROTO ([#7177](https://github.com/cyberbotics/webots/pull/7177)).
 
 ## Webots R2027a
