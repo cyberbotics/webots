@@ -364,7 +364,7 @@ void WbHingeJoint::postPhysicsStep() {
   double angleRate = dJointGetHingeAngleRate(mJoint);
   if (mIsReverseJoint)
     angleRate = -angleRate;
-  mPosition -= angleRate * mTimeStep / 1000.0;
+  mPosition -= angleChangeInLastStep(angleRate);
   // ...then refine the update to correspond to the actual measured angle (which is normalized to [-pi,pi]
   double angle = dJointGetHingeAngle(mJoint);
   if (!mIsReverseJoint)

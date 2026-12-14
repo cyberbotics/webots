@@ -417,7 +417,7 @@ void WbHinge2Joint::postPhysicsStep() {
   const WbRotationalMotor *const rm2 = rotationalMotor2();
 
   // First update the position roughly based on the angular rate of the joint so that it is within pi radians...
-  mPosition -= dJointGetHinge2Angle1Rate(mJoint) * mTimeStep / 1000.0;
+  mPosition -= angleChangeInLastStep(dJointGetHinge2Angle1Rate(mJoint));
   // ...then refine the update to correspond to the actual measured angle (which is normalized to [-pi,pi])
   mPosition = WbMathsUtilities::normalizeAngle(-dJointGetHinge2Angle1(mJoint) + mOdePositionOffset, mPosition);
 
@@ -430,7 +430,7 @@ void WbHinge2Joint::postPhysicsStep() {
 
   // First update the position roughly based on the angular rate of the joint so that it is within pi radians...
   // (dJointGetHinge2Angle2Rate() decreases when dJointGetHinge2Angle2() and the position increase)
-  mPosition2 -= dJointGetHinge2Angle2Rate(mJoint) * mTimeStep / 1000.0;
+  mPosition2 -= angleChangeInLastStep(dJointGetHinge2Angle2Rate(mJoint));
   // ...then refine the update to correspond to the actual measured angle (which is normalized to [-pi,pi])
   mPosition2 = WbMathsUtilities::normalizeAngle(dJointGetHinge2Angle2(mJoint) + mOdePositionOffset2, mPosition2);
   WbJointParameters *const p2 = parameters2();

@@ -21,6 +21,8 @@
 
 #include <QtCore/QMap>
 
+#include <cmath>
+
 class QString;
 
 class WbBrake;
@@ -89,6 +91,9 @@ protected:
   QMap<QString, double> mSavedPositions;  // position loaded from a .wbt file
   double mTimeStep;  // keep track of the argument of the last call of 'prePhysicsStep' (wich is then used in 'postPhysicsStep'
                      // to update the mPosition
+  // Angle by which a joint turning at the given angle rate turned during the last physics step: the quaternion update of
+  // ODE turns a body by 2 atan(rate * step / 2), not by rate * step, and the difference exceeds pi above 5.6 rad per step
+  double angleChangeInLastStep(double rate) const { return 2.0 * atan(0.5 * rate * mTimeStep / 1000.0); }
 
   // Joint position offset between ODE and Webots
   // ODE automatically resets the joint offset to 0 when setting the axis and anchor values

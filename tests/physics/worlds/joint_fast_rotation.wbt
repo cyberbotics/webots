@@ -1,0 +1,159 @@
+#VRML_SIM R2027a utf8
+
+EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
+EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
+
+WorldInfo {
+  gravity 0
+  basicTimeStep 8
+}
+Viewpoint {
+  orientation 0.2 0.2 -0.96 1.6
+  position 0.3 6 2.2
+}
+Background {
+  skyColor [
+    0.4 0.7 1
+  ]
+}
+DirectionalLight {
+  direction 0.3 0.5 -1
+}
+Robot {
+  children [
+    DEF BASE_SHAPE Shape {
+      appearance PBRAppearance {
+        baseColor 0.5 0.5 0.5
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 3.6 0.2 0.1
+      }
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 1 0
+        anchor -1.5 0 0.2
+      }
+      device [
+        RotationalMotor {
+          name "hinge motor"
+          maxVelocity 1000
+        }
+        PositionSensor {
+          name "hinge sensor"
+        }
+      ]
+      endPoint Solid {
+        translation -1.5 0 0.2
+        children [
+          DEF BALL_SHAPE Shape {
+            appearance PBRAppearance {
+              baseColor 0.1 0.3 0.8
+              roughness 1
+              metalness 0
+            }
+            geometry Sphere {
+              radius 0.1
+              subdivision 2
+            }
+          }
+        ]
+        name "hinge ball"
+        boundingObject USE BALL_SHAPE
+        physics DEF BALL_PHYSICS Physics {
+          density -1
+          mass 1
+        }
+      }
+    }
+    Hinge2Joint {
+      jointParameters HingeJointParameters {
+        axis 0 0 1
+        anchor -0.5 0 0.2
+      }
+      jointParameters2 JointParameters {
+        axis 0 1 0
+      }
+      device [
+        RotationalMotor {
+          name "hinge2 axis1 motor"
+          maxVelocity 1000
+        }
+        PositionSensor {
+          name "hinge2 axis1 sensor"
+        }
+      ]
+      endPoint Solid {
+        translation -0.5 0 0.2
+        children [
+          USE BALL_SHAPE
+        ]
+        name "hinge2 axis1 ball"
+        boundingObject USE BALL_SHAPE
+        physics USE BALL_PHYSICS
+      }
+    }
+    Hinge2Joint {
+      jointParameters HingeJointParameters {
+        axis 0 0 1
+        anchor 0.5 0 0.2
+      }
+      jointParameters2 JointParameters {
+        axis 0 1 0
+      }
+      device2 [
+        RotationalMotor {
+          name "hinge2 axis2 motor"
+          maxVelocity 1000
+        }
+        PositionSensor {
+          name "hinge2 axis2 sensor"
+        }
+      ]
+      endPoint Solid {
+        translation 0.5 0 0.2
+        children [
+          USE BALL_SHAPE
+        ]
+        name "hinge2 axis2 ball"
+        boundingObject USE BALL_SHAPE
+        physics USE BALL_PHYSICS
+      }
+    }
+    BallJoint {
+      jointParameters BallJointParameters {
+        anchor 1.5 0 0.2
+      }
+      device [
+        RotationalMotor {
+          name "ball axis1 motor"
+          maxVelocity 1000
+        }
+        PositionSensor {
+          name "ball axis1 sensor"
+        }
+      ]
+      endPoint Solid {
+        translation 1.5 0 0.2
+        children [
+          USE BALL_SHAPE
+        ]
+        name "ball axis1 ball"
+        boundingObject USE BALL_SHAPE
+        physics USE BALL_PHYSICS
+      }
+    }
+    TestSuiteEmitter {
+    }
+  ]
+  boundingObject USE BASE_SHAPE
+  physics Physics {
+    density -1
+    mass 100
+  }
+  controller "joint_fast_rotation"
+}
+TestSuiteSupervisor {
+}
