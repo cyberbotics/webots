@@ -98,7 +98,7 @@ int main(int argc, char **argv) {
   wb_position_sensor_enable(spin_sensor, time_step);
   wb_motor_set_position(spin_motor, INFINITY);
   wb_motor_set_velocity(spin_motor, SPIN_VELOCITY);
-  wb_robot_step(500);  // reach the target velocity
+  wb_robot_step(62 * time_step);  // reach the target velocity
   double previous_position = wb_position_sensor_get_value(spin_sensor);
   for (int s = 0; s < 50; ++s) {
     wb_robot_step(time_step);

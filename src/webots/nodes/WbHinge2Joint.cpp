@@ -169,8 +169,15 @@ bool WbHinge2Joint::resetJointPositions() {
 }
 
 void WbHinge2Joint::updateOdePositionOffset() {
-  WbJoint::updateOdePositionOffset();
-  mOdePositionOffset2 = position(2);
+  // update both offsets before placing the stops: the second axis stops depend on mOdePositionOffset2
+  const double newValue = position(1);
+  const double newValue2 = position(2);
+  if (mOdePositionOffset == newValue && mOdePositionOffset2 == newValue2)
+    return;
+
+  mOdePositionOffset = newValue;
+  mOdePositionOffset2 = newValue2;
+  applyToOdeMinAndMaxStop();
 }
 
 void WbHinge2Joint::applyToOdeAxis() {
