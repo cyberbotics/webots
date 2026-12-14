@@ -233,6 +233,7 @@ void WbHinge2Joint::applyToOdeMinAndMaxStop() {
   m = p2 ? p2->minStop() : 0.0;
   M = p2 ? p2->maxStop() : 0.0;
   if (m != M) {
+    // as for the first axis, the ODE stops apply to the opposite of the position (see getInfo1() in hinge2.cpp)
     double min = -M + mOdePositionOffset2;
     double max = -m + mOdePositionOffset2;
     WbMathsUtilities::clampAngles(min, max);
@@ -421,7 +422,8 @@ void WbHinge2Joint::postPhysicsStep() {
     emit updateMuscleStretch(rm->computeFeedback() / rm->maxForceOrTorque(), false, 1);
 
   // First update the position roughly based on the angular rate of the joint so that it is within pi radians...
-  mPosition2 += dJointGetHinge2Angle2Rate(mJoint) * mTimeStep / 1000.0;
+  // (dJointGetHinge2Angle2Rate() decreases when dJointGetHinge2Angle2() and the position increase)
+  mPosition2 -= dJointGetHinge2Angle2Rate(mJoint) * mTimeStep / 1000.0;
   // ...then refine the update to correspond to the actual measured angle (which is normalized to [-pi,pi])
   mPosition2 = WbMathsUtilities::normalizeAngle(dJointGetHinge2Angle2(mJoint) + mOdePositionOffset2, mPosition2);
   WbJointParameters *const p2 = parameters2();
