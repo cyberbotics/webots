@@ -17,6 +17,7 @@ Released on XXX XXth, 2026.
     - Fixed robots made of very light bodies (insect scale) turning to NaN when a joint limit or a friction constraint was released ([#7197](https://github.com/cyberbotics/webots/pull/7197)).
     - Fixed the `minStop` and `maxStop` of the second axis of the [Hinge2Joint](hinge2joint.md), which pushed the joint further past them instead of holding it and were left at their previous place when the joint axes were applied again (for example after a supervisor moved the robot), and the position of this axis jumping by 2π when it turns by more than about 1.7 rad per step ([#7191](https://github.com/cyberbotics/webots/pull/7191)).
     - Fixed the physics solver silently returning NaN instead of reporting an internal error when its step length is not a number ([#7200](https://github.com/cyberbotics/webots/pull/7200)).
+    - Fixed the position of the [HingeJoint](hingejoint.md), [Hinge2Joint](hinge2joint.md) and [BallJoint](balljoint.md) jumping by 2π at every step when the joint velocity exceeds about 5.6 rad per step (e.g. 700 rad/s with a `basicTimeStep` of 8 ms) ([#7193](https://github.com/cyberbotics/webots/pull/7193)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.

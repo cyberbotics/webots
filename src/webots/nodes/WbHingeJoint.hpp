@@ -55,6 +55,7 @@ protected:
   void updatePosition(double position) override;  // position change caused by the jerk of a statically based robot
   WbHingeJointParameters *hingeJointParameters() const;
   void applyToOdeSpringAndDampingConstants(dBodyID body, dBodyID parentBody) override;
+  double angleChangeInLastStep(double rate) const;  // angle turned during the last step by a joint turning at this rate
 
 protected slots:
   void updateParameters() override;
