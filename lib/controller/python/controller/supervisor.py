@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from .wb import wb
+from .device import Device
 from .node import Node
 from .robot import Robot
 import ctypes
@@ -29,19 +30,31 @@ class Supervisor(Robot):
     def getSelf(self) -> Node:
         return Node(tag=0)
 
-    def getFromDef(self, d: str) -> Node:
+    def getFromDef(self, d: str) -> typing.Optional[Node]:
         node = Node(DEF=d)
         return node if node._ref else None
 
-    def getFromId(self, id) -> Node:
+    def getFromId(self, id) -> typing.Optional[Node]:
         node = Node(id=id)
         return node if node._ref else None
 
-    def getFromDevice(self, tag) -> Node:
+    def getFromDevice(self, device: Device = None, *, tag: int = None) -> typing.Optional[Node]:
+        # Older controllers pass an integer tag, either positionally or by name.
+        if device is None:
+            if tag is None:
+                raise TypeError('getFromDevice requires a device')
+        elif tag is not None:
+            raise TypeError('getFromDevice received both a device and a tag')
+        elif isinstance(device, int):
+            tag = device
+        else:
+            tag = device._tag
+            if not tag:
+                return None
         node = Node(tag=tag)
         return node if node._ref else None
 
-    def getSelected(self) -> Node:
+    def getSelected(self) -> typing.Optional[Node]:
         node = Node(selected=True)
         return node if node._ref else None
 
@@ -67,10 +80,8 @@ class Supervisor(Robot):
     def worldLoad(self, filename: str):
         wb.wb_supervisor_world_load(str.encode(filename))
 
-    def worldSave(self, filename: str = None) -> int:
-        if not filename:
-            return wb.wb_supervisor_world_save(None)
-        return wb.wb_supervisor_world_save(str.encode(filename))
+    def worldSave(self, filename: str = None) -> bool:
+        return wb.wb_supervisor_world_save(str.encode(filename) if filename else None) != 0
 
     def worldReload(self):
         wb.wb_supervisor_world_reload()
@@ -92,11 +103,11 @@ class Supervisor(Robot):
     def movieFailed(self):
         return wb.wb_supervisor_movie_failed() != 0
 
-    def animationStartRecording(self, filename: str):
-        return wb.wb_supervisor_animation_start_recording(str.encode(filename))
+    def animationStartRecording(self, filename: str) -> bool:
+        return wb.wb_supervisor_animation_start_recording(str.encode(filename)) != 0
 
-    def animationStopRecording(self):
-        return wb.wb_supervisor_animation_stop_recording()
+    def animationStopRecording(self) -> bool:
+        return wb.wb_supervisor_animation_stop_recording() != 0
 
     def virtualRealityHeadsetIsUsed(self):
         return wb.wb_supervisor_virtual_reality_headset_is_used() != 0

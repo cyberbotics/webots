@@ -827,27 +827,40 @@ void WbRobot::writeConfigure(WbDataStream &stream) {
 }
 
 void WbRobot::dispatchMessage(QDataStream &stream) {
+  QIODevice *const deviceObject = stream.device();
   while (!stream.atEnd()) {
     WbDeviceTag tag;
     stream >> tag;
     int size;
     stream >> size;
 
-    if (tag == 0) {
-      const int end = stream.device()->pos() + size;
-      do  // handle all requests for this robot
-        handleMessage(stream);
-      while (stream.device()->pos() < end);
-    } else {
-      WbDevice *const d = findDevice(tag);
-      if (d) {
-        const int end = stream.device()->pos() + size;
-        do  // handle all requests for this device
-          d->handleMessage(stream);
-        while (stream.device()->pos() < end);
-      } else  // device was deleted in Webots (but the controller does not know about it)
-        stream.skipRawData(size);
+    // the requests for the robot or for one of its devices are never empty and cannot be longer than what was received
+    if (size <= 0 || size > deviceObject->bytesAvailable()) {
+      // what follows in the stream cannot be interpreted as requests any more
+      warn(tr("Ignoring an invalid message received from the controller."));
+      return;
     }
+
+    WbDevice *const d = tag == 0 ? NULL : findDevice(tag);
+    if (tag != 0 && d == NULL) {  // device was deleted in Webots (but the controller does not know about it)
+      stream.skipRawData(size);
+      continue;
+    }
+
+    const qint64 end = deviceObject->pos() + size;
+    do {  // handle all requests for this robot or device
+      const qint64 position = deviceObject->pos();
+      if (d)
+        d->handleMessage(stream);
+      else  // tag == 0: the requests are for the robot itself
+        handleMessage(stream);
+      // cppcheck-suppress knownConditionTrueFalse
+      if (deviceObject->pos() <= position) {
+        // a request that was not read, like a command unknown to the robot, would be handled again forever
+        warn(tr("Ignoring an invalid message received from the controller."));
+        return;
+      }
+    } while (deviceObject->pos() < end);
   }
 }
 

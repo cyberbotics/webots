@@ -1,0 +1,45 @@
+#VRML_SIM R2027a utf8
+# template language: javascript
+
+PROTO TemplateHiddenKinematicRegenerator [
+  field SFVec3f    translation 0 0 0
+  field SFRotation rotation    0 0 1 0
+  field SFString   name        "regenerator solid"
+  field SFFloat    position    0
+  field SFBool     hasJoint    TRUE
+]
+{
+  %<
+    // Derive the endpoint Box size from translation, rotation, and position so all three are
+    // template regenerators whose generated output pins whether regeneration occurred.
+    const sizeX = 0.1 + Math.abs(fields.translation.value.x);
+    const sizeY = 0.1 + Math.abs(fields.rotation.value.a);
+    const sizeZ = 0.1 + Math.abs(fields.position.value);
+  >%
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    children [
+      %< if (fields.hasJoint.value) { >%
+        HingeJoint {
+          jointParameters DEF REGENERATOR_JOINT_PARAMS HingeJointParameters {
+            position IS position
+            axis 0 0 1
+          }
+          endPoint DEF REGENERATOR_ENDPOINT Solid {
+            translation 0.2 0 0
+            name "regenerator endpoint"
+            children [
+              Shape {
+                geometry DEF REGENERATOR_ENDPOINT_BOX Box {
+                  size %<= sizeX >% %<= sizeY >% %<= sizeZ >%
+                }
+              }
+            ]
+          }
+        }
+      %< } >%
+    ]
+  }
+}

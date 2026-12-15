@@ -17,6 +17,7 @@
 import sys
 import shlex
 import os.path
+import subprocess
 import time
 from controller import Supervisor
 
@@ -218,6 +219,22 @@ class TestSuite (Supervisor):
                 'OK: ' + os.path.splitext(os.path.basename(self.currentSimulationFilename))[0] + '\n'
             )
 
+    def describeTimeout(self):
+        """On macOS, save a screenshot and the list of processes in the diagnostics folder of the test suite.
+
+        They show what a test that depends on another application, such as a browser, was waiting for.
+        """
+        folder = os.environ.get('TEST_SUITE_DIAGNOSTICS_PATH')
+        if sys.platform != 'darwin' or not folder:
+            return
+        prefix = os.path.join(folder, os.path.splitext(os.path.basename(self.currentSimulationFilename))[0] + '_timeout')
+        try:
+            subprocess.run(['screencapture', '-x', prefix + '.png'], timeout=30)
+            with open(prefix + '_processes.txt', 'w') as file:
+                subprocess.run(['ps', '-axo', 'pid,ppid,etime,pcpu,command'], stdout=file, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            pass
+
     def loadNextWorld(self):
         IndexFileManager(os.path.join(self.cwdPrefix, self.tempWorldCounterFilename)).incrementIndex()
         if self.lastSimulation:
@@ -280,6 +297,7 @@ class TestSuite (Supervisor):
                     self.stderrFileManager.reset()
                 return
             elif time.time() > timeout:
+                self.describeTimeout()
                 self.outputFileManager.write(
                     'FAILURE with ' + self.currentSimulationFilename +
                     ': Timeout the results file has not been written ' +
