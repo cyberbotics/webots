@@ -14,6 +14,7 @@ Released on XXX XXth, 2026.
     - Fixed the Python controller API star import, which raised a TypeError because `__all__` listed class objects instead of their names ([#7184](https://github.com/cyberbotics/webots/pull/7184)).
     - Fixed a crash when instantiating a PROTO containing a field with the same name as a field of an inner PROTO ([#7177](https://github.com/cyberbotics/webots/pull/7177)).
     - Fixed the center of mass and inertia matrix of [Solid](solid.md) nodes with a [Mesh](mesh.md) or [IndexedFaceSet](indexedfaceset.md) bounding object, which were wrong when computed after the world was loaded ([#7192](https://github.com/cyberbotics/webots/pull/7192)).
+    - Fixed robots made of very light bodies (insect scale) turning to NaN when a joint limit or a friction constraint was released ([#7197](https://github.com/cyberbotics/webots/pull/7197)).
     - Fixed the `minStop` and `maxStop` of the second axis of the [Hinge2Joint](hinge2joint.md), which pushed the joint further past them instead of holding it and were left at their previous place when the joint axes were applied again (for example after a supervisor moved the robot), and the position of this axis jumping by 2π when it turns by more than about 1.7 rad per step ([#7191](https://github.com/cyberbotics/webots/pull/7191)).
     - Fixed the physics solver silently returning NaN instead of reporting an internal error when its step length is not a number ([#7200](https://github.com/cyberbotics/webots/pull/7200)).
 
