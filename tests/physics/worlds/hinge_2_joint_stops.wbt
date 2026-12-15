@@ -1,0 +1,184 @@
+#VRML_SIM R2027a utf8
+
+EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
+EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
+
+WorldInfo {
+  gravity 0
+  basicTimeStep 8
+}
+Viewpoint {
+  orientation 0.2 0.2 -0.96 1.6
+  position 0.3 4.5 1.8
+}
+Background {
+  skyColor [
+    0.4 0.7 1
+  ]
+}
+DirectionalLight {
+  direction 0.3 0.5 -1
+}
+Robot {
+  children [
+    DEF BASE_SHAPE Shape {
+      appearance PBRAppearance {
+        baseColor 0.5 0.5 0.5
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 2.6 0.2 0.1
+      }
+    }
+    Hinge2Joint {
+      jointParameters HingeJointParameters {
+        axis 0 0 1
+        anchor -1 0 0.15
+        minStop -0.3
+        maxStop 0.5
+      }
+      jointParameters2 JointParameters {
+        axis 0 1 0
+        minStop -0.4
+        maxStop 0.6
+      }
+      device [
+        RotationalMotor {
+          name "zero motor1"
+          maxTorque 1
+        }
+        PositionSensor {
+          name "zero sensor1"
+        }
+      ]
+      device2 [
+        RotationalMotor {
+          name "zero motor2"
+          maxTorque 1
+        }
+        PositionSensor {
+          name "zero sensor2"
+        }
+      ]
+      endPoint Solid {
+        translation -0.9 0 0.15
+        children [
+          DEF LIMB_SHAPE Shape {
+            appearance PBRAppearance {
+              baseColor 0.8 0.2 0.1
+              roughness 1
+              metalness 0
+            }
+            geometry Box {
+              size 0.2 0.1 0.1
+            }
+          }
+        ]
+        name "limb starting at zero"
+        boundingObject USE LIMB_SHAPE
+        physics DEF LIMB_PHYSICS Physics {
+          density -1
+          mass 0.5
+        }
+      }
+    }
+    Hinge2Joint {
+      jointParameters HingeJointParameters {
+        axis 0 0 1
+        anchor 0 0 0.15
+        position 0.2
+        minStop -0.3
+        maxStop 0.5
+      }
+      jointParameters2 JointParameters {
+        axis 0 1 0
+        position 0.3
+        minStop -0.4
+        maxStop 0.6
+      }
+      device [
+        RotationalMotor {
+          name "offset motor1"
+          maxTorque 1
+        }
+        PositionSensor {
+          name "offset sensor1"
+        }
+      ]
+      device2 [
+        RotationalMotor {
+          name "offset motor2"
+          maxTorque 1
+        }
+        PositionSensor {
+          name "offset sensor2"
+        }
+      ]
+      endPoint Solid {
+        translation 0.1 0 0.15
+        children [
+          USE LIMB_SHAPE
+        ]
+        name "limb starting inside the stops"
+        boundingObject USE LIMB_SHAPE
+        physics USE LIMB_PHYSICS
+      }
+    }
+    Hinge2Joint {
+      jointParameters HingeJointParameters {
+        axis 0 0 1
+        anchor 1 0 0.2
+      }
+      jointParameters2 JointParameters {
+        axis 0 1 0
+      }
+      device [
+        RotationalMotor {
+          name "spin motor1"
+        }
+      ]
+      device2 [
+        RotationalMotor {
+          name "spin motor2"
+          maxVelocity 400
+        }
+        PositionSensor {
+          name "spin sensor2"
+        }
+      ]
+      endPoint Solid {
+        translation 1 0 0.2
+        children [
+          DEF BALL_SHAPE Shape {
+            appearance PBRAppearance {
+              baseColor 0.1 0.3 0.8
+              roughness 1
+              metalness 0
+            }
+            geometry Sphere {
+              radius 0.1
+              subdivision 2
+            }
+          }
+        ]
+        name "spinning ball"
+        boundingObject USE BALL_SHAPE
+        physics Physics {
+          density -1
+          mass 1
+        }
+      }
+    }
+    TestSuiteEmitter {
+    }
+  ]
+  boundingObject USE BASE_SHAPE
+  physics Physics {
+    density -1
+    mass 100
+  }
+  controller "hinge_2_joint_stops"
+}
+TestSuiteSupervisor {
+}
