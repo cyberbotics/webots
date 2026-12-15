@@ -14,6 +14,7 @@
 
 #include "WbFieldDoubleSpinBox.hpp"
 
+#include "WbPrecision.hpp"
 #include "WbUndoStack.hpp"
 
 #include <QtGui/QKeyEvent>
@@ -59,11 +60,14 @@ void WbFieldDoubleSpinBox::setMode(int mode) {
 
 void WbFieldDoubleSpinBox::stepBy(int steps) {
   double value = text().toDouble();
+  // the full precision text of a computed value can have many decimals: step at most the 6th one
+  const bool exponent = text().contains('e', Qt::CaseInsensitive);
+  int decimals = exponent ? 6 : qMin(mDecimals, 6);
 
   switch (mMode) {
     case NORMAL:
       // normal double change the last decimal
-      value += pow(10, -mDecimals) * steps;
+      value += pow(10, -decimals) * steps;
       break;
     case RADIANS: {
       // angle in radians: change by pi/24 and snap to the nearest multiple of PI
@@ -75,18 +79,21 @@ void WbFieldDoubleSpinBox::stepBy(int steps) {
     }
     case AXIS:
       // rotation axis: change the last decimal and bound between -1, 0, 1
-      value += pow(10, -mDecimals) * steps;
+      value += pow(10, -decimals) * steps;
       value = qBound(-1.0, value, 1.0);
       break;
     case RGB:
       // change the last decimal but only between -1.0 and 1.0
-      if (mDecimals < 1)
-        mDecimals = 1;
-      value += pow(10, -mDecimals) * steps;
+      if (decimals < 1)
+        decimals = 1;
+      value += pow(10, -decimals) * steps;
       value = qBound(0.0, value, 1.0);
       break;
   }
 
+  if (mMode != RADIANS && !exponent)
+    // avoid rounding errors like 0.30000000000000004 when stepping
+    value = QString::number(value, 'f', decimals).toDouble();
   setValue(value);
   emit valueApplied();
 }
@@ -104,7 +111,8 @@ void WbFieldDoubleSpinBox::findDecimals(const QString &text) {
 }
 
 QString WbFieldDoubleSpinBox::textFromValue(double value) const {
-  return QString::number(value);
+  // while editing, show all the digits, so that applying the displayed text doesn't round the value
+  return WbPrecision::doubleToString(value, hasFocus() ? WbPrecision::DOUBLE_MAX : WbPrecision::GUI_MEDIUM);
 }
 
 void WbFieldDoubleSpinBox::keyPressEvent(QKeyEvent *event) {
@@ -124,7 +132,14 @@ void WbFieldDoubleSpinBox::keyReleaseEvent(QKeyEvent *event) {
     emit valueApplied();
 }
 
+void WbFieldDoubleSpinBox::focusInEvent(QFocusEvent *event) {
+  // show all the digits while editing
+  lineEdit()->setText(textFromValue(value()));
+  QDoubleSpinBox::focusInEvent(event);
+}
+
 void WbFieldDoubleSpinBox::focusOutEvent(QFocusEvent *event) {
   QDoubleSpinBox::focusOutEvent(event);
   emit focusLeft();
+  lineEdit()->setText(textFromValue(value()));
 }
