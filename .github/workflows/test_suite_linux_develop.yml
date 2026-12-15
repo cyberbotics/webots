@@ -175,7 +175,9 @@ jobs:
     needs: [build, test-suite, test-worlds]
     # not if the build job was skipped: there is no artifact then, and listing the artifacts of a run that has just
     # started sometimes fails with "check suite does not exist"
-    if: ${{ always() && needs.build.result != 'skipped' && !contains(github.event.pull_request.labels.*.name, 'test distribution')  && !contains(github.event.pull_request.labels.*.name, 'test webots build') }}
+    # not if a job failed either: "Re-run failed jobs" does not run again the build jobs that succeeded, so the jobs
+    # it runs need the artifacts they uploaded; the artifacts that are kept expire on their own
+    if: ${{ always() && needs.build.result != 'skipped' && !contains(needs.*.result, 'failure') && !contains(github.event.pull_request.labels.*.name, 'test distribution')  && !contains(github.event.pull_request.labels.*.name, 'test webots build') }}
     strategy:
       matrix:
         os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
