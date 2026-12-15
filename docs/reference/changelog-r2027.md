@@ -15,7 +15,7 @@ Released on XXX XXth, 2026.
     - Fixed a crash when instantiating a PROTO containing a field with the same name as a field of an inner PROTO ([#7177](https://github.com/cyberbotics/webots/pull/7177)).
     - Fixed the center of mass and inertia matrix of [Solid](solid.md) nodes with a [Mesh](mesh.md) or [IndexedFaceSet](indexedfaceset.md) bounding object, which were wrong when computed after the world was loaded ([#7192](https://github.com/cyberbotics/webots/pull/7192)).
     - Fixed the `minStop` and `maxStop` of the second axis of the [Hinge2Joint](hinge2joint.md), which pushed the joint further past them instead of holding it and were left at their previous place when the joint axes were applied again (for example after a supervisor moved the robot), and the position of this axis jumping by 2π when it turns by more than about 1.7 rad per step ([#7191](https://github.com/cyberbotics/webots/pull/7191)).
-    - Fixed the position of the [HingeJoint](hingejoint.md), [Hinge2Joint](hinge2joint.md) and [BallJoint](balljoint.md) jumping by 2π at every step when the joint turns by more than about 5.6 rad per step ([#7193](https://github.com/cyberbotics/webots/pull/7193)).
+    - Fixed the position of the [HingeJoint](hingejoint.md), [Hinge2Joint](hinge2joint.md) and [BallJoint](balljoint.md) jumping by 2π at every step when the joint velocity exceeds about 5.6 rad per step (e.g. 700 rad/s with a `basicTimeStep` of 8 ms) ([#7193](https://github.com/cyberbotics/webots/pull/7193)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.

@@ -356,6 +356,14 @@ void WbHingeJoint::prePhysicsStep(double ms) {
   mTimeStep = ms;
 }
 
+double WbHingeJoint::angleChangeInLastStep(double rate) const {
+  // In its default rotation mode, ODE turns a body by 2 atan(rate * step / 2) rather than by rate * step, and the difference
+  // exceeds pi above about 5.6 rad per step. Webots never enables the finite rotation mode, in which ODE turns a body by
+  // exactly rate * step, but if a physics plugin enables it with dBodySetFiniteRotationMode(), this estimate becomes the wrong
+  // one above about 5.6 rad per step.
+  return 2.0 * atan(0.5 * rate * mTimeStep / 1000.0);
+}
+
 void WbHingeJoint::postPhysicsStep() {
   assert(mJoint);
   const WbRotationalMotor *const rm = rotationalMotor();

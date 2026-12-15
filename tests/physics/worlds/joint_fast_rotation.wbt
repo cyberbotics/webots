@@ -9,7 +9,7 @@ WorldInfo {
 }
 Viewpoint {
   orientation 0.2 0.2 -0.96 1.6
-  position 0.3 6 2.2
+  position 0.3 7.5 2.8
 }
 Background {
   skyColor [
@@ -28,13 +28,13 @@ Robot {
         metalness 0
       }
       geometry Box {
-        size 3.6 0.2 0.1
+        size 4.6 0.2 0.1
       }
     }
     HingeJoint {
       jointParameters HingeJointParameters {
         axis 0 1 0
-        anchor -1.5 0 0.2
+        anchor -2 0 0.2
       }
       device [
         RotationalMotor {
@@ -46,7 +46,7 @@ Robot {
         }
       ]
       endPoint Solid {
-        translation -1.5 0 0.2
+        translation -2 0 0.2
         children [
           DEF BALL_SHAPE Shape {
             appearance PBRAppearance {
@@ -71,7 +71,7 @@ Robot {
     Hinge2Joint {
       jointParameters HingeJointParameters {
         axis 0 0 1
-        anchor -0.5 0 0.2
+        anchor -1 0 0.2
       }
       jointParameters2 JointParameters {
         axis 0 1 0
@@ -86,7 +86,7 @@ Robot {
         }
       ]
       endPoint Solid {
-        translation -0.5 0 0.2
+        translation -1 0 0.2
         children [
           USE BALL_SHAPE
         ]
@@ -98,7 +98,7 @@ Robot {
     Hinge2Joint {
       jointParameters HingeJointParameters {
         axis 0 0 1
-        anchor 0.5 0 0.2
+        anchor 0 0 0.2
       }
       jointParameters2 JointParameters {
         axis 0 1 0
@@ -113,7 +113,7 @@ Robot {
         }
       ]
       endPoint Solid {
-        translation 0.5 0 0.2
+        translation 0 0 0.2
         children [
           USE BALL_SHAPE
         ]
@@ -124,7 +124,7 @@ Robot {
     }
     BallJoint {
       jointParameters BallJointParameters {
-        anchor 1.5 0 0.2
+        anchor 1 0 0.2
       }
       device [
         RotationalMotor {
@@ -136,11 +136,34 @@ Robot {
         }
       ]
       endPoint Solid {
-        translation 1.5 0 0.2
+        translation 1 0 0.2
         children [
           USE BALL_SHAPE
         ]
         name "ball axis1 ball"
+        boundingObject USE BALL_SHAPE
+        physics USE BALL_PHYSICS
+      }
+    }
+    BallJoint {
+      jointParameters BallJointParameters {
+        anchor 2 0 0.2
+      }
+      device3 [
+        RotationalMotor {
+          name "ball axis3 motor"
+          maxVelocity 1000
+        }
+        PositionSensor {
+          name "ball axis3 sensor"
+        }
+      ]
+      endPoint Solid {
+        translation 2 0 0.2
+        children [
+          USE BALL_SHAPE
+        ]
+        name "ball axis3 ball"
         boundingObject USE BALL_SHAPE
         physics USE BALL_PHYSICS
       }
