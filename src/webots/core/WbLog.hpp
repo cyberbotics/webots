@@ -23,6 +23,7 @@
 
 #include <stdio.h>
 
+#include <QtCore/QMutex>
 #include <QtCore/QObject>
 #include <QtCore/QVector>
 
@@ -94,6 +95,8 @@ public:
   static void showPostponedPopUpMessages();
   static void setConsoleLogsPostponed(bool postponed) { instance()->mConsoleLogsPostponed = postponed; }
   // show messages in console emitted before WbConsole was listening
+  // postpone the standard outputs until showPendingConsoleMessages() is called, e.g. while a new world is loaded
+  static void setStandardOutputsPostponed(bool postponed);
   static void showPendingConsoleMessages();
   static void toggle(FILE *std_stream);  // disable or enable stderr or stdout
 signals:
@@ -103,10 +106,11 @@ signals:
   void popupClosed();
 
 private:
-  WbLog() : mPopUpMessagesPostponed(false), mConsoleLogsPostponed(false) {}
+  WbLog() : mPopUpMessagesPostponed(false), mConsoleLogsPostponed(false), mStandardOutputsPostponed(false) {}
   virtual ~WbLog() {}
   void emitLog(Level level, const QString &message, bool popup, const QString &name);
   static void cleanup();
+  static void appendStandardOutput(Level level, const QString &message, const QString &name);
 
   struct PostponedMessage {
     QString text;
@@ -115,8 +119,10 @@ private:
   };
   bool mPopUpMessagesPostponed;
   bool mConsoleLogsPostponed;
+  bool mStandardOutputsPostponed;  // protected by mMessageQueueMutex: physics plugins can print from ODE threads
   QList<PostponedMessage> mPostponedPopUpMessageQueue;
   QList<PostponedMessage> mPendingConsoleMessages;
+  QMutex mMessageQueueMutex;
   void enqueueMessage(QList<PostponedMessage> &list, const QString &message, const QString &name, Level level);
 };
 

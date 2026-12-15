@@ -191,21 +191,30 @@ void WbLog::appendStderr(const QString &message, Filter filter) {
 void WbLog::appendStdout(const QString &message, const QString &name) {
   if (gStdoutRedirect)
     std::cout << message.toUtf8().constData() << std::flush;
-  // keep the messages emitted during the world load, e.g. by physics plugins, until the console is ready
-  if (instance()->mConsoleLogsPostponed)
-    instance()->enqueueMessage(instance()->mPendingConsoleMessages, message, name, STDOUT);
-  else
-    emit instance()->logEmitted(STDOUT, message, false, name);
+  appendStandardOutput(STDOUT, message, name);
 }
 
 void WbLog::appendStderr(const QString &message, const QString &name) {
   if (gStderrRedirect)
     std::cerr << message.toUtf8().constData() << std::flush;
-  // keep the messages emitted during the world load, e.g. by physics plugins, until the console is ready
-  if (instance()->mConsoleLogsPostponed)
-    instance()->enqueueMessage(instance()->mPendingConsoleMessages, message, name, STDERR);
-  else
-    emit instance()->logEmitted(STDERR, message, false, name);
+  appendStandardOutput(STDERR, message, name);
+}
+
+void WbLog::appendStandardOutput(Level level, const QString &message, const QString &name) {
+  // keep the messages printed while the new world is loaded, e.g. by physics plugins, until its console is ready
+  {
+    QMutexLocker locker(&instance()->mMessageQueueMutex);
+    if (instance()->mStandardOutputsPostponed) {
+      instance()->mPendingConsoleMessages.append({message, name, level});
+      return;
+    }
+  }
+  emit instance()->logEmitted(level, message, false, name);
+}
+
+void WbLog::setStandardOutputsPostponed(bool postponed) {
+  QMutexLocker locker(&instance()->mMessageQueueMutex);
+  instance()->mStandardOutputsPostponed = postponed;
 }
 
 void WbLog::javascriptLogToConsole(const QString &message, int lineNumber, const QString &sourceUrl) {
@@ -227,6 +236,7 @@ void WbLog::enqueueMessage(QList<PostponedMessage> &list, const QString &message
   msg.text = message;
   msg.name = name;
   msg.level = level;
+  QMutexLocker locker(&mMessageQueueMutex);
   list.append(msg);
 }
 
@@ -257,9 +267,14 @@ void WbLog::showPostponedPopUpMessages() {
 }
 
 void WbLog::showPendingConsoleMessages() {
-  foreach (const PostponedMessage &msg, instance()->mPendingConsoleMessages)
+  QList<PostponedMessage> messages;
+  {
+    QMutexLocker locker(&instance()->mMessageQueueMutex);
+    instance()->mStandardOutputsPostponed = false;
+    messages.swap(instance()->mPendingConsoleMessages);
+  }
+  foreach (const PostponedMessage &msg, messages)
     emit instance()->logEmitted(msg.level, msg.text, false, msg.name);
-  instance()->mPendingConsoleMessages.clear();
 }
 
 void WbLog::toggle(FILE *std_stream) {
