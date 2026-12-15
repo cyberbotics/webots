@@ -125,8 +125,13 @@ dxJointHinge2::getInfo1( dxJoint::Info1 *info )
         dReal angle2 = measureAngle2();
         if ( limiting1 )
             limot1.testRotationalLimit( angle1 );
+        // measureAngle2() increases in the opposite direction to the axis 2
+        // row added by addLimot() in getInfo2() (and to the rate returned by
+        // dJointGetHinge2Angle2Rate()). Testing the limits against it would make
+        // the stops push the joint further past them instead of back, so the
+        // axis 2 stops are tested against the opposite angle, like the motor.
         if ( limiting2 )
-            limot2.testRotationalLimit( angle2 );
+            limot2.testRotationalLimit( -angle2 );
     }
 
     if ( limot1.limit || limot1.fmax > 0 ) info->m++;
