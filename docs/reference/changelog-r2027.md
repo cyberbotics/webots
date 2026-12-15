@@ -16,7 +16,7 @@ Released on XXX XXth, 2026.
     - Fixed the center of mass and inertia matrix of [Solid](solid.md) nodes with a [Mesh](mesh.md) or [IndexedFaceSet](indexedfaceset.md) bounding object, which were wrong when computed after the world was loaded ([#7192](https://github.com/cyberbotics/webots/pull/7192)).
     - Fixed robots made of very light bodies (insect scale) turning to NaN when a joint limit or a friction constraint was released ([#7197](https://github.com/cyberbotics/webots/pull/7197)).
     - Fixed the `minStop` and `maxStop` of the second axis of the [Hinge2Joint](hinge2joint.md), which pushed the joint further past them instead of holding it and were left at their previous place when the joint axes were applied again (for example after a supervisor moved the robot), and the position of this axis jumping by 2π when it turns by more than about 1.7 rad per step ([#7191](https://github.com/cyberbotics/webots/pull/7191)).
-    - Fixed the messages printed by [physics plugins](physics-plugin.md) during their initialization, which were not displayed in the console ([#6216](https://github.com/cyberbotics/webots/issues/6216)).
+    - Fixed the messages printed by [physics plugins](physics-plugin.md) during their initialization, which were not displayed in the console ([#7201](https://github.com/cyberbotics/webots/pull/7201)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.
