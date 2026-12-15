@@ -191,13 +191,21 @@ void WbLog::appendStderr(const QString &message, Filter filter) {
 void WbLog::appendStdout(const QString &message, const QString &name) {
   if (gStdoutRedirect)
     std::cout << message.toUtf8().constData() << std::flush;
-  emit instance()->logEmitted(STDOUT, message, false, name);
+  // keep the messages emitted during the world load, e.g. by physics plugins, until the console is ready
+  if (instance()->mConsoleLogsPostponed)
+    instance()->enqueueMessage(instance()->mPendingConsoleMessages, message, name, STDOUT);
+  else
+    emit instance()->logEmitted(STDOUT, message, false, name);
 }
 
 void WbLog::appendStderr(const QString &message, const QString &name) {
   if (gStderrRedirect)
     std::cerr << message.toUtf8().constData() << std::flush;
-  emit instance()->logEmitted(STDERR, message, false, name);
+  // keep the messages emitted during the world load, e.g. by physics plugins, until the console is ready
+  if (instance()->mConsoleLogsPostponed)
+    instance()->enqueueMessage(instance()->mPendingConsoleMessages, message, name, STDERR);
+  else
+    emit instance()->logEmitted(STDERR, message, false, name);
 }
 
 void WbLog::javascriptLogToConsole(const QString &message, int lineNumber, const QString &sourceUrl) {
