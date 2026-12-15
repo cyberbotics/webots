@@ -995,7 +995,7 @@ void dSolveLCP (dxWorldProcessMemArena *memarena, int n, dReal *A, dReal *x, dRe
                 // our fingers and exit with the current solution. this also catches
                 // a NaN s, for which s <= 0 is false and which would make x NaN.
                 if (!(s > REAL(0.0))) {
-                    dMessage (d_ERR_LCP, "LCP internal error, s <= 0 (s=%.4e)",(double)s);
+                    dMessage (d_ERR_LCP, "LCP internal error, s <= 0 or NaN (s=%.4e)",(double)s);
                     if (i < n) {
                         dSetZero (x+i,n-i);
                         dSetZero (w+i,n-i);
