@@ -17,6 +17,7 @@
 #include "WbPrecision.hpp"
 #include "WbUndoStack.hpp"
 
+#include <QtCore/QSignalBlocker>
 #include <QtGui/QKeyEvent>
 #include <QtWidgets/QLineEdit>
 
@@ -46,7 +47,8 @@ void WbFieldDoubleSpinBox::setValueNoSignals(double value) {
 
   blockSignals(true);
   setValue(value);
-  findDecimals(text());
+  // the step size shouldn't depend on the focus: use the short form of the value
+  findDecimals(WbPrecision::doubleToString(value, WbPrecision::GUI_MEDIUM));
   blockSignals(false);
 }
 
@@ -55,14 +57,14 @@ void WbFieldDoubleSpinBox::setMode(int mode) {
   mMode = mode;
   if (mMode == RGB)
     setRange(0.0, 1.0);
-  findDecimals(text());
+  findDecimals(WbPrecision::doubleToString(value(), WbPrecision::GUI_MEDIUM));
 }
 
 void WbFieldDoubleSpinBox::stepBy(int steps) {
   double value = text().toDouble();
-  // the full precision text of a computed value can have many decimals: step at most the 6th one
+  // mDecimals comes from the typed text or from the short form of the value
   const bool exponent = text().contains('e', Qt::CaseInsensitive);
-  int decimals = exponent ? 6 : qMin(mDecimals, 6);
+  int decimals = mDecimals;
 
   switch (mMode) {
     case NORMAL:
@@ -133,13 +135,15 @@ void WbFieldDoubleSpinBox::keyReleaseEvent(QKeyEvent *event) {
 }
 
 void WbFieldDoubleSpinBox::focusInEvent(QFocusEvent *event) {
-  // show all the digits while editing
-  lineEdit()->setText(textFromValue(value()));
+  // show all the digits while editing, without parsing the text back into the value
+  {
+    const QSignalBlocker blocker(lineEdit());
+    lineEdit()->setText(textFromValue(value()));
+  }
   QDoubleSpinBox::focusInEvent(event);
 }
 
 void WbFieldDoubleSpinBox::focusOutEvent(QFocusEvent *event) {
   QDoubleSpinBox::focusOutEvent(event);
   emit focusLeft();
-  lineEdit()->setText(textFromValue(value()));
 }
