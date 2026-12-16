@@ -27,8 +27,8 @@ class TestHyperlinks(unittest.TestCase):
                 args = {} if sys.version_info[0] < 3 else {'encoding': 'utf-8'}
                 with open(md_path, **args) as f:
                     content = without_code_blocks(f.read())
-                # Remove inline code
-                content = re.sub(r'`.+?(?=`)`', '', content, flags=re.S)
+                # Match the opening backtick sequence so double backticks don't hide subsequent links.
+                content = re.sub(r'(`+).+?\1', '', content, flags=re.S)
                 # Remove charts
                 content = re.sub(r'%chart.+?(?=%end)%end', '\n', content, flags=re.S)
                 # Extract hyperlinks.
@@ -74,8 +74,8 @@ class TestHyperlinks(unittest.TestCase):
     def test_github_file_exists(self):
         """Check GitHub paths, including file links wrapped by Webots Cloud."""
         github_link = re.compile(
-            r'(?:https://github\.com/cyberbotics/webots/tree/released|'
-            r'(?:https://webots\.cloud/run\?url=)?\{\{\s*url\.github_blob\s*\}\})/([^?#]+)'
+            r'(?:https://github\.com/cyberbotics/webots/(?:tree|blob)/released|'
+            r'(?:https://webots\.cloud/run\?url=)?\{\{\s*url\.github_(?:tree|blob|raw)\s*\}\})/([^?#&]+)'
         )
         for h in self.hyperlinks:
             match = github_link.match(h['url'])
