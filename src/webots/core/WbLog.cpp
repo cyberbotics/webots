@@ -243,7 +243,12 @@ void WbLog::enqueueMessage(QList<PostponedMessage> &list, const QString &message
 void WbLog::showPostponedPopUpMessages() {
   bool tmp = instance()->mPopUpMessagesPostponed;
   setPopUpPostponed(false);
-  foreach (const PostponedMessage &msg, instance()->mPostponedPopUpMessageQueue) {
+  QList<PostponedMessage> messages;
+  {
+    QMutexLocker locker(&instance()->mMessageQueueMutex);
+    messages.swap(instance()->mPostponedPopUpMessageQueue);
+  }
+  foreach (const PostponedMessage &msg, messages) {
     switch (msg.level) {
       case DEBUG:
         debug(msg.text, msg.name, true);
@@ -262,8 +267,6 @@ void WbLog::showPostponedPopUpMessages() {
     }
   }
   setPopUpPostponed(tmp);
-
-  instance()->mPostponedPopUpMessageQueue.clear();
 }
 
 void WbLog::showPendingConsoleMessages() {

@@ -94,9 +94,9 @@ public:
   static void setPopUpPostponed(bool postponed) { instance()->mPopUpMessagesPostponed = postponed; }
   static void showPostponedPopUpMessages();
   static void setConsoleLogsPostponed(bool postponed) { instance()->mConsoleLogsPostponed = postponed; }
-  // show messages in console emitted before WbConsole was listening
   // postpone the standard outputs until showPendingConsoleMessages() is called, e.g. while a new world is loaded
   static void setStandardOutputsPostponed(bool postponed);
+  // show messages in console emitted before WbConsole was listening
   static void showPendingConsoleMessages();
   static void toggle(FILE *std_stream);  // disable or enable stderr or stdout
 signals:
