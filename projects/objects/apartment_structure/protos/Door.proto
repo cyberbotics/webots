@@ -63,7 +63,7 @@ PROTO Door [
     }
 
     let handle = fields.doorHandle.value;
-    if (handle !== undefined) {
+    if (handle) {
       if (handle.fields.jointAtLeft !== undefined && fields.jointAtLeft.value !== handle.fields.jointAtLeft.value)
         console.error('\'jointAtLeft\' field value of Door and doorHandle nodes does not match.');
 
