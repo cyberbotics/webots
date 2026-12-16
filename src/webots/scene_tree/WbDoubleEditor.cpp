@@ -80,8 +80,7 @@ void WbDoubleEditor::takeKeyboardFocus() {
 }
 
 void WbDoubleEditor::apply() {
-  mDouble = field()->hasRestrictedValues() ? mComboBox->currentText().toDouble() :
-                                             WbPrecision::roundValue(mSpinBox->value(), WbPrecision::GUI_MEDIUM);
+  mDouble = field()->hasRestrictedValues() ? mComboBox->currentText().toDouble() : mSpinBox->value();
   if (singleValue()) {
     const WbSFDouble *const sfDouble = static_cast<WbSFDouble *>(singleValue());
     if (sfDouble->value() == mDouble)
