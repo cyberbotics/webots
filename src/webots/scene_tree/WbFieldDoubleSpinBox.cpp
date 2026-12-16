@@ -63,7 +63,6 @@ void WbFieldDoubleSpinBox::setMode(int mode) {
 void WbFieldDoubleSpinBox::stepBy(int steps) {
   double value = text().toDouble();
   // mDecimals comes from the typed text or from the short form of the value
-  const bool exponent = text().contains('e', Qt::CaseInsensitive);
   int decimals = mDecimals;
 
   switch (mMode) {
@@ -93,7 +92,7 @@ void WbFieldDoubleSpinBox::stepBy(int steps) {
       break;
   }
 
-  if (mMode != RADIANS && !exponent)
+  if (mMode != RADIANS)
     // avoid rounding errors like 0.30000000000000004 when stepping
     value = QString::number(value, 'f', decimals).toDouble();
   setValue(value);
@@ -104,12 +103,12 @@ void WbFieldDoubleSpinBox::findDecimals(const QString &text) {
   if (mMode == RADIANS)
     return;
 
-  // find current decimal position
-  int index = text.indexOf('.');
-  if (index == -1)
-    mDecimals = 0;
-  else
-    mDecimals = text.length() - index - 1;
+  // find the number of decimals, taking a possible exponent into account: "1.5e-07" has 8 decimals
+  const int e = text.indexOf('e', 0, Qt::CaseInsensitive);
+  const QString mantissa = e == -1 ? text : text.left(e);
+  const int exponent = e == -1 ? 0 : text.mid(e + 1).toInt();
+  const int index = mantissa.indexOf('.');
+  mDecimals = qMax(0, (index == -1 ? 0 : mantissa.length() - index - 1) - exponent);
 }
 
 QString WbFieldDoubleSpinBox::textFromValue(double value) const {
