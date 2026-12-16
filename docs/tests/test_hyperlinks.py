@@ -72,11 +72,15 @@ class TestHyperlinks(unittest.TestCase):
                 )
 
     def test_github_file_exists(self):
-        """Test that the github file pointed by the link exists."""
+        """Check GitHub paths, including file links wrapped by Webots Cloud."""
+        github_link = re.compile(
+            r'(?:https://github\.com/cyberbotics/webots/tree/released|'
+            r'(?:https://webots\.cloud/run\?url=)?\{\{\s*url\.github_blob\s*\}\})/([^?#]+)'
+        )
         for h in self.hyperlinks:
-            if h['url'].startswith('https://github.com/cyberbotics/webots/tree/released'):
-                path = h['url'].replace('https://github.com/cyberbotics/webots/tree/released',
-                                        os.path.normpath(os.environ['WEBOTS_HOME']))
+            match = github_link.match(h['url'])
+            if match:
+                path = os.path.join(os.environ['WEBOTS_HOME'], match.group(1))
                 self.assertTrue(
                     os.path.isfile(path) or os.path.isdir(path),
                     msg='Hyperlink "%s" is pointing to a non-existing file or directory "%s" (in file "%s").' %
