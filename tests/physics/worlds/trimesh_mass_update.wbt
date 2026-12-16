@@ -1,0 +1,139 @@
+#VRML_SIM R2027a utf8
+
+EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
+EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
+
+WorldInfo {
+  info [
+    "Checks that the mass properties of IndexedFaceSet bounding objects are correct when they are computed after the load."
+    "Each MESH solid is compared with a BOX solid having the same shape, pose and modifications."
+  ]
+  gravity 0
+  basicTimeStep 8
+}
+Viewpoint {
+  orientation -0.2 0.2 0.96 1.6
+  position 5 -8 8
+}
+Background {
+  skyColor [
+    0.4 0.7 1
+  ]
+}
+DirectionalLight {
+  direction 0.33 0.2 -1
+}
+DEF MESH_IMPORT Solid {
+  translation 3 4 2
+  rotation 0.6 0 0.8 1.1
+  name "mesh_import"
+  physics Physics {
+    density -1
+    mass 1
+  }
+}
+DEF BOX_IMPORT Solid {
+  translation 6 4 2
+  rotation 0.6 0 0.8 1.1
+  name "box_import"
+  physics Physics {
+    density -1
+    mass 1
+  }
+}
+DEF MESH_MOVE Solid {
+  translation 3 7 2
+  rotation 0.6 0 0.8 1.1
+  boundingObject DEF MESH_MOVE_POSE Pose {
+    translation 0.1 0.3 0.2
+    rotation 0 1 0 0.5
+    children [
+      IndexedFaceSet {
+        coord Coordinate {
+          point [
+            -0.2 -0.1 -0.05, 0.2 -0.1 -0.05, 0.2 0.1 -0.05, -0.2 0.1 -0.05, -0.2 -0.1 0.05, 0.2 -0.1 0.05, 0.2 0.1 0.05, -0.2 0.1 0.05
+          ]
+        }
+        coordIndex [
+          0 3 2 1 -1 4 5 6 7 -1 0 1 5 4 -1 1 2 6 5 -1 2 3 7 6 -1 3 0 4 7 -1
+        ]
+      }
+    ]
+  }
+  name "mesh_move"
+  physics Physics {
+    density -1
+    mass 1
+  }
+}
+DEF BOX_MOVE Solid {
+  translation 6 7 2
+  rotation 0.6 0 0.8 1.1
+  boundingObject DEF BOX_MOVE_POSE Pose {
+    translation 0.1 0.3 0.2
+    rotation 0 1 0 0.5
+    children [
+      Box {
+        size 0.4 0.2 0.1
+      }
+    ]
+  }
+  name "box_move"
+  physics Physics {
+    density -1
+    mass 1
+  }
+}
+DEF MESH_RESIZE Solid {
+  translation 3 10 2
+  rotation 0.6 0 0.8 1.1
+  boundingObject Pose {
+    translation 0.1 0.3 0.2
+    rotation 0 1 0 0.5
+    children [
+      IndexedFaceSet {
+        coord DEF MESH_RESIZE_COORD Coordinate {
+          point [
+            -0.2 -0.1 -0.05, 0.2 -0.1 -0.05, 0.2 0.1 -0.05, -0.2 0.1 -0.05, -0.2 -0.1 0.05, 0.2 -0.1 0.05, 0.2 0.1 0.05, -0.2 0.1 0.05
+          ]
+        }
+        coordIndex [
+          0 3 2 1 -1 4 5 6 7 -1 0 1 5 4 -1 1 2 6 5 -1 2 3 7 6 -1 3 0 4 7 -1
+        ]
+      }
+    ]
+  }
+  name "mesh_resize"
+  physics Physics {
+    density -1
+    mass 1
+  }
+}
+DEF BOX_RESIZE Solid {
+  translation 6 10 2
+  rotation 0.6 0 0.8 1.1
+  boundingObject Pose {
+    translation 0.1 0.3 0.2
+    rotation 0 1 0 0.5
+    children [
+      DEF BOX_RESIZE_GEOMETRY Box {
+        size 0.4 0.2 0.1
+      }
+    ]
+  }
+  name "box_resize"
+  physics Physics {
+    density -1
+    mass 1
+  }
+}
+Robot {
+  children [
+    TestSuiteEmitter {
+    }
+  ]
+  controller "trimesh_mass_update"
+  supervisor TRUE
+}
+TestSuiteSupervisor {
+}
