@@ -96,8 +96,7 @@ void WbVector2Editor::apply() {
   if (field()->hasRestrictedValues())
     mVector2 = WbVector2(mComboBox->currentText());
   else
-    mVector2.setXy(WbPrecision::roundValue(mSpinBoxes[0]->value(), WbPrecision::GUI_MEDIUM),
-                   WbPrecision::roundValue(mSpinBoxes[1]->value(), WbPrecision::GUI_MEDIUM));
+    mVector2.setXy(mSpinBoxes[0]->value(), mSpinBoxes[1]->value());
   mVector2.clamp();
   if (singleValue()) {
     const WbSFVector2 *const sfVector2 = static_cast<WbSFVector2 *>(singleValue());
