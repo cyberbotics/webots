@@ -276,6 +276,8 @@ void WbApplication::loadWorld(QString worldName, bool reloading, bool isLoadingA
 
   bool isFirstLoad = (mWorld == NULL);
   delete mWorld;
+  // the output of the previous world is gone with its console: only keep the one of the new world
+  WbLog::setStandardOutputsPostponed(true);
 
   if (wasWorldLoadingCanceled()) {
     if (useTelemetry)
