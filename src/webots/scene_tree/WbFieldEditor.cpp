@@ -45,6 +45,7 @@
 #include "WbVector3Editor.hpp"
 
 #include <QtGui/QAction>
+#include <QtWidgets/QApplication>
 #include <QtWidgets/QLabel>
 #include <QtWidgets/QStackedLayout>
 #include <QtWidgets/QToolButton>
@@ -204,6 +205,7 @@ void WbFieldEditor::editExternProto() {
   current->applyIfNeeded();
   current->stopEditing();
   disconnect(current, &WbValueEditor::valueInvalidated, this, &WbFieldEditor::invalidateValue);
+  disconnect(mFieldValueConnection);
 
   // enable extern proto
   WbExternProtoEditor *editor = dynamic_cast<WbExternProtoEditor *>(mExternProtoEditor);
@@ -221,6 +223,7 @@ void WbFieldEditor::editField(WbNode *node, WbField *field, int item) {
     return;
   }
 
+  disconnect(mFieldValueConnection);
   mNode = node;
   mField = field;
   mItem = item;
@@ -265,9 +268,25 @@ void WbFieldEditor::editField(WbNode *node, WbField *field, int item) {
   setCurrentWidget(editor);
   connect(editor, &WbValueEditor::valueInvalidated, this, &WbFieldEditor::invalidateValue);
   connect(this, &WbFieldEditor::valueChanged, this, &WbFieldEditor::updateResetButton);
+  // show the changes made by the simulation, e.g., by a controller or by moving the viewpoint
+  if (!field->isMultiple() && field->type() != WB_SF_NODE)
+    mFieldValueConnection =
+      connect(field, &WbField::valueChanged, this, &WbFieldEditor::updateValueChangedInSimulation, Qt::UniqueConnection);
+}
+
+void WbFieldEditor::updateValueChangedInSimulation() {
+  // the value editor may have stopped editing this field, e.g., during a reset
+  if (!mField || currentEditor()->field() != mField)
+    return;
+  // don't overwrite a value being edited by the user
+  const QWidget *const focusWidget = QApplication::focusWidget();
+  if (focusWidget && currentEditor()->isAncestorOf(focusWidget))
+    return;
+  updateValue();
 }
 
 void WbFieldEditor::invalidateValue() {
+  disconnect(mFieldValueConnection);
   mNode = NULL;
   mField = NULL;
   mItem = -1;

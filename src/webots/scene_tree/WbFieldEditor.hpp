@@ -80,6 +80,7 @@ private:
   int mItem;
   WbNode *mNodeItem;
   bool mIsValidItemIndex;
+  QMetaObject::Connection mFieldValueConnection;
 
   QLabel *mTitleLabel;
 
@@ -94,6 +95,7 @@ private slots:
   void invalidateValue();
   void updateResetButton();
   void refreshExternProtoEditor();
+  void updateValueChangedInSimulation();
 };
 
 #endif

@@ -61,6 +61,9 @@ public:
 
   virtual QWidget *lastEditorWidget() = 0;
 
+  // field currently edited, NULL if not editing
+  WbField *field() const { return mField; }
+
 signals:
   // the value was invalidated, e.g. deleted
   void valueInvalidated();
@@ -75,7 +78,6 @@ protected:
   explicit WbValueEditor(QWidget *parent = NULL);
 
   WbNode *node() const { return mNode; }
-  WbField *field() const { return mField; }
 
   // return as WbSingleValue if the value is single
   WbSingleValue *singleValue() const { return mSingleValue; }
