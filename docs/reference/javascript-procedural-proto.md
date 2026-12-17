@@ -130,10 +130,15 @@ geometry IndexedFaceSet {
 | SFVec3f      | Object (keys: "x", "y" and "z")                       | {x: 1, y: 2, z: 3}                |
 | SFRotation   | Object (keys: "x", "y", "z" and "a")                  | {x: 1, y: 2, z: 3, a: 3.14}       |
 | SFColor      | Object (keys: "r", "g" and "b")                       | {r: 1, g: 0, b: 0}                |
-| SFNode       | Object (keys: "node\_name", "fields")                 | {node\_name: 'Box', fields: ... } |
+| SFNode       | Object (keys: "node\_name", "fields") or `null`       | {node\_name: 'Box', fields: ... } |
 | MF*          | Array (indexes = multiple value positions)            | [... , ... , ...]                 |
 
 %end
+
+For an `SFNode` field, a VRML `NULL` value becomes JavaScript `null` in both `value` and `defaultValue`.
+A missing property still evaluates to `undefined`.
+Before reading a node's fields, check that the node exists with `if (fields.appearance.value)`.
+This also works in older versions of Webots, where an empty node evaluates to `undefined`.
 
 %figure "Content of the context object"
 
