@@ -25,6 +25,7 @@
 class WbBoundingSphere;
 class WbSlot;
 class WbSolid;
+struct dJointFeedback;
 class WbSolidReference;
 
 struct WrTransform;
@@ -63,6 +64,8 @@ public:
   WbSolidReference *solidReference() const;
   WbSolid *solidParent() const;
   virtual dJointID jointID() const { return mJoint; }
+  // forces applied by the joint, recorded only when its end point is a TouchSensor
+  const dJointFeedback *feedback() const { return mFeedback; }
   // endPoint Solid translation and rotation if joint position is 0
   const WbVector3 &zeroEndPointTranslation() const { return mEndPointZeroTranslation; }
   const WbRotation &zeroEndPointRotation() const { return mEndPointZeroRotation; }
@@ -93,6 +96,7 @@ protected:
   virtual WbVector3 anchor() const;
 
   dJointID mJoint;
+  dJointFeedback *mFeedback;
   // joint attached to the static environment (internally in ODE the first body cannot be NULL)
   bool mIsReverseJoint;
   // the second end of the joint, the first being its parent; this is is either a Solid or a SolidReference

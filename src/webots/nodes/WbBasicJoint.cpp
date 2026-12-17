@@ -19,6 +19,7 @@
 #include "WbSlot.hpp"
 #include "WbSolid.hpp"
 #include "WbSolidReference.hpp"
+#include "WbTouchSensor.hpp"
 #include "WbWrenRenderingContext.hpp"
 #include "WbWrenShaders.hpp"
 
@@ -34,6 +35,7 @@
 
 void WbBasicJoint::init() {
   mJoint = NULL;
+  mFeedback = NULL;
   mIsReverseJoint = false;
   mSpringAndDamperMotor = NULL;
   mIsEndPointPositionChangedByJoint = false;
@@ -68,6 +70,8 @@ WbBasicJoint::~WbBasicJoint() {
   if (mJoint)
     dJointDestroy(mJoint);
   mJoint = NULL;
+  delete mFeedback;
+  mFeedback = NULL;
 
   if (mSpringAndDamperMotor)
     dJointDestroy(mSpringAndDamperMotor);
@@ -176,6 +180,13 @@ void WbBasicJoint::setOdeJoint(dBodyID body, dBodyID parentBody) {
   // linked to static environment: ODE internally requires the first body to be not NULL and switches the two bodies
   mIsReverseJoint = parentBody == NULL;
   dJointAttach(mJoint, parentBody, body);
+  // a TouchSensor end point measures its force from the joint linking it to its parent
+  if (!solidReference() && dynamic_cast<WbTouchSensor *>(solidEndPoint())) {
+    if (!mFeedback)
+      mFeedback = new dJointFeedback();
+    dJointSetFeedback(mJoint, mFeedback);
+  } else
+    dJointSetFeedback(mJoint, NULL);
   if (parentBody == NULL && body == NULL)
     dJointDisable(mJoint);
   else
