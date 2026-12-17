@@ -39,10 +39,11 @@ public:
 
   QWidget *lastEditorWidget() override;
 
+  bool isModified() const override;
+
 public slots:
   // cppcheck-suppress virtualCallInConstructor
   void applyIfNeeded() override;
-  bool isModified() override;
 
 protected:
   void edit(bool copyOriginalValue) override;
@@ -56,7 +57,8 @@ protected slots:
 private:
   void updateSpinBoxes();
   void takeKeyboardFocus() override;
-  WbRotation computeRotation();
+  WbRotation computeRotation() const;
+  bool hasIncompleteInput() const;
 
   WbRotation mRotation;
   WbRotation mDisplayedRotation;  // rotation shown by the spin boxes

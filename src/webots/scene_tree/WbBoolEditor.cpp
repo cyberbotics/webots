@@ -85,9 +85,9 @@ void WbBoolEditor::resetFocus() {
   mCheckBox->clearFocus();
 }
 
-bool WbBoolEditor::isModified() {
+bool WbBoolEditor::isModified() const {
   return field() && ((field()->hasRestrictedValues() && mBool != (mComboBox->currentText() == "TRUE")) ||
-                  (!field()->hasRestrictedValues() && mBool != (mCheckBox->checkState() == Qt::Checked)));
+                     (!field()->hasRestrictedValues() && mBool != (mCheckBox->checkState() == Qt::Checked)));
 }
 
 void WbBoolEditor::applyIfNeeded() {

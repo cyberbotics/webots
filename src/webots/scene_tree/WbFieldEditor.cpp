@@ -269,6 +269,7 @@ void WbFieldEditor::editField(WbNode *node, WbField *field, int item) {
   editor->edit(node, field, item);
   setCurrentWidget(editor);
   connect(editor, &WbValueEditor::valueInvalidated, this, &WbFieldEditor::invalidateValue);
+  mFieldValueConnections << connect(editor, &WbValueEditor::appliedValueCorrected, this, &WbFieldEditor::requestDelayedRefresh);
   connect(this, &WbFieldEditor::valueChanged, this, &WbFieldEditor::updateResetButton);
   // show the changes made by the simulation, e.g., by a controller, by the physics or by moving the viewpoint
   if (!field->isMultiple() && field->type() != WB_SF_NODE) {
@@ -285,7 +286,15 @@ void WbFieldEditor::disconnectFieldValue() {
   mRefreshNeeded = false;
 }
 
+void WbFieldEditor::requestDelayedRefresh() {
+  // at the next GUI refresh, once the value editor has finished applying
+  mRefreshNeeded = true;
+}
+
 void WbFieldEditor::requestRefresh() {
+  // the value editor already shows the value it applies
+  if (currentEditor()->isApplying())
+    return;
   mRefreshNeeded = true;
   // don't refresh at each step, like the scene tree
   if (WbGuiRefreshOracle::instance()->canRefreshNow())

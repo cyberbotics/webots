@@ -65,12 +65,17 @@ public:
   WbField *field() const { return mField; }
 
   // the editor widgets contain a value which was not applied yet
-  virtual bool isModified() { return false; }
+  virtual bool isModified() const { return false; }
+
+  // the value is being applied, i.e., its change comes from this editor
+  bool isApplying() const { return mApplying; }
 
 signals:
   // the value was invalidated, e.g. deleted
   void valueInvalidated();
   void valueChanged();
+  // the applied value was changed again, e.g., an invalid value was reset
+  void appliedValueCorrected();
 
 public slots:
   virtual void cleanValue();
@@ -109,6 +114,7 @@ private:
   WbSingleValue *mSingleValue;
   WbMultipleValue *mMultipleValue;
   int mIndex;
+  bool mApplying;
 };
 
 #endif

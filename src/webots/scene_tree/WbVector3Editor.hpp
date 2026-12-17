@@ -36,13 +36,14 @@ public:
 
   QWidget *lastEditorWidget() override;
 
+  bool isModified() const override;
+
 protected:
   void edit(bool copyOriginalValue) override;
   void resetFocus() override;
 
 public slots:
   void applyIfNeeded() override;
-  bool isModified() override;
 
 protected slots:
   void apply() override;
@@ -52,6 +53,7 @@ private slots:
 
 private:
   WbVector3 mVector3;
+  WbVector3 mDisplayedVector3;  // vector shown by the spin boxes
   WbFieldDoubleSpinBox *mSpinBoxes[3];
   QLabel *mLabel[3];
   QLabel *mUnitLabel[3];

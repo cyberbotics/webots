@@ -98,6 +98,7 @@ private slots:
   void updateResetButton();
   void refreshExternProtoEditor();
   void requestRefresh();
+  void requestDelayedRefresh();
   void refreshIfNeeded();
 };
 

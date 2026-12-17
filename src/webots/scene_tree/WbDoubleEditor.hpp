@@ -34,9 +34,10 @@ public:
 
   QWidget *lastEditorWidget() override;
 
+  bool isModified() const override;
+
 public slots:
   void applyIfNeeded() override;
-  bool isModified() override;
 
 protected:
   void edit(bool copyOriginalValue) override;

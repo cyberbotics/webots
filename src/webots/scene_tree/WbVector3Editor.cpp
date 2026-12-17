@@ -87,6 +87,7 @@ void WbVector3Editor::updateSpinBoxes() {
   for (int i = 0; i < 3; ++i)
     if (WbSimulationState::instance()->isPaused() || !mSpinBoxes[i]->hasFocus())  // in order to prevent updating while editing
       mSpinBoxes[i]->setValueNoSignals(mVector3[i]);
+  mDisplayedVector3.setXyz(mSpinBoxes[0]->value(), mSpinBoxes[1]->value(), mSpinBoxes[2]->value());
 }
 
 void WbVector3Editor::resetFocus() {
@@ -94,11 +95,12 @@ void WbVector3Editor::resetFocus() {
     mSpinBoxes[i]->clearFocus();
 }
 
-bool WbVector3Editor::isModified() {
-  return field() &&
-      ((field()->hasRestrictedValues() && mVector3 != WbVector3(mComboBox->currentText())) ||
-       (!field()->hasRestrictedValues() && (mVector3.x() != mSpinBoxes[0]->value() || mVector3.y() != mSpinBoxes[1]->value() ||
-                                            mVector3.z() != mSpinBoxes[2]->value())));
+bool WbVector3Editor::isModified() const {
+  return field() && ((field()->hasRestrictedValues() && mVector3 != WbVector3(mComboBox->currentText())) ||
+                     (!field()->hasRestrictedValues() &&
+                      (mDisplayedVector3 != WbVector3(mSpinBoxes[0]->value(), mSpinBoxes[1]->value(), mSpinBoxes[2]->value()) ||
+                       !mSpinBoxes[0]->hasAcceptableInput() || !mSpinBoxes[1]->hasAcceptableInput() ||
+                       !mSpinBoxes[2]->hasAcceptableInput())));
 }
 
 void WbVector3Editor::applyIfNeeded() {
@@ -109,8 +111,10 @@ void WbVector3Editor::applyIfNeeded() {
 void WbVector3Editor::apply() {
   if (field()->hasRestrictedValues())
     mVector3 = WbVector3(mComboBox->currentText());
-  else
+  else {
     mVector3.setXyz(mSpinBoxes[0]->value(), mSpinBoxes[1]->value(), mSpinBoxes[2]->value());
+    mDisplayedVector3 = mVector3;
+  }
   mVector3.clamp();
   if (singleValue()) {
     const WbSFVector3 *const sfVector3 = static_cast<WbSFVector3 *>(singleValue());
