@@ -53,6 +53,7 @@
 
 #include <QtCore/QFile>
 #include <QtCore/QFileInfo>
+#include <QtCore/QPointer>
 #include <QtCore/QRegularExpression>
 #include <QtCore/QSet>
 #include <QtCore/QUrl>
@@ -706,8 +707,16 @@ void WbNode::notifyFieldChanged() {
       int index = n->findSubFieldIndex(f);
       if (index >= 0) {
         WbNode *parent = NULL;
+        // copying the value may regenerate a PROTO and delete this node, the changed field or some USE nodes
+        const QPointer<WbNode> self(this);
+        const QPointer<WbField> changedField(f);
+        QList<QPointer<WbNode>> useNodes;
+        foreach (WbNode *const useNode, n->mUseNodes)
+          useNodes << useNode;
         // apply changes to the same field in each USE node
-        foreach (const WbNode *const useNode, n->mUseNodes) {
+        foreach (const QPointer<WbNode> &useNode, useNodes) {
+          if (!useNode)
+            continue;
           WbField *const subField = useNode->findSubField(index, parent);
           if (!subField || subField->type() != f->type() || subField->name() != f->name())
             continue;
@@ -715,8 +724,14 @@ void WbNode::notifyFieldChanged() {
           setGlobalParentNode(parent);
           const bool isTemplateRegenerationRequired =
             WbVrmlNodeUtilities::findUpperTemplateNeedingRegenerationFromField(subField, subField->parentNode());
+          const QPointer<WbField> useField(subField);
           subField->copyValueFrom(f);
-          if (!isTemplateRegenerationRequired)
+          if (!self || !changedField) {
+            // a PROTO was regenerated and deleted this node or the changed field
+            setGlobalParentNode(NULL);
+            return;
+          }
+          if (useField && !isTemplateRegenerationRequired)
             subField->defHasChanged();
         }
 
