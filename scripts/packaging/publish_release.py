@@ -61,9 +61,11 @@ else:
     title = 'Webots Nightly Build (%d-%d-%d)' % (now.day, now.month, now.year)
     tagName = 'nightly_%d_%d_%d' % (now.day, now.month, now.year)
     branchName = options.branch.replace('refs/heads/', '')
-    branchLink = '[%s](https://github.com/%s/blob/%s/docs/reference/changelog-r%d.md)' \
-                 % (branchName, options.repo, options.commit, now.year)
-    message = 'This is a nightly build of Webots from the following branch(es):\n  - %s\n%s' % (branchLink, warningMessage)
+    message = 'This is a nightly build of Webots from the following branch(es):\n'
+    if branchName:  # the snap package is published without a branch name: it should not add an empty item to the list
+        message += '  - [%s](https://github.com/%s/blob/%s/docs/reference/changelog-r%d.md)\n' \
+                   % (branchName, options.repo, options.commit, now.year)
+    message += warningMessage
 
 if now.weekday() >= 5 and tagName.startswith("nightly_"):
     print("Skipping nightly build for Saturday and Sunday.")
@@ -163,7 +165,7 @@ for release in repo.get_releases():
                             print('Error message', e)
                         retryCount += 1
                     if (releaseExists and tagName.startswith('nightly_') and not releaseCommentModified and
-                            branchName not in release.body):
+                            branchName and branchName not in release.body):
                         print('Updating release description')
                         releaseCommentModified = True
                         branchLink = '[%s](https://github.com/%s/blob/%s/docs/reference/changelog-r%d.md)' \
