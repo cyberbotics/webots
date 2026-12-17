@@ -37,6 +37,7 @@ public:
 
 public slots:
   void applyIfNeeded() override;
+  bool isModified() override;
 
 protected:
   void edit(bool copyOriginalValue) override;

@@ -42,6 +42,7 @@ public:
 public slots:
   // cppcheck-suppress virtualCallInConstructor
   void applyIfNeeded() override;
+  bool isModified() override;
 
 protected:
   void edit(bool copyOriginalValue) override;
@@ -58,6 +59,7 @@ private:
   WbRotation computeRotation();
 
   WbRotation mRotation;
+  WbRotation mDisplayedRotation;  // rotation shown by the spin boxes
   QLabel *mRotationTypeLabel;
   QComboBox *mRotationTypeComboBox;
   int mCurrentRotationType;

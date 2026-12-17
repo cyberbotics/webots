@@ -64,6 +64,9 @@ public:
   // field currently edited, NULL if not editing
   WbField *field() const { return mField; }
 
+  // the editor widgets contain a value which was not applied yet
+  virtual bool isModified() { return false; }
+
 signals:
   // the value was invalidated, e.g. deleted
   void valueInvalidated();

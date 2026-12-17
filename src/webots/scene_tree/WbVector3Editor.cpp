@@ -94,11 +94,15 @@ void WbVector3Editor::resetFocus() {
     mSpinBoxes[i]->clearFocus();
 }
 
-void WbVector3Editor::applyIfNeeded() {
-  if (field() &&
+bool WbVector3Editor::isModified() {
+  return field() &&
       ((field()->hasRestrictedValues() && mVector3 != WbVector3(mComboBox->currentText())) ||
        (!field()->hasRestrictedValues() && (mVector3.x() != mSpinBoxes[0]->value() || mVector3.y() != mSpinBoxes[1]->value() ||
-                                            mVector3.z() != mSpinBoxes[2]->value()))))
+                                            mVector3.z() != mSpinBoxes[2]->value())));
+}
+
+void WbVector3Editor::applyIfNeeded() {
+  if (isModified())
     apply();
 }
 

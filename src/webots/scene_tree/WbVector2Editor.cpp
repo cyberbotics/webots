@@ -85,10 +85,14 @@ void WbVector2Editor::takeKeyboardFocus() {
   mSpinBoxes[0]->selectAll();
 }
 
-void WbVector2Editor::applyIfNeeded() {
-  if (field() &&
+bool WbVector2Editor::isModified() {
+  return field() &&
       ((field()->hasRestrictedValues() && mVector2 != WbVector2(mComboBox->currentText())) ||
-       (!field()->hasRestrictedValues() && (mVector2.x() != mSpinBoxes[0]->value() || mVector2.y() != mSpinBoxes[1]->value()))))
+       (!field()->hasRestrictedValues() && (mVector2.x() != mSpinBoxes[0]->value() || mVector2.y() != mSpinBoxes[1]->value())));
+}
+
+void WbVector2Editor::applyIfNeeded() {
+  if (isModified())
     apply();
 }
 

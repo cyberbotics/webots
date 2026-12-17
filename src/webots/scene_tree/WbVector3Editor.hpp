@@ -42,6 +42,7 @@ protected:
 
 public slots:
   void applyIfNeeded() override;
+  bool isModified() override;
 
 protected slots:
   void apply() override;

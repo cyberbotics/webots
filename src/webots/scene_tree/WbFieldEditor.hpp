@@ -80,7 +80,8 @@ private:
   int mItem;
   WbNode *mNodeItem;
   bool mIsValidItemIndex;
-  QMetaObject::Connection mFieldValueConnection;
+  QList<QMetaObject::Connection> mFieldValueConnections;
+  bool mRefreshNeeded;
 
   QLabel *mTitleLabel;
 
@@ -90,12 +91,14 @@ private:
   void setCurrentWidget(WbValueEditor *editor);
   void setTransformActionVisibile(bool visible);
   void computeFieldInformation();
+  void disconnectFieldValue();
 
 private slots:
   void invalidateValue();
   void updateResetButton();
   void refreshExternProtoEditor();
-  void updateValueChangedInSimulation();
+  void requestRefresh();
+  void refreshIfNeeded();
 };
 
 #endif

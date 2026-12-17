@@ -72,9 +72,13 @@ void WbIntEditor::resetFocus() {
   mSpinBox->clearFocus();
 }
 
+bool WbIntEditor::isModified() {
+  return field() && ((field()->hasRestrictedValues() && mInt != mComboBox->currentText().toInt()) ||
+                  (!field()->hasRestrictedValues() && mInt != mSpinBox->value()));
+}
+
 void WbIntEditor::applyIfNeeded() {
-  if (field() && ((field()->hasRestrictedValues() && mInt != mComboBox->currentText().toInt()) ||
-                  (!field()->hasRestrictedValues() && mInt != mSpinBox->value())))
+  if (isModified())
     apply();
 }
 

@@ -151,11 +151,15 @@ void WbColorEditor::openColorChooser() {
   WbSimulationState::instance()->resumeSimulation();
 }
 
-void WbColorEditor::applyIfNeeded() {
-  if (field() &&
+bool WbColorEditor::isModified() {
+  return field() &&
       ((field()->hasRestrictedValues() && mRgb != WbRgb(mComboBox->currentText())) ||
        (!field()->hasRestrictedValues() && (mRgb.red() != mSpinBoxes[0]->value() || mRgb.green() != mSpinBoxes[1]->value() ||
-                                            mRgb.blue() != mSpinBoxes[2]->value()))))
+                                            mRgb.blue() != mSpinBoxes[2]->value())));
+}
+
+void WbColorEditor::applyIfNeeded() {
+  if (isModified())
     apply();
 }
 

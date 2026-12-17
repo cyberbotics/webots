@@ -111,6 +111,7 @@ void WbRotationEditor::updateSpinBoxes() {
       } else  // AXIS_ANGLE
         mSpinBoxes[i]->setValueNoSignals(mRotation[i]);
     }
+  mDisplayedRotation = computeRotation();
 }
 
 void WbRotationEditor::resetFocus() {
@@ -134,14 +135,20 @@ WbRotation WbRotationEditor::computeRotation() {
   return WbRotation(mSpinBoxes[0]->value(), mSpinBoxes[1]->value(), mSpinBoxes[2]->value(), mSpinBoxes[3]->value());
 }
 
+bool WbRotationEditor::isModified() {
+  // compare with the rotation displayed in the spin boxes, as mRotation is normalized and a spin box may not be up to date
+  return field() && ((field()->hasRestrictedValues() && mRotation != WbRotation(mComboBox->currentText())) ||
+                     (!field()->hasRestrictedValues() && mDisplayedRotation != computeRotation()));
+}
+
 void WbRotationEditor::applyIfNeeded() {
-  if (field() && ((field()->hasRestrictedValues() && mRotation != WbRotation(mComboBox->currentText())) ||
-                  (!field()->hasRestrictedValues() && mRotation != computeRotation())))
+  if (isModified())
     apply();
 }
 
 void WbRotationEditor::apply() {
   mRotation = computeRotation();
+  mDisplayedRotation = mRotation;
   mRotation.normalize();
 
   if (field()->hasRestrictedValues())
