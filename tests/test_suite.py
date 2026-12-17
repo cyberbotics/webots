@@ -52,6 +52,9 @@ if sys.platform == 'linux':
 failures = 0
 systemFailures = []
 whitelist = ['ContextResult::kTransientFailure: Failed to send GpuChannelMsg_CreateCommandBuffer']
+# whether a launch of Webots got as far as running a controller, and whether Webots turned out to be unable to do so
+webotsHasStarted = False
+webotsDoesNotStart = False
 # parse arguments
 parser = argparse.ArgumentParser(description='Test-suite command line options')
 parser.add_argument('--nomake', dest='nomake', default=False, action='store_true', help='The controllers are not re-compiled.')
@@ -74,6 +77,7 @@ supervisorControllerName = 'test_suite_supervisor'
 tempWorldCounterFilename = os.path.join(testsFolderPath, 'world_counter.txt')
 webotsStdOutFilename = os.path.join(testsFolderPath, 'webots_stdout.txt')
 webotsStdErrFilename = os.path.join(testsFolderPath, 'webots_stderr.txt')
+diagnosticsFolderPath = os.path.join(testsFolderPath, 'diagnostics')
 
 
 class OutputMonitor:
@@ -90,6 +94,8 @@ def setupWebots():
     """Find webots binary thanks to WEBOTS_HOME."""
     os.putenv('WEBOTS_TEST_SUITE', 'TRUE')
     os.putenv('WEBOTS_EMPTY_PROJECT_PATH', defaultProjectPath)
+    # where a test that fails saves what its cameras, range-finders and lidars measure
+    os.putenv('TEST_SUITE_DIAGNOSTICS_PATH', diagnosticsFolderPath)
 
     if sys.platform == 'win32':
         webotsFullPath = os.path.join(os.path.normpath(os.environ['WEBOTS_HOME']), 'msys64', 'ucrt64', 'bin', 'webots.exe')
@@ -210,11 +216,14 @@ def generateWorldsList(groupName):
             #       on non-mac operating systems
             # billboard test not working in macos GitHub Action environment
             # billboard and robot window not working on windows GitHub Action environment.
+            # camera revert test requires a camera image to be identical, byte for byte, before and after a world reload:
+            #       the software OpenGL renderer of the macos GitHub Action environment does not render the same image twice
             if (not filename.endswith('_temp.wbt') and
                     not ('GITHUB_ACTIONS' in os.environ and (
                         filename.endswith('speaker.wbt') or
                         filename.endswith('local_proto_with_texture.wbt') or
                         (filename.endswith('billboard.wbt') and sys.platform == 'darwin') or
+                        (filename.endswith('camera_revert.wbt') and sys.platform == 'darwin') or
                         (filename.endswith('billboard.wbt') and sys.platform == 'win32') or
                         (filename.endswith('robot_window_html.wbt') and sys.platform == 'linux') or
                         (filename.endswith('robot_window_html.wbt') and sys.platform == 'win32')
@@ -224,9 +233,104 @@ def generateWorldsList(groupName):
     return worldsList
 
 
+def hasWebotsStarted():
+    """Tell whether the Webots under test got as far as running a controller."""
+    if os.path.getsize(webotsStdOutFilename) > 0:  # the test suite supervisor prints the world it runs
+        return True
+    # the parser tests empty the stdout file after each world, but the worlds they complete are counted
+    with open(tempWorldCounterFilename) as file:
+        return file.read().strip() not in ('', '0')
+
+
+def describeStuckWebots(pid, name):
+    """On macOS, show what a Webots that has to be terminated is doing.
+
+    Its processes, its network connections and the call stacks of its threads are printed. The complete sample of the
+    call stacks and a screenshot are saved in the diagnostics folder.
+    """
+    if sys.platform != 'darwin':
+        return
+
+    def output(command):
+        try:
+            return subprocess.run(command, capture_output=True, text=True, errors='replace', timeout=120).stdout
+        except (OSError, subprocess.SubprocessError):
+            return ''
+
+    try:
+        # Webots and its controllers are in a process group of their own, the background Webots is in ours
+        groups = [str(os.getpgid(pid)), str(os.getpgid(0))]
+    except ProcessLookupError:
+        return
+    os.makedirs(diagnosticsFolderPath, exist_ok=True)
+    prefix = os.path.join(diagnosticsFolderPath, f'{name}_{pid}_')
+
+    print(f'\nWebots (process {pid}) is about to be terminated. Processes of the test suite:', flush=True)
+    for line in output(['ps', '-axo', 'pid,ppid,pgid,etime,pcpu,rss,command']).splitlines():
+        fields = line.split()
+        if len(fields) > 2 and (fields[0] == 'PID' or fields[2] in groups):
+            print(line, flush=True)
+
+    print('\nNetwork connections of Webots:\n' + output(['lsof', '-nP', '-a', '-p', str(pid), '-i']), flush=True)
+
+    sampleFilename = prefix + 'sample.txt'
+    for sample in (['sample'], ['sudo', '-n', 'sample']):  # sampling a process may require administrator rights
+        output(sample + [str(pid), '5', '-file', sampleFilename])
+        if os.path.exists(sampleFilename):
+            break
+    try:
+        with open(sampleFilename, errors='replace') as file:
+            content = file.read()
+    except OSError:
+        content = ''
+    # the rest of the file mostly lists the loaded libraries
+    callGraph = content.partition('Call graph:')[2].partition('Total number in stack')[0].splitlines()
+    print('Call stacks of Webots, sampled during 5 seconds:', flush=True)
+    print('\n'.join(callGraph[:800]) if callGraph else 'not available', flush=True)
+
+    output(['screencapture', '-x', prefix + 'screen.png'])
+
+
+def keepWebotsLogs(name, outputSize):
+    """Copy the logs of Webots to the diagnostics folder if failures were reported since the output file had this size.
+
+    Otherwise, they are lost at the next launch of Webots.
+    """
+    with open(outputFilename, 'rb') as file:
+        file.seek(outputSize)
+        if b'FAILURE' not in file.read():
+            return
+    for filename in (webotsStdOutFilename, webotsStdErrFilename):
+        shutil.copyfile(filename, os.path.join(diagnosticsFolderPath, name + '_' + os.path.basename(filename)))
+
+
+def annotateFailures(groupName):
+    """On GitHub, list the failures of a group of tests in an annotation of the workflow run.
+
+    The annotations are displayed on the page of the run: the failures can be read there without searching the job log.
+    """
+    if 'GITHUB_ACTIONS' not in os.environ:
+        return
+    with open(outputFilename, errors='replace') as file:
+        lines = file.read().partition('### ' + groupName + ' test')[2].splitlines()
+    failed = [line[:200] for line in lines if line.startswith('FAILURE')]
+    if not failed:
+        return
+    message = '\n'.join(failed)
+    for character, code in (('%', '%25'), ('\r', '%0D'), ('\n', '%0A')):  # as required in a workflow command
+        message = message.replace(character, code)
+    # in a single write, so that the lines printed by the thread monitoring the output file cannot split it
+    sys.stdout.write(f'\n::error title={len(failed)} failures in the {groupName} tests on {sys.platform}::{message}\n')
+    sys.stdout.flush()
+
+
 def runGroupTest(groupName, firstSimulation, worldsCount, failures):
+    global webotsHasStarted, webotsDoesNotStart
+
     if not os.path.exists(firstSimulation):
         return
+
+    outputSize = os.path.getsize(outputFilename)
 
     # clear stdout and stderr files
     open(webotsStdErrFilename, 'w').close()
@@ -259,16 +363,30 @@ def runGroupTest(groupName, firstSimulation, worldsCount, failures):
 
     # redirect stdout and stderr to files
     timeoutMinutes = 10
+    startTimeoutMinutes = timeoutMinutes
     if sys.platform == "darwin":
         # Longer timeout on MacOS because Webots takes longer to start there during CI.
         timeoutMinutes = 60
-    command.runTest(timeout=timeoutMinutes * 60)
+        # However, a Webots that has not run any controller after 15 minutes is stuck: there is no point in waiting more.
+        startTimeoutMinutes = 15
+    command.runTest(timeout=startTimeoutMinutes * 60, forceTermination=False)
+    started = hasWebotsStarted()
+    if command.isTimeout and started and timeoutMinutes > startTimeoutMinutes:
+        command.waitTest((timeoutMinutes - startTimeoutMinutes) * 60)
+    if command.isTimeout:
+        describeStuckWebots(command.mainProcess.pid, groupName)
+        command.stopMainProcess()
+        # a Webots that is stuck at its first launch will be stuck at the next ones too
+        webotsDoesNotStart = not started and not webotsHasStarted
+    webotsHasStarted = webotsHasStarted or started
 
     if command.isTimeout or command.returncode != 0:
         if command.isTimeout:
             failures += 1
             appendToOutputFile(
                 'FAILURE: Webots has been terminated by the test suite script\n')
+            if webotsDoesNotStart:
+                appendToOutputFile('Webots did not get as far as running a controller: the remaining tests are skipped\n')
         else:
             failures += 1
             appendToOutputFile(
@@ -337,6 +455,10 @@ def runGroupTest(groupName, firstSimulation, worldsCount, failures):
                             'Cannot get the core dump file: "%s" does not exist.' % core_dump_file
                         )
 
+    # a launch of Webots for a single world is named after this world
+    world = '' if worldsCount > 1 else '_' + os.path.splitext(os.path.basename(firstSimulation))[0]
+    keepWebotsLogs(groupName + world, outputSize)
+
 
 for file in args.worlds:
     if not os.path.exists(file):
@@ -357,6 +479,8 @@ if not args.nomake:
     executeMake()
 webotsFullPath, webotsVersion, webotsSysInfo, webotsEmptyWorldPath = setupWebots()
 resetOutputFile()
+shutil.rmtree(diagnosticsFolderPath, ignore_errors=True)
+os.makedirs(diagnosticsFolderPath, exist_ok=True)
 
 finalMessage = 'Test suite complete'
 outputMonitor = OutputMonitor()
@@ -384,6 +508,9 @@ if retries == 10:
     raise error
 
 for groupName in testGroups:
+    if webotsDoesNotStart:
+        break
+
     if groupName == 'cache':
         update_cache_urls()  # setup new environment
 
@@ -404,6 +531,9 @@ for groupName in testGroups:
     worldsList = generateWorldsList(groupName)
     if groupName == "cache":
         for world in worldsList:
+            if webotsDoesNotStart:
+                break
+
             # restart Webots after each "cache" test
             with open(worldsFilename, 'w') as f:
                 f.write(world + '\n')
@@ -415,6 +545,8 @@ for groupName in testGroups:
                 f.write(world + '\n')
 
         runGroupTest(groupName, worldsList[0], len(worldsList), failures)
+
+    annotateFailures(groupName)
 
     # undo changes (to avoid generating useless diffs)
     if groupName == 'cache':

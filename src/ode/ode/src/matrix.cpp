@@ -229,13 +229,31 @@ void _dLDLTAddTL (dReal *L, dReal *d, const dReal *a, int n, int nskip, void *tm
     dReal *W1 = tmpbuf ? (dReal *)tmpbuf : (dReal*) ALLOCA ((2*nskip)*sizeof(dReal));
     dReal *W2 = W1 + nskip;
 
+    // The update adds a' e0^T + e0 a'^T, where a' is a with a[0] halved. It is
+    // split into a rank-1 update and a rank-1 downdate:
+    //   a' e0^T + e0 a'^T = W1 W1^T - W2 W2^T,
+    //   W1 = (a' + c e0) / sqrt(2c),  W2 = (a' - c e0) / sqrt(2c),
+    // which holds for any c > 0. With c = 1 (as before), W1 W1^T and W2 W2^T are
+    // of order |a'|^2 while their difference is of order |a'|, so the downdate
+    // cancels the update and about log10 |a'| significant digits are lost. The
+    // entries of A grow as bodies get lighter and their inertias smaller, and
+    // for a small robot the factorization lost all of its digits. With c = |a'|,
+    // W1 and W2 are orthogonal and nothing cancels.
+    dReal c = REAL(0.25)*a[0]*a[0];
+    for (int j=1; j<n; ++j) {
+        c += a[j]*a[j];
+    }
+    if (c == REAL(0.0)) return;	// nothing to add
+    c = dSqrt (c);
+    const dReal scale = dRecipSqrt (REAL(2.0)*c);
+
     W1[0] = REAL(0.0);
     W2[0] = REAL(0.0);
     for (int j=1; j<n; ++j) {
-        W1[j] = W2[j] = (dReal) (a[j] * M_SQRT1_2);
+        W1[j] = W2[j] = a[j] * scale;
     }
-    dReal W11 = (dReal) ((REAL(0.5)*a[0]+1)*M_SQRT1_2);
-    dReal W21 = (dReal) ((REAL(0.5)*a[0]-1)*M_SQRT1_2);
+    dReal W11 = (REAL(0.5)*a[0]+c)*scale;
+    dReal W21 = (REAL(0.5)*a[0]-c)*scale;
 
     dReal alpha1 = REAL(1.0);
     dReal alpha2 = REAL(1.0);
@@ -307,6 +325,18 @@ void _dLDLTAddTL (dReal *L, dReal *d, const dReal *a, int n, int nskip, void *tm
 //#define _GETA(i,j) (A[(i)*nskip+(j)])
 #define GETA(i,j) ((i > j) ? _GETA(i,j) : _GETA(j,i))
 
+// dLDLTRemove() replaces row/column r of the factored matrix by a lone diagonal
+// entry, which it then snips out. Any positive value gives the same result in
+// exact arithmetic. It used to be 1, so the update had to cancel the diagonal of
+// the Schur complement down to 1, losing about log10 of that diagonal in
+// significant digits (11 of 16 for a joint stop between two light bodies of a
+// small robot). Use the original diagonal of row r instead, which is on the scale
+// of the row.
+static inline dReal _dLDLTRemoveDiagonal (dReal a_rr)
+{
+    return (a_rr > REAL(0.0)) ? a_rr : REAL(1.0);
+}
+
 void _dLDLTRemove (dReal **A, const int *p, dReal *L, dReal *d,
                    int n1, int n2, int r, int nskip, void *tmpbuf/*n2 + 2*nskip*/)
 {
@@ -329,7 +359,7 @@ void _dLDLTRemove (dReal **A, const int *p, dReal *L, dReal *d,
             for (int i=0; i<n2; ++i) {
                 a[i] = -GETA(p[i],p_0);
             }
-            a[0] += REAL(1.0);
+            a[0] += _dLDLTRemoveDiagonal (GETA(p_0,p_0));
             dLDLTAddTL (L,d,a,n2,nskip,tmp);
         }
         else {
@@ -349,8 +379,8 @@ void _dLDLTRemove (dReal **A, const int *p, dReal *L, dReal *d,
                 for (int i=0; i<n2_minus_r; Lcurr+=nskip,++i) {
                     a[i] = dDot(Lcurr,t,r) - GETA(pp_r[i],p_r);
                 }
+                a[0] += _dLDLTRemoveDiagonal (GETA(p_r,p_r));
             }
-            a[0] += REAL(1.0);
             dLDLTAddTL (L + r*nskip+r, d+r, a, n2-r, nskip, tmp);
         }
     }

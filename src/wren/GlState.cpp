@@ -104,6 +104,7 @@ namespace wren {
     static int cMaxFrameBufferDrawBuffers = 0;
     static float cMaxTextureAnisotropy = 1.0f;
     static bool cPointSize = false;
+    static bool cRequiresUserClipPlanes = false;
     static bool cDisableCheck = false;
 
     static std::vector<std::unique_ptr<UniformBuffer>> cUniformBuffers;
@@ -163,6 +164,16 @@ namespace wren {
       glstate::setPolygonMode(GL_FILL);
 #ifndef __EMSCRIPTEN__
       glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);  // for proper interpolation across cubemap faces
+
+      // The software renderer of macOS is the only OpenGL renderer available in a virtual machine running on Apple silicon.
+      // It randomly drops triangles extending beyond the viewport instead of clipping them: a camera close to a box may see
+      // half of a face, or only the background. It draws them correctly if they are clipped before it has to do it, which
+      // the vertex shaders do with four user clip planes, see ShaderProgram::addUserClipPlanes().
+      cRequiresUserClipPlanes = cRenderer && std::string(cRenderer).find("Apple Software Renderer") != std::string::npos;
+      if (cRequiresUserClipPlanes) {
+        for (int i = 0; i < 4; ++i)
+          glEnable(GL_CLIP_DISTANCE0 + i);
+      }
 #endif
 
       checkError();
@@ -772,6 +783,10 @@ namespace wren {
 
     const char *glslVersion() {
       return cGlslVersion;
+    }
+
+    bool requiresUserClipPlanes() {
+      return cRequiresUserClipPlanes;
     }
 
     int gpuMemory() {

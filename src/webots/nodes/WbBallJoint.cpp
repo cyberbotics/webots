@@ -622,7 +622,7 @@ void WbBallJoint::prePhysicsStep(double ms) {
 void WbBallJoint::postPhysicsStep() {
   assert(mJoint);
   // First update the position roughly based on the angular rate of the joint so that it is within pi radians...
-  mPosition -= dJointGetAMotorAngleRate(mControlMotor, 0) * mTimeStep / 1000.0;
+  mPosition -= angleChangeInLastStep(dJointGetAMotorAngleRate(mControlMotor, 0));
   // ...then refine the update to correspond to the actual measured angle (which is normalized to [-pi,pi])
   mPosition = WbMathsUtilities::normalizeAngle(-dJointGetAMotorAngle(mControlMotor, 0) + mOdePositionOffset, mPosition);
   WbJointParameters *const p = parameters();
@@ -630,7 +630,7 @@ void WbBallJoint::postPhysicsStep() {
     p->setPositionFromOde(mPosition);
 
   // First update the position roughly based on the angular rate of the joint so that it is within pi radians...
-  mPosition2 -= dJointGetAMotorAngleRate(mControlMotor, 1) * mTimeStep / 1000.0;
+  mPosition2 -= angleChangeInLastStep(dJointGetAMotorAngleRate(mControlMotor, 1));
   // ...then refine the update to correspond to the actual measured angle (which is normalized to [-pi,pi])
   mPosition2 = WbMathsUtilities::normalizeAngle(-dJointGetAMotorAngle(mControlMotor, 1) + mOdePositionOffset2, mPosition2);
   WbJointParameters *const p2 = parameters2();
@@ -638,7 +638,7 @@ void WbBallJoint::postPhysicsStep() {
     p2->setPositionFromOde(mPosition2);
 
   // First update the position roughly based on the angular rate of the joint so that it is within pi radians...
-  mPosition3 -= dJointGetAMotorAngleRate(mControlMotor, 2) * mTimeStep / 1000.0;
+  mPosition3 -= angleChangeInLastStep(dJointGetAMotorAngleRate(mControlMotor, 2));
   // ...then refine the update to correspond to the actual measured angle (which is normalized to [-pi,pi])
   mPosition3 = WbMathsUtilities::normalizeAngle(-dJointGetAMotorAngle(mControlMotor, 2) + mOdePositionOffset3, mPosition3);
   WbJointParameters *const p3 = parameters3();

@@ -51,6 +51,7 @@ public:
 
   // list of finalized solids
   static const QList<const WbSolid *> &solids() { return cSolids; }
+  static bool isApplyingHiddenKinematicParameters() { return cApplyingHiddenKinematicParameters > 0; }
 
   // reimplemented public functions
   int nodeType() const override { return WB_NODE_SOLID; }
@@ -300,6 +301,7 @@ private:
 
   // list of finalized solids
   static QList<const WbSolid *> cSolids;
+  static int cApplyingHiddenKinematicParameters;
 
   // user accessible fields
   WbSFString *mContactMaterial;
