@@ -17,6 +17,7 @@
 #include "WbField.hpp"
 #include "WbFieldDoubleSpinBox.hpp"
 #include "WbMFColor.hpp"
+#include "WbPrecision.hpp"
 #include "WbSFColor.hpp"
 #include "WbSimulationState.hpp"
 
@@ -140,7 +141,10 @@ void WbColorEditor::openColorChooser() {
   }
 
   color = dialog.currentColor();
-  mRgb.setValue(color.redF(), color.greenF(), color.blueF());
+  // QColor components are floats: round them to avoid saving values like 0.20000000298023224
+  mRgb.setValue(WbPrecision::roundValue(color.redF(), WbPrecision::GUI_MEDIUM),
+                WbPrecision::roundValue(color.greenF(), WbPrecision::GUI_MEDIUM),
+                WbPrecision::roundValue(color.blueF(), WbPrecision::GUI_MEDIUM));
 
   updateSpinBoxes();
   apply();
@@ -156,9 +160,7 @@ void WbColorEditor::applyIfNeeded() {
 }
 
 void WbColorEditor::apply() {
-  mRgb.setValue(WbPrecision::roundValue(mSpinBoxes[0]->value(), WbPrecision::GUI_MEDIUM),
-                WbPrecision::roundValue(mSpinBoxes[1]->value(), WbPrecision::GUI_MEDIUM),
-                WbPrecision::roundValue(mSpinBoxes[2]->value(), WbPrecision::GUI_MEDIUM));
+  mRgb.setValue(mSpinBoxes[0]->value(), mSpinBoxes[1]->value(), mSpinBoxes[2]->value());
   if (field()->hasRestrictedValues())
     mRgb = WbRgb(mComboBox->currentText());
   updateButton();

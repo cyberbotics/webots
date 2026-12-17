@@ -51,7 +51,7 @@ except Exception as e:
 expected = [
     'Accelerometer', 'Altimeter', 'AnsiCodes', 'Brake', 'Camera', 'CameraRecognitionObject', 'Compass', 'Connector',
     'ContactPoint', 'Device', 'Display', 'DistanceSensor', 'Emitter', 'Field', 'GPS', 'Gyro', 'InertialUnit', 'Joystick',
-    'Keyboard', 'LED', 'Lidar', 'LidarPoint', 'LightSensor', 'Motion', 'Motor', 'Mouse', 'MouseState', 'Node',
+    'Keyboard', 'LED', 'Lidar', 'LidarPoint', 'LightSensor', 'Motion', 'Motor', 'Mouse', 'MouseState', 'Node', 'Pen',
     'PositionSensor', 'Proto', 'Radar', 'RadarTarget', 'RangeFinder', 'Receiver', 'Robot', 'Skin', 'Speaker', 'Supervisor',
     'TouchSensor', 'VacuumGripper'
 ]
