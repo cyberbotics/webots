@@ -22,6 +22,7 @@ Released on XXX XXth, 2026.
     - Fixed the messages printed by [physics plugins](physics-plugin.md) during the world load (e.g., from `webots_physics_init`), which were not displayed in the console ([#7201](https://github.com/cyberbotics/webots/pull/7201)).
     - Fixed the physics solver silently returning NaN instead of reporting an internal error when its step length is not a number ([#7200](https://github.com/cyberbotics/webots/pull/7200)).
     - Fixed the position of the [HingeJoint](hingejoint.md), [Hinge2Joint](hinge2joint.md) and [BallJoint](balljoint.md) jumping by 2π at every step when the joint velocity exceeds about 5.6 rad per step (e.g. 700 rad/s with a `basicTimeStep` of 8 ms) ([#7193](https://github.com/cyberbotics/webots/pull/7193)).
+    - Fixed a crash when changing a field of a PROTO to an invalid value that a node of the regenerated PROTO resets, and the invalid `radius` and `height` values of the traffic sign PROTOs (e.g., `CautionSign`), which were passed to the pole instead of the reset values ([#7212](https://github.com/cyberbotics/webots/pull/7212)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.
@@ -58,7 +59,6 @@ Released on December 3rd, 2026.
     - Fixed the `tiago_hey5_hand` controller of the `tiago_hey5_hand.wbt` sample world of the TIAGo robot, which was not compiled ([#6093](https://github.com/cyberbotics/webots/pull/6093)).
     - Fixed the OSM importer rotating elevation terrain and placing imported buildings at zero altitude when using `--enable-3D` ([#7101](https://github.com/cyberbotics/webots/pull/7101)).
     - Fixed [Connector](connector.md) nodes snapping to a skewed orientation when one of the connectors is static or when their x-axes are already collinear ([#7138](https://github.com/cyberbotics/webots/pull/7138)).
-    - Fixed a crash when changing a field of a PROTO, e.g., the `radius` of a `CautionSign`, to a value reset by a node of a regenerated PROTO ([#7212](https://github.com/cyberbotics/webots/pull/7212)).
     - Fixed the `highway_overtake` controller keeping a NaN steering command after an invalid GPS reading and the SUMO supervisor crashing on a vehicle with a non-finite position ([#7146](https://github.com/cyberbotics/webots/pull/7146)).
     - Fixed the `handSlot` of the ABB `Irb4600-40` robot, which was placed 50 mm beyond the flange, and set its joint velocity limits from the ABB specifications ([#7130](https://github.com/cyberbotics/webots/pull/7130)).
       - **Nodes in the `handSlot` of the IRB 4600 are now 50 mm closer to the wrist: worlds that compensated for the previous offset need to be updated. Its joints are also limited to the ABB axis speeds (175 to 360 deg/s instead of the default 10 rad/s): controllers relying on faster motions will be slower and get a warning if they request more.**

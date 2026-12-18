@@ -42,6 +42,7 @@ private:
   const int mIndex;
 
   void resetValue(const WbVariant &newValue);
+  void setValue(const WbVariant &newValue);
 };
 
 #endif

@@ -48,8 +48,8 @@ PROTO SignPole [
               roughness 0.6
             }
             geometry DEF POLE_GEOMETRY Cylinder {
-              height IS height
-              radius IS radius
+              height %<= height >%
+              radius %<= radius >%
             }
           }
         ]
