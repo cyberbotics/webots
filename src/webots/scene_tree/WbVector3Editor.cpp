@@ -98,9 +98,12 @@ void WbVector3Editor::resetFocus() {
 bool WbVector3Editor::isModified() const {
   return field() && ((field()->hasRestrictedValues() && mVector3 != WbVector3(mComboBox->currentText())) ||
                      (!field()->hasRestrictedValues() &&
-                      (mDisplayedVector3 != WbVector3(mSpinBoxes[0]->value(), mSpinBoxes[1]->value(), mSpinBoxes[2]->value()) ||
-                       !mSpinBoxes[0]->hasAcceptableInput() || !mSpinBoxes[1]->hasAcceptableInput() ||
-                       !mSpinBoxes[2]->hasAcceptableInput())));
+                      mDisplayedVector3 != WbVector3(mSpinBoxes[0]->value(), mSpinBoxes[1]->value(), mSpinBoxes[2]->value())));
+}
+
+bool WbVector3Editor::hasIncompleteInput() const {
+  return field() && !field()->hasRestrictedValues() &&
+         (!mSpinBoxes[0]->hasAcceptableInput() || !mSpinBoxes[1]->hasAcceptableInput() || !mSpinBoxes[2]->hasAcceptableInput());
 }
 
 void WbVector3Editor::applyIfNeeded() {

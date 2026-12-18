@@ -125,6 +125,8 @@ void WbRotationEditor::takeKeyboardFocus() {
 }
 
 bool WbRotationEditor::hasIncompleteInput() const {
+  if (!field() || field()->hasRestrictedValues())
+    return false;
   for (int i = 0; i < 4; ++i)
     if (!mSpinBoxes[i]->hasAcceptableInput())
       return true;
@@ -145,7 +147,7 @@ WbRotation WbRotationEditor::computeRotation() const {
 bool WbRotationEditor::isModified() const {
   // compare with the rotation displayed in the spin boxes, as mRotation is normalized and a spin box may not be up to date
   return field() && ((field()->hasRestrictedValues() && mRotation != WbRotation(mComboBox->currentText())) ||
-                     (!field()->hasRestrictedValues() && (mDisplayedRotation != computeRotation() || hasIncompleteInput())));
+                     (!field()->hasRestrictedValues() && mDisplayedRotation != computeRotation()));
 }
 
 void WbRotationEditor::applyIfNeeded() {

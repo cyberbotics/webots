@@ -66,9 +66,15 @@ public:
 
   // the editor widgets contain a value which was not applied yet
   virtual bool isModified() const { return false; }
+  // the editor widgets contain an incomplete value being typed, e.g., a lone '-'
+  virtual bool hasIncompleteInput() const { return false; }
 
   // the value is being applied, i.e., its change comes from this editor
   bool isApplying() const { return mApplying; }
+
+protected:
+  // show the applied value when the field changed it again, e.g., when an invalid value was reset
+  virtual bool refreshesCorrectedValue() const { return true; }
 
 signals:
   // the value was invalidated, e.g. deleted

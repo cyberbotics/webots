@@ -310,7 +310,7 @@ void WbFieldEditor::refreshIfNeeded() {
     return;
   }
   // don't overwrite a value typed by the user and not applied yet: refresh later
-  if (currentEditor()->isModified())
+  if (currentEditor()->isModified() || currentEditor()->hasIncompleteInput())
     return;
   mRefreshNeeded = false;
   updateValue();

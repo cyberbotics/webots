@@ -38,6 +38,7 @@ public:
   QWidget *lastEditorWidget() override;
 
   bool isModified() const override;
+  bool hasIncompleteInput() const override;
 
 public slots:
   void applyIfNeeded() override;

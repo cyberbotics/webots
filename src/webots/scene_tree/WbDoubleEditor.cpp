@@ -70,7 +70,11 @@ void WbDoubleEditor::resetFocus() {
 
 bool WbDoubleEditor::isModified() const {
   return field() && ((field()->hasRestrictedValues() && mDouble != mComboBox->currentText().toDouble()) ||
-                     (!field()->hasRestrictedValues() && (mDouble != mSpinBox->value() || !mSpinBox->hasAcceptableInput())));
+                     (!field()->hasRestrictedValues() && mDouble != mSpinBox->value()));
+}
+
+bool WbDoubleEditor::hasIncompleteInput() const {
+  return field() && !field()->hasRestrictedValues() && !mSpinBox->hasAcceptableInput();
 }
 
 void WbDoubleEditor::applyIfNeeded() {

@@ -40,12 +40,15 @@ public:
   QWidget *lastEditorWidget() override;
 
   bool isModified() const override;
+  bool hasIncompleteInput() const override;
 
 public slots:
   // cppcheck-suppress virtualCallInConstructor
   void applyIfNeeded() override;
 
 protected:
+  // keep the values entered in the other boxes rather than showing a reset value
+  bool refreshesCorrectedValue() const override { return false; }
   void edit(bool copyOriginalValue) override;
   void resetFocus() override;
 
@@ -58,7 +61,6 @@ private:
   void updateSpinBoxes();
   void takeKeyboardFocus() override;
   WbRotation computeRotation() const;
-  bool hasIncompleteInput() const;
 
   WbRotation mRotation;
   WbRotation mDisplayedRotation;  // rotation shown by the spin boxes

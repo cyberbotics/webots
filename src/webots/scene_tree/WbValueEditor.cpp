@@ -116,6 +116,10 @@ void WbValueEditor::apply() {
   mApplying = false;
   stack->blockSignals(false);
   // the changes made while applying are not shown: refresh if the field doesn't hold the applied value
+  if (!refreshesCorrectedValue()) {
+    emit valueChanged();
+    return;
+  }
   const WbVariant appliedValue = mSingleValue   ? mSingleValue->variantValue() :
                                  mMultipleValue ? mMultipleValue->variantValue(mIndex) :
                                                   *mNewValue;
