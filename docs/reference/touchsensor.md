@@ -233,7 +233,7 @@ The `wb_touch_sensor_get_sampling_period` function returns the period given into
 The `wb_touch_sensor_get_values` function returns the last force vector measured by a "force-3d" [TouchSensor](#touchsensor).
 This function can be used with a sensor of type "force-3d" exclusively.
 
-> **Note** [Python]: The `getValues` function returns `None` if the sensor is not of type "force-3d".
+> **Note** [Python]: The `getValues` function returns the force vector as a list containing three floats, or `None` if the sensor is not of type "force-3d".
 
 ---
 
