@@ -14,6 +14,7 @@
 
 #include "WbTouchSensor.hpp"
 
+#include "WbBasicJoint.hpp"
 #include "WbDataStream.hpp"
 #include "WbFieldChecker.hpp"
 #include "WbLookupTable.hpp"
@@ -169,15 +170,30 @@ bool WbTouchSensor::refreshSensorIfNeeded() {
   return false;
 }
 
+bool WbTouchSensor::computeForce(WbVector3 &force) const {
+  // end point of a joint: the force goes through this joint instead of a fixed joint
+  const WbBasicJoint *const joint = jointParent();
+  if (joint)
+    return joint->computeFeedbackForce(force);
+  // the fixed joint is kept but detached when it is not needed, its feedback is then outdated
+  const dJointID fixedJoint = this->joint();
+  if (!mFeedback || !fixedJoint || !dJointGetBody(fixedJoint, 1))
+    return false;
+  force = WbVector3(&mFeedback->f1[0]);
+
+  // if the parent is static, ODE swaps the two bodies and f1 is the force applied to the sensor instead of the parent
+  if (!dJointGetBody(fixedJoint, 0))
+    force = -force;
+  return true;
+}
+
 void WbTouchSensor::computeValue() {
   if (mDeviceType == FORCE) {  // "force" sensors
-    // TODO: check why mFeedback is NULL
-    if (!mFeedback) {
+    WbVector3 f1;
+    if (!computeForce(f1)) {
       mValues[0] = mLut->lookup(0.0);
       return;
     }
-
-    WbVector3 f1(&mFeedback->f1[0]);  // create WbVector3 from ODE vector
 
     // by convention, TouchSensor's x-axis is the sensitive axis
     // the orientation of the x-axis can be read directly from the rotation matrix
@@ -198,15 +214,13 @@ void WbTouchSensor::computeValue() {
     if (mResolution->value() != -1.0)
       mValues[0] = WbMathsUtilities::discretize(mValues[0], mResolution->value());
   } else if (mDeviceType == FORCE3D) {
-    // TODO: check why mFeedback is NULL
-    if (!mFeedback) {
+    WbVector3 f1;
+    if (!computeForce(f1)) {
       mValues[0] = mLut->lookup(0.0);
       mValues[1] = mLut->lookup(0.0);
       mValues[2] = mLut->lookup(0.0);
       return;
     }
-
-    WbVector3 f1(&mFeedback->f1[0]);  // create WbVector3 from ODE vector
 
     // take into account the sensor's current orientation
     WbVector3 vec = f1 * matrix();
@@ -261,7 +275,7 @@ dJointID WbTouchSensor::createJoint(dBodyID body, dBodyID parentBody, dWorldID w
 
   if (forceBehavior()) {
     if (!mFeedback)
-      mFeedback = new dJointFeedback;
+      mFeedback = new dJointFeedback();
     dJointSetFeedback(joint, mFeedback);
   } else {
     delete mFeedback;

@@ -1,0 +1,171 @@
+#VRML_SIM R2027a utf8
+
+EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
+EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
+
+WorldInfo {
+  basicTimeStep 16
+  physicsDisableTime 0
+}
+Viewpoint {
+  orientation -0.2 0.2 0.96 1.6
+  position 0 -2 1
+}
+Background {
+  skyColor [
+    0.4 0.7 1
+  ]
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 0
+}
+Robot {
+  children [
+    TouchSensor {
+      translation -0.75 0 0.5
+      rotation 0 1 0 -1.5708
+      children [
+        DEF FIXED_FORCE_SHAPE Shape {
+          geometry Box {
+            size 0.02 0.3 0.3
+          }
+        }
+      ]
+      name "fixed force"
+      boundingObject USE FIXED_FORCE_SHAPE
+      physics Physics {
+        density -1
+        mass 1
+      }
+      type "force"
+      lookupTable []
+    }
+    TouchSensor {
+      translation -0.25 0 0.5
+      children [
+        DEF FIXED_FORCE-3D_SHAPE Shape {
+          geometry Box {
+            size 0.3 0.3 0.02
+          }
+        }
+      ]
+      name "fixed force-3d"
+      boundingObject USE FIXED_FORCE-3D_SHAPE
+      physics Physics {
+        density -1
+        mass 1
+      }
+      type "force-3d"
+      lookupTable []
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        axis 0 0 1
+        springConstant 100000
+        dampingConstant 2000
+      }
+      endPoint TouchSensor {
+        translation 0.25 0 0.5
+        rotation 0 1 0 -1.5708
+        children [
+          DEF JOINT_FORCE_SHAPE Shape {
+            geometry Box {
+              size 0.02 0.3 0.3
+            }
+          }
+        ]
+        name "joint force"
+        boundingObject USE JOINT_FORCE_SHAPE
+        physics Physics {
+          density -1
+          mass 1
+        }
+        type "force"
+        lookupTable []
+      }
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        axis 0 0 1
+        springConstant 100000
+        dampingConstant 2000
+      }
+      endPoint TouchSensor {
+        translation 0.75 0 0.5
+        children [
+          DEF JOINT_FORCE-3D_SHAPE Shape {
+            geometry Box {
+              size 0.3 0.3 0.02
+            }
+          }
+        ]
+        name "joint force-3d"
+        boundingObject USE JOINT_FORCE-3D_SHAPE
+        physics Physics {
+          density -1
+          mass 1
+        }
+        type "force-3d"
+        lookupTable []
+      }
+    }
+    TestSuiteEmitter {
+    }
+  ]
+  controller "touch_sensor_static_parent"
+}
+Solid {
+  translation -0.75 0 0.56
+  children [
+    DEF LOAD_SHAPE Shape {
+      geometry Box {
+        size 0.1 0.1 0.1
+      }
+    }
+  ]
+  name "load 1"
+  boundingObject USE LOAD_SHAPE
+  physics Physics {
+    density -1
+    mass 9
+  }
+}
+Solid {
+  translation -0.25 0 0.56
+  children [
+    USE LOAD_SHAPE
+  ]
+  name "load 2"
+  boundingObject USE LOAD_SHAPE
+  physics Physics {
+    density -1
+    mass 9
+  }
+}
+Solid {
+  translation 0.25 0 0.56
+  children [
+    USE LOAD_SHAPE
+  ]
+  name "load 3"
+  boundingObject USE LOAD_SHAPE
+  physics Physics {
+    density -1
+    mass 9
+  }
+}
+Solid {
+  translation 0.75 0 0.56
+  children [
+    USE LOAD_SHAPE
+  ]
+  name "load 4"
+  boundingObject USE LOAD_SHAPE
+  physics Physics {
+    density -1
+    mass 9
+  }
+}
+TestSuiteSupervisor {
+}
