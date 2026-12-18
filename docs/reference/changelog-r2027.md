@@ -23,6 +23,7 @@ Released on XXX XXth, 2026.
     - Fixed the physics solver silently returning NaN instead of reporting an internal error when its step length is not a number ([#7200](https://github.com/cyberbotics/webots/pull/7200)).
     - Fixed the position of the [HingeJoint](hingejoint.md), [Hinge2Joint](hinge2joint.md) and [BallJoint](balljoint.md) jumping by 2π at every step when the joint velocity exceeds about 5.6 rad per step (e.g. 700 rad/s with a `basicTimeStep` of 8 ms) ([#7193](https://github.com/cyberbotics/webots/pull/7193)).
     - Fixed the [TouchSensor](touchsensor.md) nodes of type "force" and "force-3d" always returning 0 when they are the end point of a joint ([#7213](https://github.com/cyberbotics/webots/pull/7213)).
+    - Fixed the sign of the force measured by the [TouchSensor](touchsensor.md) nodes of type "force" and "force-3d" when their parent has no [Physics](physics.md) node: the "force" type was returning 0 when pushed ([#7213](https://github.com/cyberbotics/webots/pull/7213)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.

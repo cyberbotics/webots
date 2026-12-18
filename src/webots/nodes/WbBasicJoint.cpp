@@ -221,6 +221,10 @@ bool WbBasicJoint::computeFeedbackForce(WbVector3 &force) const {
   const dJointFeedback *const springFeedback = mSpringAndDamperMotor ? dJointGetFeedback(mSpringAndDamperMotor) : NULL;
   if (springFeedback)
     force += WbVector3(&springFeedback->f1[0]);
+
+  // if the parent is static, ODE swaps the two bodies and f1 is the force applied to the end point instead of the parent
+  if (mIsReverseJoint)
+    force = -force;
   return true;
 }
 

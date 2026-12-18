@@ -66,7 +66,7 @@ public:
   virtual dJointID jointID() const { return mJoint; }
   // register the structures recording the forces applied by the joint if its end point is a TouchSensor
   void setupTouchSensorFeedback();
-  // force applied by the joint and its spring and damper, return false if it is not recorded
+  // force applied by the joint and its spring and damper to the parent, return false if it is not recorded
   bool computeFeedbackForce(WbVector3 &force) const;
   // endPoint Solid translation and rotation if joint position is 0
   const WbVector3 &zeroEndPointTranslation() const { return mEndPointZeroTranslation; }

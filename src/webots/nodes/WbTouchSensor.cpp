@@ -175,9 +175,15 @@ bool WbTouchSensor::computeForce(WbVector3 &force) const {
   const WbBasicJoint *const joint = jointParent();
   if (joint)
     return joint->computeFeedbackForce(force);
-  if (!mFeedback)
+  // the fixed joint is kept but detached when it is not needed, its feedback is then outdated
+  const dJointID fixedJoint = this->joint();
+  if (!mFeedback || !fixedJoint || !dJointGetBody(fixedJoint, 1))
     return false;
   force = WbVector3(&mFeedback->f1[0]);
+
+  // if the parent is static, ODE swaps the two bodies and f1 is the force applied to the sensor instead of the parent
+  if (!dJointGetBody(fixedJoint, 0))
+    force = -force;
   return true;
 }
 
