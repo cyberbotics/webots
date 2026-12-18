@@ -34,7 +34,7 @@ class TouchSensor(Sensor):
     def getValue(self) -> float:
         return self.value
 
-    def getValues(self) -> typing.List[float]:
+    def getValues(self) -> typing.Optional[typing.List[float]]:
         return self.values
 
     def getLookupTable(self) -> typing.List[float]:
@@ -48,8 +48,9 @@ class TouchSensor(Sensor):
         return wb.wb_touch_sensor_get_value(self._tag)
 
     @property
-    def values(self):
-        return wb.wb_touch_sensor_get_values(self._tag)
+    def values(self) -> typing.Optional[typing.List[float]]:
+        values = wb.wb_touch_sensor_get_values(self._tag)
+        return values[:3] if values else None
 
     @property
     def lookup_table(self) -> typing.List[float]:
