@@ -42,7 +42,7 @@ WbWindowsRegistry::WbWindowsRegistry(const QString &key) {
 #ifndef NDEBUG
   LONG successCode =
 #endif
-    RegOpenKeyEx(baseKey, keys.join("\\").toStdString().c_str(), 0, KEY_READ, &mCurrentKey);
+    RegOpenKeyExW(baseKey, keys.join("\\").toStdWString().c_str(), 0, KEY_READ, &mCurrentKey);
   assert(successCode == ERROR_SUCCESS);
 }
 
@@ -66,42 +66,42 @@ QString WbWindowsRegistry::stringValue(const QString &name) const {
 QStringList WbWindowsRegistry::subKeys() const {
   QStringList keys;
 
-  DWORD name;                            // size of name string
-  TCHAR className[MAX_PATH] = TEXT("");  // buffer for class name
-  DWORD nClassName = MAX_PATH;           // size of class string
-  DWORD nSubKeys = 0;                    // number of subkeys
-  DWORD maxSubKey;                       // longest subkey size
-  DWORD maxClass;                        // longest class string
-  DWORD values;                          // number of values for key
-  DWORD maxValue;                        // longest value name
-  DWORD maxValueData;                    // longest value data
-  DWORD securityDescriptor;              // size of security descriptor
-  FILETIME lastWriteTime;                // last write time
+  DWORD name;                       // size of name string
+  WCHAR className[MAX_PATH] = L"";  // buffer for class name
+  DWORD nClassName = MAX_PATH;      // size of class string
+  DWORD nSubKeys = 0;               // number of subkeys
+  DWORD maxSubKey;                  // longest subkey size
+  DWORD maxClass;                   // longest class string
+  DWORD values;                     // number of values for key
+  DWORD maxValue;                   // longest value name
+  DWORD maxValueData;               // longest value data
+  DWORD securityDescriptor;         // size of security descriptor
+  FILETIME lastWriteTime;           // last write time
 
   // Get the class name and the value count.
-  RegQueryInfoKey(mCurrentKey,          // key handle
-                  className,            // buffer for class name
-                  &nClassName,          // size of class string
-                  NULL,                 // reserved
-                  &nSubKeys,            // number of subkeys
-                  &maxSubKey,           // longest subkey size
-                  &maxClass,            // longest class string
-                  &values,              // number of values for this key
-                  &maxValue,            // longest value name
-                  &maxValueData,        // longest value data
-                  &securityDescriptor,  // security descriptor
-                  &lastWriteTime        // last write time
+  RegQueryInfoKeyW(mCurrentKey,          // key handle
+                   className,            // buffer for class name
+                   &nClassName,          // size of class string
+                   NULL,                 // reserved
+                   &nSubKeys,            // number of subkeys
+                   &maxSubKey,           // longest subkey size
+                   &maxClass,            // longest class string
+                   &values,              // number of values for this key
+                   &maxValue,            // longest value name
+                   &maxValueData,        // longest value data
+                   &securityDescriptor,  // security descriptor
+                   &lastWriteTime        // last write time
   );
 
-  // Enumerate the subkeys, until RegEnumKeyEx fails.
+  // Enumerate the subkeys, until RegEnumKeyExW fails.
   if (nSubKeys) {
     DWORD i;
     for (i = 0; i < nSubKeys; i++) {
       name = MAX_KEY_LENGTH;
-      TCHAR subKeyName[MAX_KEY_LENGTH];
-      DWORD retCode = RegEnumKeyEx(mCurrentKey, i, subKeyName, &name, NULL, NULL, NULL, &lastWriteTime);
+      WCHAR subKeyName[MAX_KEY_LENGTH];
+      DWORD retCode = RegEnumKeyExW(mCurrentKey, i, subKeyName, &name, NULL, NULL, NULL, &lastWriteTime);
       if (retCode == ERROR_SUCCESS)
-        keys << QString(subKeyName);
+        keys << QString::fromWCharArray(subKeyName, name);
     }
   }
 

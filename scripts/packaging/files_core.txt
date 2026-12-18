@@ -177,6 +177,10 @@ resources/lua/modules/webots/
 resources/lua/modules/webots/*.lua
 resources/lua/liluat/license.txt
 resources/lua/liluat/*.lua
+resources/make/
+resources/make/flags.mk
+resources/make/rules.mk
+resources/make/targets.mk
 resources/nodes/
 resources/nodes/*.wrl
 resources/nodes/icons/
