@@ -61,9 +61,15 @@ else:
     title = 'Webots Nightly Build (%d-%d-%d)' % (now.day, now.month, now.year)
     tagName = 'nightly_%d_%d_%d' % (now.day, now.month, now.year)
     branchName = options.branch.replace('refs/heads/', '')
-    branchLink = '[%s](https://github.com/%s/blob/%s/docs/reference/changelog-r%d.md)' \
-                 % (branchName, options.repo, options.commit, now.year)
-    message = 'This is a nightly build of Webots from the following branch(es):\n  - %s\n%s' % (branchLink, warningMessage)
+    # the changelog is named after the year of the Webots version, e.g., R2027a, which is not always the current year
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'webots_version.txt')) as versionFile:
+        changelogYear = re.match(r'R(\d{4})', versionFile.read()).group(1)
+    branchLink = '[%s](https://github.com/%s/blob/%s/docs/reference/changelog-r%s.md)' \
+                 % (branchName, options.repo, options.commit, changelogYear)
+    message = 'This is a nightly build of Webots from the following branch(es):\n'
+    if branchName:  # a job publishing without a branch name should not add an empty item to the list
+        message += '  - %s\n' % branchLink
+    message += warningMessage
 
 if now.weekday() >= 5 and tagName.startswith("nightly_"):
     print("Skipping nightly build for Saturday and Sunday.")
@@ -163,11 +169,9 @@ for release in repo.get_releases():
                             print('Error message', e)
                         retryCount += 1
                     if (releaseExists and tagName.startswith('nightly_') and not releaseCommentModified and
-                            branchName not in release.body):
+                            branchName and branchName not in release.body):
                         print('Updating release description')
                         releaseCommentModified = True
-                        branchLink = '[%s](https://github.com/%s/blob/%s/docs/reference/changelog-r%d.md)' \
-                                     % (branchName, options.repo, options.commit, now.year)
                         message = release.body.replace('branch(es):', 'branch(es):\n  - %s' % branchLink)
                         release.update_release(release.title, message, release.draft, release.prerelease, release.tag_name,
                                                release.target_commitish)
