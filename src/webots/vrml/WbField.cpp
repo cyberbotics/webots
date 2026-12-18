@@ -36,7 +36,6 @@
 #include "WbValue.hpp"
 #include "WbWriter.hpp"
 
-#include <QtCore/QPointer>
 #include <cassert>
 #include <iostream>
 
@@ -418,16 +417,8 @@ void WbField::parameterChanged() {
     }
 
   } else {
-    // copying the value may regenerate a PROTO and delete this field or the other internal fields
-    const QPointer<WbField> self(this);
-    const QList<QPointer<WbField>> fields(mInternalFields.cbegin(), mInternalFields.cend());
-    foreach (const QPointer<WbField> &field, fields) {
-      // cppcheck-suppress knownConditionTrueFalse
-      if (!self)
-        return;
-      if (field)
-        field->copyValueFrom(this);
-    }
+    foreach (WbField *const field, mInternalFields)
+      field->copyValueFrom(this);
   }
 }
 

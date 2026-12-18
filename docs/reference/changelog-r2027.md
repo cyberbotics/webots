@@ -22,7 +22,8 @@ Released on XXX XXth, 2026.
     - Fixed the messages printed by [physics plugins](physics-plugin.md) during the world load (e.g., from `webots_physics_init`), which were not displayed in the console ([#7201](https://github.com/cyberbotics/webots/pull/7201)).
     - Fixed the physics solver silently returning NaN instead of reporting an internal error when its step length is not a number ([#7200](https://github.com/cyberbotics/webots/pull/7200)).
     - Fixed the position of the [HingeJoint](hingejoint.md), [Hinge2Joint](hinge2joint.md) and [BallJoint](balljoint.md) jumping by 2π at every step when the joint velocity exceeds about 5.6 rad per step (e.g. 700 rad/s with a `basicTimeStep` of 8 ms) ([#7193](https://github.com/cyberbotics/webots/pull/7193)).
-    - Fixed a crash when changing a field of a PROTO to an invalid value that a node of the regenerated PROTO resets, and the invalid `radius` and `height` values of the traffic sign PROTOs (e.g., `CautionSign`), which were passed to the pole instead of the reset values ([#7212](https://github.com/cyberbotics/webots/pull/7212)).
+    - Fixed a crash when setting a field of a PROTO to an invalid value in the scene tree, e.g., a `radius` of 0 on a `CautionSign` ([#7212](https://github.com/cyberbotics/webots/pull/7212)).
+    - Fixed the traffic sign PROTOs passing an invalid `radius` or `height` to their pole instead of the default value ([#7212](https://github.com/cyberbotics/webots/pull/7212)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.

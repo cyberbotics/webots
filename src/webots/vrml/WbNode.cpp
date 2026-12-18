@@ -53,7 +53,6 @@
 
 #include <QtCore/QFile>
 #include <QtCore/QFileInfo>
-#include <QtCore/QPointer>
 #include <QtCore/QRegularExpression>
 #include <QtCore/QSet>
 #include <QtCore/QUrl>
@@ -699,7 +698,7 @@ void WbNode::notifyFieldChanged() {
   // see if this node or any of its ancestors is a DEF node
   // in which case we must propagate the change to all matching USE nodes
   // note that there can be several DEF ancestors, and each must be treated
-  const WbNode *n = this;
+  WbNode *n = this;
   do {
     // is n a DEF node with USE nodes ?
     if (!n->mUseNodes.isEmpty()) {
@@ -707,14 +706,8 @@ void WbNode::notifyFieldChanged() {
       int index = n->findSubFieldIndex(f);
       if (index >= 0) {
         WbNode *parent = NULL;
-        // copying the value may regenerate a PROTO and delete this node, the changed field or some USE nodes
-        const QPointer<WbNode> self(this);
-        const QPointer<WbField> changedField(f);
-        const QList<QPointer<WbNode>> uses(n->mUseNodes.cbegin(), n->mUseNodes.cend());
         // apply changes to the same field in each USE node
-        foreach (const QPointer<WbNode> &useNode, uses) {
-          if (!useNode)
-            continue;
+        foreach (const WbNode *const useNode, n->mUseNodes) {
           WbField *const subField = useNode->findSubField(index, parent);
           if (!subField || subField->type() != f->type() || subField->name() != f->name())
             continue;
@@ -722,16 +715,8 @@ void WbNode::notifyFieldChanged() {
           setGlobalParentNode(parent);
           const bool isTemplateRegenerationRequired =
             WbVrmlNodeUtilities::findUpperTemplateNeedingRegenerationFromField(subField, subField->parentNode());
-          const QPointer<WbField> useField(subField);
           subField->copyValueFrom(f);
-          // cppcheck-suppress knownConditionTrueFalse
-          if (!self || !changedField) {
-            // a PROTO was regenerated and deleted this node or the changed field
-            setGlobalParentNode(NULL);
-            return;
-          }
-          // cppcheck-suppress knownConditionTrueFalse
-          if (useField && !isTemplateRegenerationRequired)
+          if (!isTemplateRegenerationRequired)
             subField->defHasChanged();
         }
 
@@ -743,7 +728,7 @@ void WbNode::notifyFieldChanged() {
     }
 
     // climb up the family tree but stop if child insertion is not completed
-    const WbNode *p = n->parentNode();
+    WbNode *p = n->parentNode();
     if (!p || !n->mInsertionCompleted)
       break;
     n = p;
