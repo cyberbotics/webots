@@ -4,6 +4,7 @@
 Released on XXX XXth, 2027.
   - Enhancements
     - **In JavaScript PROTO templates, a `NULL` SFNode now gives `null` instead of `undefined` for both `value` and `defaultValue`. To support both versions, use `if (fields.appearance.value)` before reading the node's fields ([#7169](https://github.com/cyberbotics/webots/pull/7169)).**
+    - Allowed a Webots built with CMake to run from an installation with its executable in `<prefix>/bin`, its resources in `<prefix>/share/webots`, and its controller libraries and header files in `<prefix>/lib/webots` and `<prefix>/include/webots` ([#7181](https://github.com/cyberbotics/webots/pull/7181)).
   - Bug Fixes
     - Fixed the project's `.wbproj` file not being hidden on Windows when the project path contains non-ASCII characters ([#7157](https://github.com/cyberbotics/webots/pull/7157)).
     - Fixed `make clean release` and other combinations of goals in controller, plugin and library Makefiles ([#7158](https://github.com/cyberbotics/webots/pull/7158)).

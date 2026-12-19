@@ -33,6 +33,26 @@
 #include "../../../include/controller/c/webots/utils/system.h"
 #endif
 
+// Locations of a Webots installed by the CMake build, which defines them from its install directories: the home folder
+// relative to the executable, and the controller libraries relative to the home folder, e.g. <prefix>/bin/webots,
+// <prefix>/share/webots and <prefix>/lib/webots. They are not defined in the official builds, which keep finding
+// everything from the location of their executable.
+#if defined(WEBOTS_PACKAGE_HOME_DIR) && defined(WEBOTS_PACKAGE_CONTROLLER_LIB_DIR) && !defined(__APPLE__)
+#define WEBOTS_INSTALLED_LAYOUT
+#endif
+
+static bool gInstalledLayout = false;
+
+QString WbStandardPaths::installedHomePath(const QString &executableDirPath) {
+#ifdef WEBOTS_INSTALLED_LAYOUT
+  const QDir home(QDir(executableDirPath).filePath(WEBOTS_PACKAGE_HOME_DIR));
+  return home.exists("resources") && home.exists("projects") ? home.absolutePath() + "/" : QString();
+#else
+  Q_UNUSED(executableDirPath);
+  return QString();
+#endif
+}
+
 const QString &WbStandardPaths::webotsHomePath() {
   static QString path;
 #ifdef __linux__
@@ -47,6 +67,11 @@ const QString &WbStandardPaths::webotsHomePath() {
 #endif
   if (path.isEmpty()) {
     QDir dir(QCoreApplication::applicationDirPath());
+    path = installedHomePath(dir.absolutePath());
+    if (!path.isEmpty()) {
+      gInstalledLayout = true;
+      return path;
+    }
     for (int i = 0; i < depth; i++)
       if (!dir.cdUp())
         assert(false);
@@ -67,8 +92,19 @@ const QString &WbStandardPaths::webotsLibPath() {
 }
 
 const QString &WbStandardPaths::controllerLibPath() {
+#ifdef WEBOTS_INSTALLED_LAYOUT
+  static QString path = isInstalledLayout() ?
+                          QDir(QDir(webotsHomePath()).filePath(WEBOTS_PACKAGE_CONTROLLER_LIB_DIR)).absolutePath() + "/" :
+                          webotsHomePath() + cMacOsContents + "lib/controller/";
+#else
   static QString path = webotsHomePath() + cMacOsContents + "lib/controller/";
+#endif
   return path;
+}
+
+bool WbStandardPaths::isInstalledLayout() {
+  webotsHomePath();
+  return gInstalledLayout;
 }
 
 #ifdef _WIN32
