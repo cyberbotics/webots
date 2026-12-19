@@ -17,6 +17,7 @@
 #include "WbUndoStack.hpp"
 
 #include <QtGui/QKeyEvent>
+#include <QtWidgets/QLineEdit>
 
 #include <limits>
 
@@ -36,8 +37,12 @@ void WbFieldIntSpinBox::setValueNoSignals(int value) {
   if (value == this->value())
     return;
 
+  // keep the whole text selected if it was, e.g., after Ctrl+A, so that typing replaces the new value
+  const bool wasFullySelected = lineEdit()->hasSelectedText() && lineEdit()->selectedText() == lineEdit()->text();
   blockSignals(true);
   setValue(value);
+  if (wasFullySelected)
+    selectAll();
   blockSignals(false);
 }
 
