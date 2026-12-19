@@ -45,10 +45,14 @@ void WbFieldDoubleSpinBox::setValueNoSignals(double value) {
   if (value == this->value())
     return;
 
+  // keep the whole text selected if it was, e.g., after Ctrl+A, so that typing replaces the new value
+  const bool wasFullySelected = lineEdit()->hasSelectedText() && lineEdit()->selectedText() == lineEdit()->text();
   blockSignals(true);
   setValue(value);
   // the step size shouldn't depend on the focus: use the short form of the value
   findDecimals(WbPrecision::doubleToString(value, WbPrecision::GUI_MEDIUM));
+  if (wasFullySelected)
+    selectAll();
   blockSignals(false);
 }
 

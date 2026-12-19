@@ -23,6 +23,7 @@
 #include "WbExtendedStringEditor.hpp"
 #include "WbExternProtoEditor.hpp"
 #include "WbField.hpp"
+#include "WbGuiRefreshOracle.hpp"
 #include "WbIntEditor.hpp"
 #include "WbLog.hpp"
 #include "WbMFNode.hpp"
@@ -80,7 +81,8 @@ WbFieldEditor::WbFieldEditor(QWidget *parent) :
   mField(NULL),
   mItem(-1),
   mNodeItem(NULL),
-  mIsValidItemIndex(false) {
+  mIsValidItemIndex(false),
+  mRefreshNeeded(false) {
   setObjectName("fieldEditorGroupBox");
 
   WbExtendedStringEditor *const stringEditor = new WbExtendedStringEditor(this);
@@ -116,6 +118,7 @@ WbFieldEditor::WbFieldEditor(QWidget *parent) :
   mStackedLayout->addWidget(mExternProtoEditor);
   connect(nodePane->nodeEditor(), &WbValueEditor::valueChanged, this, &WbFieldEditor::valueChanged);
   connect(WbApplication::instance(), &WbApplication::worldLoadCompleted, this, &WbFieldEditor::refreshExternProtoEditor);
+  connect(WbGuiRefreshOracle::instance(), &WbGuiRefreshOracle::canRefreshUpdated, this, &WbFieldEditor::refreshIfNeeded);
 
   mTitleLabel = new QLabel(this);
   mTitleLabel->setObjectName("titleLabel");
@@ -204,6 +207,7 @@ void WbFieldEditor::editExternProto() {
   current->applyIfNeeded();
   current->stopEditing();
   disconnect(current, &WbValueEditor::valueInvalidated, this, &WbFieldEditor::invalidateValue);
+  disconnectFieldValue();
 
   // enable extern proto
   WbExternProtoEditor *editor = dynamic_cast<WbExternProtoEditor *>(mExternProtoEditor);
@@ -221,6 +225,7 @@ void WbFieldEditor::editField(WbNode *node, WbField *field, int item) {
     return;
   }
 
+  disconnectFieldValue();
   mNode = node;
   mField = field;
   mItem = item;
@@ -264,10 +269,55 @@ void WbFieldEditor::editField(WbNode *node, WbField *field, int item) {
   editor->edit(node, field, item);
   setCurrentWidget(editor);
   connect(editor, &WbValueEditor::valueInvalidated, this, &WbFieldEditor::invalidateValue);
+  mFieldValueConnections << connect(editor, &WbValueEditor::appliedValueCorrected, this, &WbFieldEditor::requestDelayedRefresh);
   connect(this, &WbFieldEditor::valueChanged, this, &WbFieldEditor::updateResetButton);
+  // show the changes made by the simulation, e.g., by a controller, by the physics or by moving the viewpoint
+  if (!field->isMultiple() && field->type() != WB_SF_NODE) {
+    mFieldValueConnections << connect(field, &WbField::valueChanged, this, &WbFieldEditor::requestRefresh);
+    mFieldValueConnections << connect(field, &WbField::valueChangedByOde, this, &WbFieldEditor::requestRefresh);
+    mFieldValueConnections << connect(field, &WbField::valueChangedByWebots, this, &WbFieldEditor::requestRefresh);
+  }
+}
+
+void WbFieldEditor::disconnectFieldValue() {
+  foreach (const QMetaObject::Connection &connection, mFieldValueConnections)
+    disconnect(connection);
+  mFieldValueConnections.clear();
+  mRefreshNeeded = false;
+}
+
+void WbFieldEditor::requestDelayedRefresh() {
+  // at the next GUI refresh, once the value editor has finished applying
+  mRefreshNeeded = true;
+}
+
+void WbFieldEditor::requestRefresh() {
+  // the value editor already shows the value it applies
+  if (currentEditor()->isApplying())
+    return;
+  mRefreshNeeded = true;
+  // don't refresh at each step, like the scene tree
+  if (WbGuiRefreshOracle::instance()->canRefreshNow())
+    refreshIfNeeded();
+}
+
+void WbFieldEditor::refreshIfNeeded() {
+  if (!mRefreshNeeded)
+    return;
+  // the value editor may have stopped editing this field, e.g., during a reset
+  if (!mField || currentEditor()->field() != mField) {
+    mRefreshNeeded = false;
+    return;
+  }
+  // don't overwrite a value typed by the user and not applied yet: refresh later
+  if (currentEditor()->isModified() || currentEditor()->hasIncompleteInput())
+    return;
+  mRefreshNeeded = false;
+  updateValue();
 }
 
 void WbFieldEditor::invalidateValue() {
+  disconnectFieldValue();
   mNode = NULL;
   mField = NULL;
   mItem = -1;

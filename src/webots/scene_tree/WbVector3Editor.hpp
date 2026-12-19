@@ -36,7 +36,12 @@ public:
 
   QWidget *lastEditorWidget() override;
 
+  bool isModified() const override;
+  bool hasIncompleteInput() const override;
+
 protected:
+  // keep the values entered in the other boxes rather than showing a reset value
+  bool refreshesCorrectedValue() const override { return false; }
   void edit(bool copyOriginalValue) override;
   void resetFocus() override;
 
@@ -51,6 +56,7 @@ private slots:
 
 private:
   WbVector3 mVector3;
+  WbVector3 mDisplayedVector3;  // vector shown by the spin boxes
   WbFieldDoubleSpinBox *mSpinBoxes[3];
   QLabel *mLabel[3];
   QLabel *mUnitLabel[3];
