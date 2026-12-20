@@ -85,10 +85,19 @@ void WbVector2Editor::takeKeyboardFocus() {
   mSpinBoxes[0]->selectAll();
 }
 
+bool WbVector2Editor::isModified() const {
+  return field() && ((field()->hasRestrictedValues() && mVector2 != WbVector2(mComboBox->currentText())) ||
+                     (!field()->hasRestrictedValues() &&
+                      (mVector2.x() != mSpinBoxes[0]->value() || mVector2.y() != mSpinBoxes[1]->value())));
+}
+
+bool WbVector2Editor::hasIncompleteInput() const {
+  return field() && !field()->hasRestrictedValues() &&
+         (!mSpinBoxes[0]->hasAcceptableInput() || !mSpinBoxes[1]->hasAcceptableInput());
+}
+
 void WbVector2Editor::applyIfNeeded() {
-  if (field() &&
-      ((field()->hasRestrictedValues() && mVector2 != WbVector2(mComboBox->currentText())) ||
-       (!field()->hasRestrictedValues() && (mVector2.x() != mSpinBoxes[0]->value() || mVector2.y() != mSpinBoxes[1]->value()))))
+  if (isModified())
     apply();
 }
 

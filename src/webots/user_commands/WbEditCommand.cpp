@@ -32,6 +32,7 @@
 #include "WbSFString.hpp"
 #include "WbSFVector2.hpp"
 #include "WbSFVector3.hpp"
+#include "WbTemplateManager.hpp"
 #include "WbValue.hpp"
 #include "WbVariant.hpp"
 
@@ -59,6 +60,17 @@ void WbEditCommand::redo() {
 }
 
 void WbEditCommand::resetValue(const WbVariant &newValue) {
+  // regenerate the PROTO nodes only once the change is propagated to all the fields: regenerating them during the
+  // propagation would delete fields and nodes that are still being updated, e.g., when a node resets an invalid value
+  WbTemplateManager *const templateManager = WbTemplateManager::instance();
+  const bool wasRegenerationBlocked = templateManager->isRegenerationBlocked();
+  templateManager->blockRegeneration(true);
+  setValue(newValue);
+  if (!wasRegenerationBlocked)
+    templateManager->blockRegeneration(false);
+}
+
+void WbEditCommand::setValue(const WbVariant &newValue) {
   switch (mFieldValue->type()) {
     case WB_MF_VEC2F:
       dynamic_cast<WbMFVector2 *>(mFieldValue)->setItem(mIndex, newValue.toVector2());
