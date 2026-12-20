@@ -42,6 +42,7 @@ jobs:
     - name: Build Webots
       run: |
         export WEBOTS_HOME=$GITHUB_WORKSPACE
+        export TREAT_WARNINGS_AS_ERRORS=1
         make webots_target -j4
   build:
     if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'test distribution') || contains(github.event.pull_request.labels.*.name, 'test suite') }}
@@ -80,6 +81,7 @@ jobs:
     - name: Webots Package Creation
       run: |
         export WEBOTS_HOME=$GITHUB_WORKSPACE
+        export TREAT_WARNINGS_AS_ERRORS=1
         make distrib -j4
     - name: Add Master Suffix to Package Names
       # a nightly package would otherwise bear the name of the release package of the same version
@@ -155,6 +157,7 @@ jobs:
         export BRANCH_HASH=$(git log -1 --format='%H')
         export MESA_GL_VERSION_OVERRIDE=3.3
         export LIBGL_ALWAYS_SOFTWARE=true
+        export TREAT_WARNINGS_AS_ERRORS=1
         python tests/test_suite.py
   delete-artifacts:
     needs: [build, test-suite]
