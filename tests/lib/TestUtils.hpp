@@ -75,9 +75,9 @@ private:
 
     char msg[256];
 #ifdef _WIN32
-    sprintf(msg, "ts %d %ld", running, GetCurrentProcessId());
+    snprintf(msg, sizeof(msg), "ts %d %ld", running, GetCurrentProcessId());
 #else
-    sprintf(msg, "ts %d %d", running, getpid());
+    snprintf(msg, sizeof(msg), "ts %d %d", running, getpid());
 #endif
     mEmitter->send(msg, strlen(msg));
   }
