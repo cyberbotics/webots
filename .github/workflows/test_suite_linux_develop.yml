@@ -37,6 +37,7 @@ jobs:
     - name: Build Webots
       run: |
         export LIBGL_ALWAYS_SOFTWARE=true
+        export TREAT_WARNINGS_AS_ERRORS=1
         xvfb-run --auto-servernum make webots_target -j4
   build:
     if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'test distribution') || contains(github.event.pull_request.labels.*.name, 'test suite') || contains(github.event.pull_request.labels.*.name, 'test worlds') }}
@@ -75,6 +76,7 @@ jobs:
         export JAVA_HOME=/usr/lib/jvm/java-${{ matrix.JAVA_VERSION }}-openjdk-amd64
         export PATH=$JAVA_HOME/bin:$PATH
         export LIBGL_ALWAYS_SOFTWARE=true
+        export TREAT_WARNINGS_AS_ERRORS=1
         xvfb-run --auto-servernum make distrib -j4
     - name: Add Develop Suffix to Package Names
       # master may carry the same version and its packages go to the same nightly release
@@ -142,6 +144,7 @@ jobs:
     - name: Test Suite
       run: |
         export LIBGL_ALWAYS_SOFTWARE=true
+        export TREAT_WARNINGS_AS_ERRORS=1
         export WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE=true
         xvfb-run --auto-servernum python scripts/packaging/update_urls.py $(git log -1 --format='%H')
         export WEBOTS_HOME=$PWD/artifact/webots

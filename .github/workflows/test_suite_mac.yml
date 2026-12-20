@@ -28,6 +28,7 @@ jobs:
          fetch-depth: 15
     - name: Build Webots
       run: |
+        export TREAT_WARNINGS_AS_ERRORS=1
         make webots_target -j4
   build:
     if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'test distribution') || contains(github.event.pull_request.labels.*.name, 'test suite') }}
@@ -53,6 +54,7 @@ jobs:
       run: |
         export JAVA_HOME="$(/usr/libexec/java_home -v 16)"
         export PATH=/Library/Frameworks/Python.framework/Versions/3.11/bin:/usr/local/bin/:$PATH
+        export TREAT_WARNINGS_AS_ERRORS=1
         make distrib -j4
     - name: Add Master Suffix to Package Names
       # a nightly package would otherwise bear the name of the release package of the same version
@@ -108,6 +110,7 @@ jobs:
         export TESTS_HOME=$PWD # required by cache group in the test suite
         export WEBOTS_HOME_PATH=$PWD # required for tests to find Makefile.include
         export BRANCH_HASH=$(git log -1 --format='%H')
+        export TREAT_WARNINGS_AS_ERRORS=1
         python tests/test_suite.py
     - uses: actions/upload-artifact@v7
       if: failure()
