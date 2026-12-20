@@ -7,6 +7,8 @@
 #include <string.h>
 #include <time.h>
 
+#define UNUSED(x) (void)(x)
+
 #define TIME_STEP 32
 
 int main(int argc, char **argv) {
@@ -22,6 +24,7 @@ int main(int argc, char **argv) {
     const int max = (int)(((unsigned int)rand() * (unsigned int)rand()) % 10000000u);
     for (j = 0; j < max; j++)  // load the CPU with randomly complex computation to perturbate system process scheduling
       x += sqrt((double)j) / 10000.0;
+    UNUSED(x);
     wb_robot_step(TIME_STEP);
   }
   wb_robot_cleanup();
