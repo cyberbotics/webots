@@ -50,7 +50,7 @@ int main(int argc, char **argv) {
       case 'S':
         color = *(Color *)wb_supervisor_field_get_sf_color(field);
         if (i > 1)
-          ts_assert_vec3_equal(color.red, color.green, color.blue, 0, 0, 1, "Wrong value read: %d %d %d - should be 1 0 0",
+          ts_assert_vec3_equal(color.red, color.green, color.blue, 0, 0, 1, "Wrong value read: %d %d %d - should be 0 0 1",
                                (int)color.red, (int)color.green, (int)color.blue);
         break;
     }
