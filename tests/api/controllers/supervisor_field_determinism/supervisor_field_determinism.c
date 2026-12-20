@@ -10,8 +10,6 @@
 #include "../../../lib/ts_assertion.h"
 #include "../../../lib/ts_utils.h"
 
-#define UNUSED(x) (void)(x)
-
 #define TIME_STEP 32
 
 int main(int argc, char **argv) {
@@ -38,7 +36,6 @@ int main(int argc, char **argv) {
       const int max = (int)(((unsigned int)rand() * (unsigned int)rand()) % 10000000u);
       for (j = 0; j < max; j++)
         x += sqrt((double)j) / 10000.0;
-      UNUSED(x);
     }
     switch (argv[1][0]) {
       case 'R':
