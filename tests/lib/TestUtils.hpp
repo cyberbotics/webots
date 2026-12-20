@@ -79,7 +79,10 @@ private:
 #else
     int len = snprintf(msg, sizeof(msg), "ts %d %d", running, getpid());
 #endif
-    if (len >= sizeof(msg)) assert(0);  // Prevent len from being unused when assert calls are optimized away
+
+    if (len >= sizeof(msg))
+      assert(0);  // Prevent len from being unused when assert calls are optimized away
+
     mEmitter->send(msg, strlen(msg));
   }
 
