@@ -46,7 +46,7 @@ void wb_position_sensor_enable(WbDeviceTag tag, int sampling_period);
 void wb_position_sensor_disable(WbDeviceTag tag);
 int wb_position_sensor_get_sampling_period(WbDeviceTag tag);
 double wb_position_sensor_get_value(WbDeviceTag tag);
-int wb_position_sensor_get_type(WbDeviceTag tag);
+WbJointType wb_position_sensor_get_type(WbDeviceTag tag);
 ```
 
 %tab-end
