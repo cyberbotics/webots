@@ -75,9 +75,9 @@ private:
 
     char msg[256];
 #ifdef _WIN32
-    int len = snprintf(msg, sizeof(msg), "ts %d %ld", running, GetCurrentProcessId());
+    size_t len = snprintf(msg, sizeof(msg), "ts %d %ld", running, GetCurrentProcessId());
 #else
-    int len = snprintf(msg, sizeof(msg), "ts %d %d", running, getpid());
+    size_t len = snprintf(msg, sizeof(msg), "ts %d %d", running, getpid());
 #endif
 
     if (len >= sizeof(msg))
