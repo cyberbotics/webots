@@ -75,10 +75,11 @@ private:
 
     char msg[256];
 #ifdef _WIN32
-    snprintf(msg, sizeof(msg), "ts %d %ld", running, GetCurrentProcessId());
+    int len = snprintf(msg, sizeof(msg), "ts %d %ld", running, GetCurrentProcessId());
 #else
-    snprintf(msg, sizeof(msg), "ts %d %d", running, getpid());
+    int len = snprintf(msg, sizeof(msg), "ts %d %d", running, getpid());
 #endif
+    assert(len < sizeof(msg));
     mEmitter->send(msg, strlen(msg));
   }
 
