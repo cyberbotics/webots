@@ -33,9 +33,9 @@ static void ts_notify_controller_status(bool running) {
 
   char msg[256];
 #ifdef _WIN32
-  const int len = snprintf(msg, "ts %d %lu", running, GetCurrentProcessId());
+  const int len = snprintf(msg, sizeof(msg), "ts %d %lu", running, GetCurrentProcessId());
 #else
-  const int len = snprintf(msg, "ts %d %d", running, getpid());
+  const int len = snprintf(msg, sizeof(msg), "ts %d %d", running, getpid());
 #endif
   assert(len > 0 && len < (int)sizeof(msg));
   wb_emitter_send(ts_emitter, msg, len);
