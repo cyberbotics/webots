@@ -55,7 +55,7 @@ Currently, this field is ignored.
 The default value of -1 allows an unlimited number of bytes.
 If an incoming packet does not fit in the remaining space, the receiver discards it in full.
 Packets already in the queue are unaffected.
-Calling `wb_receiver_next_packet` removes the first packet and frees its space.
+Calling `wb_receiver_next_packet` removes the current packet and frees its space.
 
 - `signalStrengthNoise`: standard deviation of the gaussian noise added to the signal strength returned by `wb_receiver_get_signal_strength`.
 The noise is proportionnal to the signal strength, e.g., a `signalStrengthNoise` of 0.1 will add a noise with a standard deviation of 0.1 for a signal strength of 1 and 0.2 for a signal strength of 2.
