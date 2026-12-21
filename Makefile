@@ -44,6 +44,7 @@ endif
 ifeq ($(MAKECMDGOALS),distrib)
 TARGET = release
 export TREAT_WARNINGS_AS_ERRORS=1
+export BUILDING_DISTRIB_PACKAGE=1
 else
 ifeq ($(MAKECMDGOALS),cleanse)
 TARGET = clean
