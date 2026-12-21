@@ -33,11 +33,12 @@ static void ts_notify_controller_status(bool running) {
 
   char msg[256];
 #ifdef _WIN32
-  sprintf(msg, "ts %d %ld", running, GetCurrentProcessId());
+  const int len = snprintf(msg, "ts %d %lu", running, GetCurrentProcessId());
 #else
-  sprintf(msg, "ts %d %d", running, getpid());
+  const int len = snprintf(msg, "ts %d %d", running, getpid());
 #endif
-  wb_emitter_send(ts_emitter, msg, strlen(msg));
+  assert(len > 0 && len < (int)sizeof(msg));
+  wb_emitter_send(ts_emitter, msg, len);
 }
 
 void ts_set_test_name(const char *test_name) {
