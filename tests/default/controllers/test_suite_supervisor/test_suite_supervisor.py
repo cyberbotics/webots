@@ -92,40 +92,32 @@ class OutputFileManager(FileManager):
 
 
 class StdFileManager(FileManager):
-    """Manage the stdout or stderr text redirector to a file."""
+    """Manage the file in which the test suite script saves what Webots prints on stdout or stderr.
 
-    def reset(self):
-        """Empty the stdout or stderr file."""
-        file = open(self.filename, 'w')
-        file.close()
+    The file is never emptied, so that it can be read after a failure: a line appended when a world is over marks where
+    the output of the next world starts.
+    """
+
+    endOfWorld = '### test_suite_supervisor: end of '
+
+    def markEndOfWorld(self, world):
+        """Append the line after which the output is the one of the next world."""
+        with open(self.filename, 'a') as file:
+            file.write(self.endOfWorld + world + '\n')
 
     def isEmpty(self):
-        """Check if the file is empty."""
-        return os.stat(self.filename).st_size == 0
+        """Check if nothing was printed for the current world."""
+        return not self.dump()
 
     def contains(self, expectedString):
-        """Check if the file contains the expected string."""
-        file = open(self.filename)
-        found = False
-        line = file.readline()
-        while line:
-            if expectedString in line:
-                found = True
-                break
-            line = file.readline()
-        file.close()
-        return found
+        """Check if the expected string was printed for the current world."""
+        return expectedString in self.dump()
 
     def dump(self):
-        """Dumps the contents of the file."""
-        file = open(self.filename)
-        line = file.readline()
-        string = ''
-        while line:
-            string = string + line
-            line = file.readline()
-        file.close()
-        return string
+        """Return what was printed for the current world."""
+        with open(self.filename, errors='replace') as file:
+            previousWorlds, mark, output = file.read().rpartition(self.endOfWorld)
+        return output.partition('\n')[2] if mark else output  # without the end of the line that marks the end of a world
 
 
 class TestSuite (Supervisor):
@@ -195,14 +187,21 @@ class TestSuite (Supervisor):
         return found
 
     def assessParserTest(self):
+        """Check what Webots printed for the current world. Return False if the check has to be made again later."""
         success = False
         if self.expectedString:
             success = self.stderrFileManager.contains(self.expectedString) or \
                 self.stdoutFileManager.contains(self.expectedString)
             if not success:
+                if time.time() < self.parserTestDeadline:
+                    # what Webots prints goes through the test suite script before it reaches the files
+                    time.sleep(0.1)
+                    return False
                 self.outputFileManager.write(
                     'FAILURE with ' + self.currentSimulationFilename +
-                    ': Expected message not found \"' + self.expectedString + '\"\n'
+                    ': Expected message not found \"' + self.expectedString + '\"\n' +
+                    'Webots loaded ' + self.getWorldPath() + ' and printed on stderr:\n' + self.stderrFileManager.dump() +
+                    'and on stdout:\n' + self.stdoutFileManager.dump() + '\n'
                 )
         else:
             success = self.stderrFileManager.isEmpty()
@@ -218,6 +217,7 @@ class TestSuite (Supervisor):
             self.outputFileManager.write(
                 'OK: ' + os.path.splitext(os.path.basename(self.currentSimulationFilename))[0] + '\n'
             )
+        return True
 
     def describeTimeout(self):
         """On macOS, save a screenshot and the list of processes in the diagnostics folder of the test suite.
@@ -236,6 +236,11 @@ class TestSuite (Supervisor):
             pass
 
     def loadNextWorld(self):
+        if self.isParserTest:
+            # before the next world is requested: what Webots prints while loading it comes after these marks
+            world = os.path.splitext(os.path.basename(self.currentSimulationFilename))[0]
+            self.stdoutFileManager.markEndOfWorld(world)
+            self.stderrFileManager.markEndOfWorld(world)
         IndexFileManager(os.path.join(self.cwdPrefix, self.tempWorldCounterFilename)).incrementIndex()
         if self.lastSimulation:
             self.simulationQuit(0)
@@ -261,6 +266,8 @@ class TestSuite (Supervisor):
             # Longer timeout on MacOS because Webots takes longer to start there during CI.
             delay *= 10
         timeout = time.time() + delay
+        # 10 seconds for the message expected by a parser test to be found in what Webots printed
+        self.parserTestDeadline = time.time() + 10
 
         running_controllers_pid = []
         test_started = False
@@ -270,8 +277,7 @@ class TestSuite (Supervisor):
             testCompleted = False
             if self.isParserTest:
                 self.parserTestStepCount = self.parserTestStepCount + 1
-                if self.parserTestStepCount > 5:
-                    self.assessParserTest()
+                if self.parserTestStepCount > 5 and self.assessParserTest():
                     testCompleted = True
                     print("testCompleted " + str(testCompleted))
             else:
@@ -292,9 +298,6 @@ class TestSuite (Supervisor):
 
             if testCompleted:
                 self.loadNextWorld()
-                if self.isParserTest:
-                    self.stdoutFileManager.reset()
-                    self.stderrFileManager.reset()
                 return
             elif time.time() > timeout:
                 self.describeTimeout()
