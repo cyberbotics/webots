@@ -109,9 +109,10 @@ class StdFileManager(FileManager):
         """Check if nothing was printed for the current world."""
         return not self.dump()
 
-    def contains(self, expectedString):
-        """Check if the expected string was printed for the current world."""
-        return expectedString in self.dump()
+    def contains(self, expectedString, skippedPrefix=None):
+        """Check if the expected string was printed for the current world, in a line not starting with the skipped prefix."""
+        return any(expectedString in line for line in self.dump().split('\n')
+                   if not (skippedPrefix and line.startswith(skippedPrefix)))
 
     def dump(self):
         """Return what was printed for the current world."""
@@ -131,6 +132,8 @@ class TestSuite (Supervisor):
     simulationFilename = 'worlds.txt'
     outputFilename = '../output.txt'
     tempWorldCounterFilename = '../world_counter.txt'
+    # start of the line the supervisor prints on stdout for each world
+    runPrefix = 'RUN: '
 
     def __init__(self, *args, **kwargs):
         """Supervisor constructor."""
@@ -152,7 +155,7 @@ class TestSuite (Supervisor):
 
         currentIndex = self.indexFileManager.readIndex()
         self.currentSimulationFilename = self.simulationFileManager.filenameAtLine(currentIndex)
-        print('RUN: ' + self.currentSimulationFilename)
+        print(self.runPrefix + self.currentSimulationFilename)
 
         nSimulations = self.simulationFileManager.countSimulations()
         if currentIndex + 1 >= nSimulations:
@@ -190,8 +193,10 @@ class TestSuite (Supervisor):
         """Check what Webots printed for the current world. Return False if the check has to be made again later."""
         success = False
         if self.expectedString:
+            # the lines of the supervisor are skipped: they are not printed by Webots and they hold the path of a world,
+            # which a message expected by a test could be a part of
             success = self.stderrFileManager.contains(self.expectedString) or \
-                self.stdoutFileManager.contains(self.expectedString)
+                self.stdoutFileManager.contains(self.expectedString, self.runPrefix)
             if not success:
                 if time.time() < self.parserTestDeadline:
                     # what Webots prints goes through the test suite script before it reaches the files
