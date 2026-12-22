@@ -3,6 +3,7 @@
 
 #include <string.h>
 #include <cassert>
+#include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -75,11 +76,12 @@ private:
 
     char msg[256];
 #ifdef _WIN32
-    sprintf(msg, "ts %d %ld", running, GetCurrentProcessId());
+    const int len = snprintf(msg, sizeof(msg), "ts %d %lu", running, GetCurrentProcessId());
 #else
-    sprintf(msg, "ts %d %d", running, getpid());
+    const int len = snprintf(msg, sizeof(msg), "ts %d %d", running, getpid());
 #endif
-    mEmitter->send(msg, strlen(msg));
+    assert(len > 0 && len < static_cast<int>(sizeof(msg)));
+    mEmitter->send(msg, len);
   }
 
   void sendErrorAndExit(const std::string &errorMessage) {
