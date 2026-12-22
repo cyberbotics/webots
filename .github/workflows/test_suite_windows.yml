@@ -18,6 +18,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  LIBGL_ALWAYS_SOFTWARE: true
+  TREAT_WARNINGS_AS_ERRORS: 1
+  WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE: true
+
 jobs:
   webots-build:
     if: ${{ contains(github.event.pull_request.labels.*.name, 'test webots build') }}
@@ -42,7 +47,6 @@ jobs:
     - name: Build Webots
       run: |
         export WEBOTS_HOME=$GITHUB_WORKSPACE
-        export TREAT_WARNINGS_AS_ERRORS=1
         make webots_target -j4
   build:
     if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'test distribution') || contains(github.event.pull_request.labels.*.name, 'test suite') }}
@@ -148,7 +152,6 @@ jobs:
         build-type: 'release-mingw'
     - name: Test
       run: |
-        export WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE=true
         python scripts/packaging/update_urls.py $(git log -1 --format='%H')
         export TESTS_HOME=$PWD # required by cache group in the test suite
         export WEBOTS_HOME="/c/Program Files/Webots"
@@ -156,8 +159,6 @@ jobs:
         export WEBOTS_HOME_PATH=$PWD # required for tests to find Makefile.include
         export BRANCH_HASH=$(git log -1 --format='%H')
         export MESA_GL_VERSION_OVERRIDE=3.3
-        export LIBGL_ALWAYS_SOFTWARE=true
-        export TREAT_WARNINGS_AS_ERRORS=1
         python tests/test_suite.py
   delete-artifacts:
     needs: [build, test-suite]
