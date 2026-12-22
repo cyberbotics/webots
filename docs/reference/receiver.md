@@ -51,10 +51,11 @@ Currently, this field is ignored.
 It should be the same size as the emitter byte size.
 Currently, this field is ignored.
 
-- `bufferSize`: size (in bytes) of the reception buffer.
-The size of the received data should not exceed the buffer size at any time, otherwise data may be lost.
-A `bufferSize` of -1 (the default) is regarded as unlimited buffer size.
-If the previous data has not been read when new data is received, the previous data is lost.
+- `bufferSize`: maximum number of data bytes the reception queue can hold.
+The default value of -1 allows an unlimited number of bytes.
+If an incoming packet does not fit in the remaining space, the receiver discards it in full.
+Packets already in the queue are unaffected.
+Calling `wb_receiver_next_packet` removes the current packet and frees its space.
 
 - `signalStrengthNoise`: standard deviation of the gaussian noise added to the signal strength returned by `wb_receiver_get_signal_strength`.
 The noise is proportionnal to the signal strength, e.g., a `signalStrengthNoise` of 0.1 will add a noise with a standard deviation of 0.1 for a signal strength of 1 and 0.2 for a signal strength of 2.
