@@ -1,0 +1,13 @@
+#VRML_SIM R2027a utf8
+
+PROTO RedefinedFieldBase [
+  field MFNode children []
+] {
+  Solid {
+    children [
+      DEF INTERNAL_GROUP Group {
+        children IS children
+      }
+    ]
+  }
+}

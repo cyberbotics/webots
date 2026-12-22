@@ -1,0 +1,42 @@
+#VRML_SIM R2027a utf8
+# template language: javascript
+
+EXTERNPROTO "TemplateHiddenKinematicNestedChild.proto"
+
+PROTO TemplateHiddenKinematicParent [
+  field SFVec3f    translation 0 0 0
+  field SFRotation rotation    0 0 1 0
+  field SFNode     nestedChild TemplateHiddenKinematicNestedChild {}
+]
+{
+  %<
+    // Derive a marker Box size from nestedChild's pose so nestedChild is the only template
+    // regenerator field and any unwanted regeneration changes the generated geometry.
+    const child = fields.nestedChild.value;
+    const childFields = child ? child.fields : undefined;
+    let sizeX = 0.1;
+    let sizeY = 0.1;
+    if (childFields) {
+      if (childFields.translation)
+        sizeX += Math.abs(childFields.translation.value.x);
+      if (childFields.rotation)
+        sizeY += Math.abs(childFields.rotation.value.a);
+    }
+  >%
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name "parent solid"
+    children [
+      Shape {
+        geometry DEF PARENT_MARKER_BOX Box {
+          size %<= sizeX >% %<= sizeY >% 0.1
+        }
+      }
+      Slot {
+        type "nested child"
+        endPoint IS nestedChild
+      }
+    ]
+  }
+}

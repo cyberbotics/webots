@@ -22,6 +22,7 @@ from controller.brake import Brake                             # noqa
 from controller.camera import Camera, CameraRecognitionObject  # noqa
 from controller.compass import Compass                         # noqa
 from controller.connector import Connector                     # noqa
+from controller.device import Device                           # noqa
 from controller.display import Display                         # noqa
 from controller.distance_sensor import DistanceSensor          # noqa
 from controller.emitter import Emitter                         # noqa
@@ -33,6 +34,7 @@ from controller.lidar import Lidar                             # noqa
 from controller.lidar_point import LidarPoint                  # noqa
 from controller.light_sensor import LightSensor                # noqa
 from controller.motor import Motor                             # noqa
+from controller.pen import Pen                                 # noqa
 from controller.position_sensor import PositionSensor          # noqa
 from controller.radar import Radar                             # noqa
 from controller.radar_target import RadarTarget                # noqa
@@ -51,8 +53,9 @@ from controller.joystick import Joystick                       # noqa
 from controller.motion import Motion                           # noqa
 
 __all__ = [
-    Accelerometer, Altimeter, AnsiCodes, Brake, Camera, CameraRecognitionObject, Compass, Connector, ContactPoint, Display,
-    DistanceSensor, Emitter, Field, GPS, Gyro, InertialUnit, Joystick, Keyboard, LED, Lidar, LidarPoint, LightSensor, Motion,
-    Motor, Mouse, MouseState, Node, PositionSensor, Proto, Radar, RadarTarget, RangeFinder, Receiver, Robot, Skin, Speaker,
-    Supervisor, TouchSensor, VacuumGripper
+    'Accelerometer', 'Altimeter', 'AnsiCodes', 'Brake', 'Camera', 'CameraRecognitionObject', 'Compass', 'Connector',
+    'ContactPoint', 'Device', 'Display', 'DistanceSensor', 'Emitter', 'Field', 'GPS', 'Gyro', 'InertialUnit', 'Joystick',
+    'Keyboard', 'LED', 'Lidar', 'LidarPoint', 'LightSensor', 'Motion', 'Motor', 'Mouse', 'MouseState', 'Node', 'Pen',
+    'PositionSensor', 'Proto', 'Radar', 'RadarTarget', 'RangeFinder', 'Receiver', 'Robot', 'Skin', 'Speaker', 'Supervisor',
+    'TouchSensor', 'VacuumGripper'
 ]

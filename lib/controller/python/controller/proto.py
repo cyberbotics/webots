@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import ctypes
+import typing
 from .wb import wb
 from .field import Field
 
@@ -29,15 +30,15 @@ class Proto:
     def getTypeName(self) -> str:
         return self.type_name
 
-    def getParent(self) -> 'Proto':
+    def getParent(self) -> typing.Optional['Proto']:
         proto = wb.wb_supervisor_proto_get_parent(self._ref)
         return Proto(proto) if proto else None
 
-    def getField(self, name: str) -> Field:
+    def getField(self, name: str) -> typing.Optional[Field]:
         field = wb.wb_supervisor_proto_get_field(self._ref, str.encode(name))
         return Field(field) if field else None
 
-    def getFieldByIndex(self, index: int) -> Field:
+    def getFieldByIndex(self, index: int) -> typing.Optional[Field]:
         field = wb.wb_supervisor_proto_get_field_by_index(self._ref, index)
         return Field(field) if field else None
 

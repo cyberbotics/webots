@@ -53,6 +53,8 @@ public slots:
   void cleanValue() override;
 
 protected:
+  // the applied value is a DEF name, not the value of the field
+  bool refreshesCorrectedValue() const override { return false; }
   enum PaneType { DEF_PANE, EMPTY_PANE };
 
 private:

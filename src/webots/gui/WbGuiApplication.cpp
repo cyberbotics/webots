@@ -59,6 +59,22 @@
 
 using namespace std;
 
+// Processes the pending events before the event loop of the application is started by QApplication::exec().
+static void processEventsBeforeExec() {
+#ifdef __APPLE__
+  // The first time events are processed before QApplication::exec(), Qt starts the NSApplication and stops it immediately.
+  // With Qt 6.5.3, this stop only takes effect when the application receives an event from the system (later versions of Qt
+  // post such an event themselves). When no event comes, for example if Webots is started minimized on a continuous
+  // integration machine, Qt waits forever.
+  // Waiting for more events while a timer is running makes Qt post the missing event (see QCocoaEventDispatcher).
+  QTimer timer;
+  timer.start(10);
+  QApplication::processEvents(QEventLoop::WaitForMoreEvents);
+#else
+  QApplication::processEvents();
+#endif
+}
+
 // QApplication needs the reference to the original argc directly to run properly.
 // Otherwise, bugs related with threads (splashscreen, tooltips, ...) can appear.
 // This was observed on Linux 64
@@ -278,7 +294,7 @@ int WbGuiApplication::exec() {
       connect(mApplication, &WbApplication::worldLoadCompleted, this, &WbGuiApplication::taskExecutor);
 
     if (setup()) {
-      QApplication::processEvents();
+      processEventsBeforeExec();
       loadInitialWorld();
     }
   }
@@ -380,7 +396,7 @@ bool WbGuiApplication::setup() {
 #endif
     connect(WbLog::instance(), &WbLog::popupOpen, mSplash, &QSplashScreen::hide);
     connect(WbLog::instance(), &WbLog::popupClosed, mSplash, &QSplashScreen::show);
-    processEvents();
+    processEventsBeforeExec();
     setSplashMessage(tr("Starting up..."));
   } else
     mSplash = NULL;

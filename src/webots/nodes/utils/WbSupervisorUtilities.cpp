@@ -485,13 +485,17 @@ const WbNode *WbSupervisorUtilities::getNodeFromDEF(const QString &defName, bool
     return getNodeFromDEF(nextDefName, false, baseNode);
   }
 
-  const QList<WbNode *> &descendants = baseNode->subNodes(false, allowSearchInProto, false);
-  for (int i = 0; i < descendants.size(); ++i) {
-    const WbNode *child = descendants.at(i);
-    if (child->defName() == currentDefName) {
-      if (nextDefName.isEmpty())
-        return child;
-      return getNodeFromDEF(nextDefName, false, child);
+  for (const bool recurse : {false, true}) {
+    const QList<WbNode *> &descendants = baseNode->subNodes(recurse, allowSearchInProto, false);
+    for (int i = 0; i < descendants.size(); ++i) {
+      const WbNode *child = descendants.at(i);
+      if (child->defName() == currentDefName) {
+        if (nextDefName.isEmpty())
+          return child;
+        const WbNode *result = getNodeFromDEF(nextDefName, false, child);
+        if (result)
+          return result;
+      }
     }
   }
 

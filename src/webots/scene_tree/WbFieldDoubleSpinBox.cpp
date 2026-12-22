@@ -14,8 +14,10 @@
 
 #include "WbFieldDoubleSpinBox.hpp"
 
+#include "WbPrecision.hpp"
 #include "WbUndoStack.hpp"
 
+#include <QtCore/QSignalBlocker>
 #include <QtGui/QKeyEvent>
 #include <QtWidgets/QLineEdit>
 
@@ -43,9 +45,14 @@ void WbFieldDoubleSpinBox::setValueNoSignals(double value) {
   if (value == this->value())
     return;
 
+  // keep the whole text selected if it was, e.g., after Ctrl+A, so that typing replaces the new value
+  const bool wasFullySelected = lineEdit()->hasSelectedText() && lineEdit()->selectedText() == lineEdit()->text();
   blockSignals(true);
   setValue(value);
-  findDecimals(text());
+  // the step size shouldn't depend on the focus: use the short form of the value
+  findDecimals(WbPrecision::doubleToString(value, WbPrecision::GUI_MEDIUM));
+  if (wasFullySelected)
+    selectAll();
   blockSignals(false);
 }
 
@@ -54,16 +61,18 @@ void WbFieldDoubleSpinBox::setMode(int mode) {
   mMode = mode;
   if (mMode == RGB)
     setRange(0.0, 1.0);
-  findDecimals(text());
+  findDecimals(WbPrecision::doubleToString(value(), WbPrecision::GUI_MEDIUM));
 }
 
 void WbFieldDoubleSpinBox::stepBy(int steps) {
   double value = text().toDouble();
+  // mDecimals comes from the typed text or from the short form of the value
+  int decimals = mDecimals;
 
   switch (mMode) {
     case NORMAL:
       // normal double change the last decimal
-      value += pow(10, -mDecimals) * steps;
+      value += pow(10, -decimals) * steps;
       break;
     case RADIANS: {
       // angle in radians: change by pi/24 and snap to the nearest multiple of PI
@@ -75,18 +84,21 @@ void WbFieldDoubleSpinBox::stepBy(int steps) {
     }
     case AXIS:
       // rotation axis: change the last decimal and bound between -1, 0, 1
-      value += pow(10, -mDecimals) * steps;
+      value += pow(10, -decimals) * steps;
       value = qBound(-1.0, value, 1.0);
       break;
     case RGB:
       // change the last decimal but only between -1.0 and 1.0
-      if (mDecimals < 1)
-        mDecimals = 1;
-      value += pow(10, -mDecimals) * steps;
+      if (decimals < 1)
+        decimals = 1;
+      value += pow(10, -decimals) * steps;
       value = qBound(0.0, value, 1.0);
       break;
   }
 
+  if (mMode != RADIANS)
+    // avoid rounding errors like 0.30000000000000004 when stepping
+    value = QString::number(value, 'f', decimals).toDouble();
   setValue(value);
   emit valueApplied();
 }
@@ -95,16 +107,17 @@ void WbFieldDoubleSpinBox::findDecimals(const QString &text) {
   if (mMode == RADIANS)
     return;
 
-  // find current decimal position
-  int index = text.indexOf('.');
-  if (index == -1)
-    mDecimals = 0;
-  else
-    mDecimals = text.length() - index - 1;
+  // find the number of decimals, taking a possible exponent into account: "1.5e-07" has 8 decimals
+  const int e = text.indexOf('e', 0, Qt::CaseInsensitive);
+  const QString mantissa = e == -1 ? text : text.left(e);
+  const int exponent = e == -1 ? 0 : text.mid(e + 1).toInt();
+  const int index = mantissa.indexOf('.');
+  mDecimals = qMax(0, (index == -1 ? 0 : mantissa.length() - index - 1) - exponent);
 }
 
 QString WbFieldDoubleSpinBox::textFromValue(double value) const {
-  return QString::number(value);
+  // while editing, show all the digits, so that applying the displayed text doesn't round the value
+  return WbPrecision::doubleToString(value, hasFocus() ? WbPrecision::DOUBLE_MAX : WbPrecision::GUI_MEDIUM);
 }
 
 void WbFieldDoubleSpinBox::keyPressEvent(QKeyEvent *event) {
@@ -122,6 +135,15 @@ void WbFieldDoubleSpinBox::keyReleaseEvent(QKeyEvent *event) {
   int key = event->key();
   if (key == Qt::Key_Return || key == Qt::Key_Enter)
     emit valueApplied();
+}
+
+void WbFieldDoubleSpinBox::focusInEvent(QFocusEvent *event) {
+  // show all the digits while editing, without parsing the text back into the value
+  {
+    const QSignalBlocker blocker(lineEdit());
+    lineEdit()->setText(textFromValue(value()));
+  }
+  QDoubleSpinBox::focusInEvent(event);
 }
 
 void WbFieldDoubleSpinBox::focusOutEvent(QFocusEvent *event) {

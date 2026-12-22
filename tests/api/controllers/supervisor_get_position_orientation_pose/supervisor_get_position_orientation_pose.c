@@ -16,6 +16,18 @@ int main(int argc, char **argv) {
   WbNodeRef node_parent = wb_supervisor_node_get_from_def("ROBOT.JOINT.SOLID");
   ts_assert_pointer_not_null(node_parent, "wb_supervisor_node_get_from_def(\"ROBOT.JOINT.SOLID\") failed");
 
+  WbNodeRef robot_solid = wb_supervisor_node_get_from_def("ROBOT.SOLID");
+  ts_assert_pointer_not_null(robot_solid, "wb_supervisor_node_get_from_def(\"ROBOT.SOLID\") failed");
+  if (robot_solid != node_parent)
+    ts_assert_boolean_equal(false, "wb_supervisor_node_get_from_def(\"ROBOT.SOLID\") should skip the JOINT level.");
+
+  WbNodeRef robot_node = wb_supervisor_node_get_from_def("ROBOT.NODE");
+  ts_assert_pointer_not_null(robot_node, "wb_supervisor_node_get_from_def(\"ROBOT.NODE\") failed");
+  WbNodeRef joint_node = wb_supervisor_node_get_from_def("ROBOT.JOINT.NODE");
+  ts_assert_pointer_not_null(joint_node, "wb_supervisor_node_get_from_def(\"ROBOT.JOINT.NODE\") failed");
+  if (robot_node != node2 || joint_node != node2)
+    ts_assert_boolean_equal(false, "wb_supervisor_node_get_from_def should skip levels when resolving a DEF path.");
+
   if (node != node2)
     ts_assert_boolean_equal(
       false,
