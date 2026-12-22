@@ -3741,7 +3741,7 @@ rootChildrenField.importMFNodeFromString(4, 'DEF MY_ROBOT Robot { controller "my
 #include <webots/supervisor.h>
 
 const char *wb_supervisor_proto_get_type_name(WbProtoRef proto);
-bool wb_supervisor_proto_is_derived(WbProtoRef proto, const char *type_name);
+bool wb_supervisor_proto_is_derived(WbProtoRef proto);
 WbProtoRef wb_supervisor_proto_get_parent(WbProtoRef proto);
 ```
 
@@ -3754,9 +3754,9 @@ WbProtoRef wb_supervisor_proto_get_parent(WbProtoRef proto);
 
 namespace webots {
   class Proto {
-    std::string getTypeName();
-    bool isDerived();
-    Node getParent();
+    std::string getTypeName() const;
+    bool isDerived() const;
+    Proto *getParent() const;
     // ...
   }
 }
@@ -3786,7 +3786,7 @@ import com.cyberbotics.webots.controller.Proto;
 public class Proto {
   public String getTypeName();
   public boolean isDerived();
-  public Node getParent();
+  public Proto getParent();
   // ...
 }
 ```
@@ -3809,7 +3809,7 @@ parent = wb_supervisor_proto_get_parent(proto)
 
 *get information about a proto instance*
 
-The `wb_supervisor_proto_get_type` function returns the type name of a proto instance as defined in the PROTO file.
+The `wb_supervisor_proto_get_type_name` function returns the type name of a proto instance as defined in the PROTO file.
 If the argument is NULL, the function returns the empty string.
 
 The `wb_supervisor_proto_is_derived` function returns true if the proto instance is derived from another proto type.
@@ -3843,9 +3843,9 @@ int        wb_supervisor_proto_get_number_of_fields(WbProtoRef proto);
 
 namespace webots {
   class Proto {
-    Field getField(const std::string &fieldName);
-    Field getFieldByIndex(int index);
-    int getNumberOfFields();
+    Field *getField(const std::string &fieldName) const;
+    Field *getFieldByIndex(int index) const;
+    int getNumberOfFields() const;
     // ...
   }
 }
