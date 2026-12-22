@@ -42,7 +42,7 @@ parser/worlds/recursive_proto.wbt "Recursive definition of PROTO node 'Recursive
 parser/worlds/supplementary_curly_bracket.wbt "Expected node or PROTO name, found '}'."
 parser/worlds/supplementary_item_in_value.wbt "Expected field name or '}', found '1'."
 parser/worlds/supplementary_square_bracket.wbt "Expected field name or '}', found ']'."
-parser/worlds/template_context_print.wbt "parser/worlds/template_context_print.wbt"
+parser/worlds/template_context_print.wbt "JavaScript output: worlds/template_context_print.wbt"
 parser/worlds/template_context_print_lua.wbt "parser/worlds/template_context_print_lua.wbt"
 parser/worlds/unknown_field.wbt "Skipped unknown 'myUnknownField' field in Background node."
 parser/worlds/unknown_node.wbt "Skipped unknown 'UnknownNode' node or PROTO."
