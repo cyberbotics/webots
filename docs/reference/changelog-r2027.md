@@ -28,7 +28,7 @@ Released on XXX XXth, 2026.
     - Fixed `TouchSensor.getValues` in Python controllers, which returned an unbounded pointer instead of a list of 3 values and crashed the controller when iterated ([#7214](https://github.com/cyberbotics/webots/pull/7214)).
     - Fixed the [TouchSensor](touchsensor.md) nodes of type "force" and "force-3d" always returning 0 when they are the end point of a joint ([#7213](https://github.com/cyberbotics/webots/pull/7213)).
     - Fixed the sign of the force measured by the [TouchSensor](touchsensor.md) nodes of type "force" and "force-3d" when their parent has no [Physics](physics.md) node: the "force" type was returning 0 when pushed ([#7213](https://github.com/cyberbotics/webots/pull/7213)).
-    - Fixed `GPS.convertToDegreesMinutesSeconds` in Python controllers returning zero minutes and incorrect seconds for fractional degrees.
+    - Fixed `GPS.convertToDegreesMinutesSeconds` in Python controllers returning zero minutes and incorrect seconds for fractional degrees ([#7231](https://github.com/cyberbotics/webots/pull/7231)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.
