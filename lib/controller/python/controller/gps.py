@@ -25,7 +25,6 @@ class GPS(Sensor):
     wb.wb_gps_get_speed.restype = ctypes.c_double
     wb.wb_gps_get_speed_vector.restype = ctypes.POINTER(ctypes.c_double)
     wb.wb_gps_get_values.restype = ctypes.POINTER(ctypes.c_double)
-    wb.wb_gps_convert_to_degrees_minutes_seconds.restype = ctypes.c_char_p
 
     def __init__(self, name: typing.Union[str, int], sampling_period: int = None):
         self._enable = wb.wb_gps_enable
@@ -42,8 +41,9 @@ class GPS(Sensor):
     @staticmethod
     def convertToDegreesMinutesSeconds(decimalDegrees) -> str:
         degrees = int(decimalDegrees)
-        minutes = int(decimalDegrees - degrees) * 60
-        seconds = int(((decimalDegrees - degrees) * 60) - minutes) * 60
+        decimal_minutes = (decimalDegrees - degrees) * 60
+        minutes = int(decimal_minutes)
+        seconds = int((decimal_minutes - minutes) * 60)
         return f'{degrees}° {minutes}′ {seconds}″'
 
     def getSpeed(self) -> float:
