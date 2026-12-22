@@ -42,8 +42,9 @@ class GPS(Sensor):
     @staticmethod
     def convertToDegreesMinutesSeconds(decimalDegrees) -> str:
         degrees = int(decimalDegrees)
-        minutes = int(decimalDegrees - degrees) * 60
-        seconds = int(((decimalDegrees - degrees) * 60) - minutes) * 60
+        decimal_minutes = (decimalDegrees - degrees) * 60
+        minutes = int(decimal_minutes)
+        seconds = int((decimal_minutes - minutes) * 60)
         return f'{degrees}° {minutes}′ {seconds}″'
 
     def getSpeed(self) -> float:
