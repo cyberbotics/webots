@@ -269,8 +269,9 @@ class TestSuite (Supervisor):
             # Longer timeout on MacOS because Webots takes longer to start there during CI.
             delay *= 10
         timeout = time.time() + delay
-        # 10 seconds for the message expected by a parser test to be found in what Webots printed
-        self.parserTestDeadline = time.time() + 10
+        # time for the message expected by a parser test to be found in what Webots printed, which is only spent when
+        # the message is missing: 10 seconds, 30 seconds on macOS where the other delays are longer too
+        self.parserTestDeadline = time.time() + (30 if sys.platform == "darwin" else 10)
 
         running_controllers_pid = []
         test_started = False
