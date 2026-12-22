@@ -124,7 +124,7 @@ jobs:
     - uses: actions/upload-artifact@v7
       if: failure()
       with:
-        name: test-results-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
+        name: test-results-${{ matrix.os }}${{ env.ARTIFACT_POSTFIX }}
         path: |
           tests/output.txt
           tests/webots_stdout.txt

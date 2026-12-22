@@ -183,4 +183,4 @@ jobs:
     - name: Delete artifacts
       uses: geekyeggo/delete-artifact@v6
       with:
-        name: build-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
+        name: build-${{ matrix.os }}${{ env.ARTIFACT_POSTFIX }}
