@@ -287,9 +287,10 @@ bool WbPerspective::save() const {
 
 #ifdef _WIN32
   // set hidden attribute to WBPROJ file
-  const QByteArray nativePathByteArray = QDir::toNativeSeparators(fileName()).toUtf8();
-  const LPCSTR nativePath = nativePathByteArray.constData();
-  SetFileAttributes(nativePath, GetFileAttributes(nativePath) | FILE_ATTRIBUTE_HIDDEN);
+  const std::wstring nativePath = QDir::toNativeSeparators(fileName()).toStdWString();
+  const DWORD attributes = GetFileAttributesW(nativePath.c_str());
+  if (attributes != INVALID_FILE_ATTRIBUTES)
+    SetFileAttributesW(nativePath.c_str(), attributes | FILE_ATTRIBUTE_HIDDEN);
 #endif
 
   return true;

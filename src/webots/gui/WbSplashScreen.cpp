@@ -15,6 +15,7 @@
 #include "WbSplashScreen.hpp"
 
 #include "WbApplicationInfo.hpp"
+#include "WbLog.hpp"
 #include "WbVersion.hpp"
 
 #include <QtCore/QTime>
@@ -25,11 +26,20 @@ WbSplashScreen::WbSplashScreen(const QStringList &screenshots, const QString &lo
   background.fill(Qt::black);
   QSplashScreen::setPixmap(background);
 
-  // rand is already given a fixed seed so use millisecond-time since epoch for pseudorandomness
-  int randomImageIndex = QTime::currentTime().msecsSinceStartOfDay() % screenshots.size();
+  if (screenshots.isEmpty())
+    WbLog::warning(tr("No splash screen image found."));
+  else {
+    // rand is already given a fixed seed so use millisecond-time since epoch for pseudorandomness
+    int randomImageIndex = QTime::currentTime().msecsSinceStartOfDay() % screenshots.size();
+    mScreenshot = QImage("images:splash_images/" + screenshots.at(randomImageIndex));
+    if (mScreenshot.isNull())
+      WbLog::warning(tr("Failed to load splash screen image: '%1'.").arg(screenshots.at(randomImageIndex)));
+  }
 
-  mScreenshot = QImage("images:splash_images/" + screenshots.at(randomImageIndex));
   mWebotsLogo = QImage("images:" + logoFileName);
+  if (mWebotsLogo.isNull())
+    WbLog::warning(tr("Failed to load Webots logo image: '%1'.").arg(logoFileName));
+
 #ifdef _WIN32
   setWindowModality(Qt::ApplicationModal);
 #endif
