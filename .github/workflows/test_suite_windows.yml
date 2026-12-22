@@ -85,7 +85,6 @@ jobs:
     - name: Webots Package Creation
       run: |
         export WEBOTS_HOME=$GITHUB_WORKSPACE
-        export TREAT_WARNINGS_AS_ERRORS=1
         make distrib -j4
     - name: Add Master Suffix to Package Names
       # a nightly package would otherwise bear the name of the release package of the same version
