@@ -238,6 +238,9 @@ class TestSuite (Supervisor):
     def loadNextWorld(self):
         if self.isParserTest:
             # before the next world is requested: what Webots prints while loading it comes after these marks
+            # the marks are written directly to the files, not through Webots: a line that Webots printed for this world
+            # and that reaches the files after them is taken for the output of the next world, which then fails with
+            # "Some error messages detected" if it expects no message
             world = os.path.splitext(os.path.basename(self.currentSimulationFilename))[0]
             self.stdoutFileManager.markEndOfWorld(world)
             self.stderrFileManager.markEndOfWorld(world)
