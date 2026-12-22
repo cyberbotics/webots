@@ -17,6 +17,12 @@ concurrency:
 defaults:
   run:
     shell: bash
+
+env:
+  LIBGL_ALWAYS_SOFTWARE: true
+  TREAT_WARNINGS_AS_ERRORS: 1
+  WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE: true
+
 jobs:
   webots-build:
     if: ${{ contains(github.event.pull_request.labels.*.name, 'test webots build') }}
@@ -41,8 +47,6 @@ jobs:
         key: linux-dependencies-${{ hashFiles('dependencies/Makefile.linux') }}
     - name: Build Webots
       run: |
-        export LIBGL_ALWAYS_SOFTWARE=true
-        export TREAT_WARNINGS_AS_ERRORS=1
         xvfb-run --auto-servernum make webots_target -j4
   build:
     if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'test distribution') || contains(github.event.pull_request.labels.*.name, 'test suite') || contains(github.event.pull_request.labels.*.name, 'test worlds') }}
@@ -79,8 +83,6 @@ jobs:
       run: |
         export JAVA_HOME=/usr/lib/jvm/java-${{ matrix.JAVA_VERSION }}-openjdk-amd64
         export PATH=$JAVA_HOME/bin:$PATH
-        export LIBGL_ALWAYS_SOFTWARE=true
-        export TREAT_WARNINGS_AS_ERRORS=1
         xvfb-run --auto-servernum make distrib -j4
     - name: Add Master Suffix to Package Names
       # a nightly package would otherwise bear the name of the release package of the same version
@@ -145,9 +147,6 @@ jobs:
         python-version: ${{ matrix.PYTHON_VERSION }}
     - name: Test Suite
       run: |
-        export LIBGL_ALWAYS_SOFTWARE=true
-        export TREAT_WARNINGS_AS_ERRORS=1
-        export WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE=true
         xvfb-run --auto-servernum python scripts/packaging/update_urls.py $(git log -1 --format='%H')
         export WEBOTS_HOME=$PWD/artifact/webots
         export TESTS_HOME=$PWD # required by cache group in the test suite
@@ -189,8 +188,6 @@ jobs:
     - name: Update World, Check Warnings and Validate Cache
       run: |
         sudo bash scripts/install/linux_runtime_dependencies.sh
-        export LIBGL_ALWAYS_SOFTWARE=true
-        export WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE=true
         export WEBOTS_HOME=$PWD/artifact/webots
         xvfb-run --auto-servernum python3 tests/test_worlds.py
         if [[ "$(diff -qr artifact/ untouched-artifact/ | wc -l)" -ne "0" ]]; then echo Some world and/or wbproj files are not up to date: "$(diff -qr artifact/ untouched-artifact/)"; exit 1; fi
