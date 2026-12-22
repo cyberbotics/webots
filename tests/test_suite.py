@@ -235,11 +235,7 @@ def generateWorldsList(groupName):
 
 def hasWebotsStarted():
     """Tell whether the Webots under test got as far as running a controller."""
-    if os.path.getsize(webotsStdOutFilename) > 0:  # the test suite supervisor prints the world it runs
-        return True
-    # the parser tests empty the stdout file after each world, but the worlds they complete are counted
-    with open(tempWorldCounterFilename) as file:
-        return file.read().strip() not in ('', '0')
+    return os.path.getsize(webotsStdOutFilename) > 0  # the test suite supervisor prints the world it runs
 
 
 def describeStuckWebots(pid, name):
@@ -407,9 +403,6 @@ def runGroupTest(groupName, firstSimulation, worldsCount, failures):
             # There should be a warning about needing to use port 1235 instead of 1234
             # because we started another webots in the background.
             foundWarning = False
-            # The parser tests clear the stderr file, so don't try to find the warning in them.
-            if groupName == "parser":
-                foundWarning = True
             for line in lines:
                 if 'Failure' in line:
                     # check if it should be ignored
