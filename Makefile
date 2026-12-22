@@ -43,6 +43,7 @@ endif
 
 ifeq ($(MAKECMDGOALS),distrib)
 TARGET = release
+export BUILD_DISTRIB_PACKAGE=1
 export TREAT_WARNINGS_AS_ERRORS=1
 else
 ifeq ($(MAKECMDGOALS),cleanse)
