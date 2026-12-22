@@ -3,15 +3,18 @@ name: Linux build
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
-  schedule:
-    - cron:  '0 23 * * *'
   push:
     tags:
       - nightly_*
       - R20*
+  workflow_call:
+    inputs:
+      branch:
+        required: true
+        type: string
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_call' && inputs.branch || github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -19,6 +22,7 @@ defaults:
     shell: bash
 
 env:
+  WORKFLOW_REF: ${{ github.event_name == 'workflow_call' && inputs.branch || github.ref }}
   LIBGL_ALWAYS_SOFTWARE: true
   TREAT_WARNINGS_AS_ERRORS: 1
   WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE: true
@@ -34,8 +38,9 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-         submodules: true
-         fetch-depth: 15
+        submodules: true
+        fetch-depth: 15
+        ref: ${{ env.WORKFLOW_REF }}
     - name: Install Webots Compilation Dependencies
       run: |
         sudo scripts/install/linux_compilation_dependencies.sh
@@ -49,7 +54,7 @@ jobs:
       run: |
         xvfb-run --auto-servernum make webots_target -j4
   build:
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'test distribution') || contains(github.event.pull_request.labels.*.name, 'test suite') || contains(github.event.pull_request.labels.*.name, 'test worlds') }}
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_call' || contains(github.event.pull_request.labels.*.name, 'test distribution') || contains(github.event.pull_request.labels.*.name, 'test suite') || contains(github.event.pull_request.labels.*.name, 'test worlds') }}
     strategy:
       fail-fast: false
       matrix:
@@ -65,8 +70,9 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-         submodules: true
-         fetch-depth: 15
+        submodules: true
+        fetch-depth: 15
+        ref: ${{ env.WORKFLOW_REF }}
     - name: Install Webots Compilation Dependencies
       run: |
         sudo scripts/install/linux_optional_compilation_dependencies.sh
@@ -77,46 +83,40 @@ jobs:
         path: dependencies/lib*.tar.bz2
         key: linux-dependencies-${{ hashFiles('dependencies/Makefile.linux') }}
     - name: Set Commit SHA in Version
-      if: ${{ github.event_name == 'schedule' }}
+      if: ${{ github.event_name == 'workflow_call' }}
       run: python scripts/packaging/set_commit_and_date_in_version.py $(git log -1 --format='%H')
     - name: Webots Package Creation
       run: |
         export JAVA_HOME=/usr/lib/jvm/java-${{ matrix.JAVA_VERSION }}-openjdk-amd64
         export PATH=$JAVA_HOME/bin:$PATH
         xvfb-run --auto-servernum make distrib -j4
-    - name: Add Master Suffix to Package Names
+    - name: Add Suffix to Package Names
       # a nightly package would otherwise bear the name of the release package of the same version
-      if: ${{ github.event_name == 'schedule' }}
+      if: ${{ github.event_name == 'workflow_call' }}
       run: |
         cd distribution
         for f in *; do
-          n=$(echo "$f" | sed -E 's/(20[0-9]{2}[a-z](-rev[0-9]+)?)/\1-master/')
+          n=$(echo "$f" | sed -E 's/(20[0-9]{2}[a-z](-rev[0-9]+)?)/\1-${{ env.WORKFLOW_REF }}/')
           if [ -f "$f" ] && [ "$n" != "$f" ]; then mv "$f" "$n"; fi
         done
     - name: Create/Update GitHub release
-      if: ${{ matrix.os == 'ubuntu-22.04' && (github.event_name == 'push' || github.event_name == 'schedule') }}
+      if: ${{ matrix.os == 'ubuntu-22.04' && (github.event_name == 'push' || github.event_name == 'workflow_call') }}
       run: |
         sudo python -m pip install requests PyGithub
         pip install pyopenssl --upgrade
-        scripts/packaging/publish_release.py --key=${{ secrets.GITHUB_TOKEN }} --repo=${{ github.repository }} --branch=${{ github.ref }} --commit=$(git log -1 --format='%H') --tag=${{ github.ref }}
+        scripts/packaging/publish_release.py --key=${{ secrets.GITHUB_TOKEN }} --repo=${{ github.repository }} --branch=${{ env.WORKFLOW_REF }} --commit=$(git log -1 --format='%H') --tag=${{ env.WORKFLOW_REF }}
     - uses: actions/upload-artifact@v7
-      if: ${{ contains(github.event.pull_request.labels.*.name, 'test suite') || contains(github.event.pull_request.labels.*.name, 'test worlds') }}
+      env:
+        UPLOAD_PACKAGE: ${{ github.event_name == 'push' || github.event_name == 'workflow_call' || contains(github.event.pull_request.labels.*.name, 'test distribution') }}
       with:
-        name: build-${{ matrix.os }}
+        name: build-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
         path: |
           distribution/*.tar.bz2
           distribution/*.zip
-    - uses: actions/upload-artifact@v7
-      if: ${{ !contains(github.event.pull_request.labels.*.name, 'test suite') && !contains(github.event.pull_request.labels.*.name, 'test worlds') }}
-      with:
-        name: build-${{ matrix.os }}
-        path: |
-          distribution/*.tar.bz2
-          distribution/*.deb
-          distribution/*.zip
+          ${{ env.UPLOAD_PACKAGE && '' || '!' }}distribution/*.deb
   test-suite:
     needs: build
-    if: ${{ contains(github.event.pull_request.labels.*.name, 'test suite') || github.event_name == 'schedule' }}
+    if: ${{ contains(github.event.pull_request.labels.*.name, 'test suite') || github.event_name == 'workflow_call' }}
     strategy:
       fail-fast: false
       matrix:
@@ -132,10 +132,12 @@ jobs:
     timeout-minutes: 90  # a healthy run takes about 10 minutes, a stuck test group costs at most 10 more
     steps:
     - uses: actions/checkout@v7
+      with:
+        ref: ${{ env.WORKFLOW_REF }}
     - name: Download Artifacts
       uses: actions/download-artifact@v8
       with:
-        name: build-ubuntu-22.04
+        name: build-${{ env.WORKFLOW_REF }}-ubuntu-22.04
         path: artifact
     - name: Extract Webots
       run: tar xjf artifact/webots-*-x86-64*.tar.bz2 -C artifact
@@ -155,17 +157,18 @@ jobs:
     - uses: actions/upload-artifact@v7
       if: failure()
       with:
-        name: test-results-${{ matrix.os }}
+        name: test-results-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
         path: |
           tests/
   test-worlds:
     needs: build
-    if: ${{ contains(github.event.pull_request.labels.*.name, 'test worlds') || github.event_name == 'schedule' }}
+    if: ${{ contains(github.event.pull_request.labels.*.name, 'test worlds') || github.event_name == 'workflow_call' }}
     runs-on: ubuntu-22.04
     steps:
     - name: Download Scripts
       uses: actions/checkout@v7
       with:
+        ref: ${{ env.WORKFLOW_REF }}
         sparse-checkout: |
           scripts/install/linux_runtime_dependencies.sh
           tests/test_worlds.py
@@ -173,7 +176,7 @@ jobs:
     - name: Download Artifacts
       uses: actions/download-artifact@v8
       with:
-        name: build-ubuntu-22.04
+        name: build-${{ env.WORKFLOW_REF }}-ubuntu-22.04
         path: artifact
     - name: Extract Webots and Cache
       run: |
@@ -206,4 +209,4 @@ jobs:
     - name: Delete artifacts
       uses: geekyeggo/delete-artifact@v6
       with:
-        name: build-${{ matrix.os }}
+        name: build-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
