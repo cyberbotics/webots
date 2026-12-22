@@ -5,8 +5,10 @@ PROTO TemplateContextPrint [
 ]
 {
   %<
+    // the world path is printed relative to the project path: the test suite supervisor prints the absolute one,
+    // which must not be mistaken for the output of this template
     if (context.webots_home !== undefined && context.webots_version !== undefined && context.webots_version.revision !== undefined && context.project_path !== undefined && context.proto)
-      console.log(context.world);
+      console.log(context.world.replace(context.project_path, ''));
   >%
   Solid {
   }
