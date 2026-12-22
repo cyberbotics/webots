@@ -82,7 +82,7 @@ jobs:
     - uses: actions/upload-artifact@v7
       if: ${{ contains(github.event.pull_request.labels.*.name, 'test suite') || contains(github.event.pull_request.labels.*.name, 'test distribution') }}
       with:
-        name: build-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
+        name: build-${{ matrix.os }}${{ env.ARTIFACT_POSTFIX }}
         path: |
           distribution/*.dmg
   test-suite:
@@ -99,7 +99,7 @@ jobs:
     - name: Download Artifacts
       uses: actions/download-artifact@v8
       with:
-        name: build-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
+        name: build-${{ matrix.os }}${{ env.ARTIFACT_POSTFIX }}
         path: artifact
     - name: Extract Webots
       run: |
@@ -145,4 +145,4 @@ jobs:
     - name: Delete artifacts
       uses: geekyeggo/delete-artifact@v6
       with:
-        name: build-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
+        name: build-${{ matrix.os }}${{ env.ARTIFACT_POSTFIX }}

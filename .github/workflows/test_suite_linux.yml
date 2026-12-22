@@ -22,6 +22,7 @@ defaults:
     shell: bash
 
 env:
+  ARTIFACT_POSTFIX: ${{ github.event_name == 'workflow_call' && format('-{0}', inputs.branch) || '' }}
   WORKFLOW_REF: ${{ github.event_name == 'workflow_call' && inputs.branch || github.ref }}
   LIBGL_ALWAYS_SOFTWARE: true
   TREAT_WARNINGS_AS_ERRORS: 1
@@ -109,7 +110,7 @@ jobs:
       env:
         UPLOAD_PACKAGE: ${{ github.event_name == 'push' || github.event_name == 'workflow_call' || contains(github.event.pull_request.labels.*.name, 'test distribution') }}
       with:
-        name: build-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
+        name: build-${{ matrix.os }}${{ env.ARTIFACT_POSTFIX }}
         path: |
           distribution/*.tar.bz2
           distribution/*.zip
@@ -137,7 +138,7 @@ jobs:
     - name: Download Artifacts
       uses: actions/download-artifact@v8
       with:
-        name: build-${{ env.WORKFLOW_REF }}-ubuntu-22.04
+        name: build-${{ matrix.os }}${{ env.ARTIFACT_POSTFIX }}
         path: artifact
     - name: Extract Webots
       run: tar xjf artifact/webots-*-x86-64*.tar.bz2 -C artifact
@@ -176,7 +177,7 @@ jobs:
     - name: Download Artifacts
       uses: actions/download-artifact@v8
       with:
-        name: build-${{ env.WORKFLOW_REF }}-ubuntu-22.04
+        name: build-ubuntu-22.04${{ env.ARTIFACT_POSTFIX }}
         path: artifact
     - name: Extract Webots and Cache
       run: |
@@ -209,4 +210,4 @@ jobs:
     - name: Delete artifacts
       uses: geekyeggo/delete-artifact@v6
       with:
-        name: build-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
+        name: build-${{ matrix.os }}${{ env.ARTIFACT_POSTFIX }}

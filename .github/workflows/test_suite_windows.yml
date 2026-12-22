@@ -22,6 +22,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  ARTIFACT_POSTFIX: ${{ github.event_name == 'workflow_call' && format('-{0}', inputs.branch) || '' }}
   WORKFLOW_REF: ${{ github.event_name == 'workflow_call' && inputs.branch || github.ref }}
   LIBGL_ALWAYS_SOFTWARE: true
   TREAT_WARNINGS_AS_ERRORS: 1
@@ -109,7 +110,7 @@ jobs:
     - uses: actions/upload-artifact@v7
       if: ${{ contains(github.event.pull_request.labels.*.name, 'test suite') || contains(github.event.pull_request.labels.*.name, 'test distribution') }}
       with:
-        name: build-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
+        name: build-${{ matrix.os }}${{ env.ARTIFACT_POSTFIX }}
         path: |
           distribution/*.exe
   test-suite:
@@ -126,7 +127,7 @@ jobs:
     - name: Download Artifacts
       uses: actions/download-artifact@v8
       with:
-        name: build-${{ env.WORKFLOW_REF }}-${{ matrix.os }}
+        name: build-${{ matrix.os }}${{ env.ARTIFACT_POSTFIX }}
         path: artifact
     - uses: msys2/setup-msys2@v2
       with:
