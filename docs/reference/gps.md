@@ -96,8 +96,7 @@ namespace webots {
 from controller import GPS
 
 class GPS (Device):
-    # p is the sampling period in milliseconds.
-    def enable(self, p: int) -> None:
+    def enable(self, samplingPeriod: int) -> None:
     def disable(self) -> None:
     def getSamplingPeriod(self) -> int:
     def getValues(self) -> list[float]:
