@@ -64,9 +64,13 @@ void WbStringEditor::resetFocus() {
   mLineEdit->clearFocus();
 }
 
+bool WbStringEditor::isModified() const {
+  return field() && ((field()->hasRestrictedValues() && mString != mComboBox->currentText()) ||
+                     (!field()->hasRestrictedValues() && mString != mLineEdit->text()));
+}
+
 void WbStringEditor::applyIfNeeded() {
-  if (field() && ((field()->hasRestrictedValues() && mString != mComboBox->currentText()) ||
-                  (!field()->hasRestrictedValues() && mString != mLineEdit->text())))
+  if (isModified())
     apply();
 }
 

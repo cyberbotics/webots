@@ -30,6 +30,12 @@ int main(int argc, char **argv) {
   wb_motor_set_position(hinge2_motor, INFINITY);
   wb_motor_set_velocity(hinge2_motor, 1.0);
 
+  WbDeviceTag hinge2_motor2 = wb_robot_get_device("hinge2 motor2");
+  WbDeviceTag hinge2_sensor2 = wb_robot_get_device("hinge2 sensor2");
+  wb_position_sensor_enable(hinge2_sensor2, time_step);
+  wb_motor_set_position(hinge2_motor2, INFINITY);
+  wb_motor_set_velocity(hinge2_motor2, 1.0);
+
   wb_robot_step(60 * time_step);
 
   double joint_position = wb_position_sensor_get_value(slider_sensor);
@@ -48,6 +54,12 @@ int main(int argc, char **argv) {
     joint_position, MAX_STOP, 0.01,
     "Before moving the robot the Hinge2Joint hard limit is not respected: position %.3f > maxStop %.3f.", joint_position,
     MAX_STOP);
+
+  joint_position = wb_position_sensor_get_value(hinge2_sensor2);
+  ts_assert_double_in_delta(
+    joint_position, MAX_STOP, 0.01,
+    "Before moving the robot the Hinge2Joint second axis hard limit is not respected: position %.3f > maxStop %.3f.",
+    joint_position, MAX_STOP);
 
   // Move robot
   WbNodeRef robot = wb_supervisor_node_get_self();
@@ -72,6 +84,12 @@ int main(int argc, char **argv) {
   ts_assert_double_in_delta(joint_position, MAX_STOP, 0.01,
                             "After moving the robot the Hinge2Joint hard limit is not respected: position %.3f > maxStop %.3f.",
                             joint_position, MAX_STOP);
+
+  joint_position = wb_position_sensor_get_value(hinge2_sensor2);
+  ts_assert_double_in_delta(
+    joint_position, MAX_STOP, 0.01,
+    "After moving the robot the Hinge2Joint second axis hard limit is not respected: position %.3f > maxStop %.3f.",
+    joint_position, MAX_STOP);
 
   ts_send_success();
   return EXIT_SUCCESS;

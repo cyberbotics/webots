@@ -992,9 +992,10 @@ void dSolveLCP (dxWorldProcessMemArena *memarena, int n, dReal *A, dReal *x, dRe
 
                 // if s <= 0 then we've got a problem. if we just keep going then
                 // we're going to get stuck in an infinite loop. instead, just cross
-                // our fingers and exit with the current solution.
-                if (s <= REAL(0.0)) {
-                    dMessage (d_ERR_LCP, "LCP internal error, s <= 0 (s=%.4e)",(double)s);
+                // our fingers and exit with the current solution. this also catches
+                // a NaN s, for which s <= 0 is false and which would make x NaN.
+                if (!(s > REAL(0.0))) {
+                    dMessage (d_ERR_LCP, "LCP internal error, s <= 0 or NaN (s=%.4e)",(double)s);
                     if (i < n) {
                         dSetZero (x+i,n-i);
                         dSetZero (w+i,n-i);

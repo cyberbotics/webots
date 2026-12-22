@@ -97,6 +97,29 @@ namespace wren {
     return false;
   }
 
+  // Makes a vertex shader clip the primitives with four user clip planes lying just inside the sides of the view volume, so
+  // that an OpenGL renderer unable to clip them correctly does not have to do it, see glstate::init().
+  // The main function of the shader is renamed and called by a new one, which computes the clip distances from the position.
+  // The planes are close enough to the sides of the view volume for the image to remain the same: the center of the pixels
+  // lying on the border of a viewport is inside them up to a viewport size of 10000 pixels.
+  void ShaderProgram::addUserClipPlanes(std::string &vertexShaderCode) {
+    const size_t version = vertexShaderCode.find("#version");  // this directive has to come first
+    const size_t endOfVersion = version == std::string::npos ? version : vertexShaderCode.find('\n', version);
+    if (endOfVersion == std::string::npos)
+      return;
+    vertexShaderCode.insert(endOfVersion + 1, "#define main mainWithoutClipPlanes\n");
+    vertexShaderCode += "\n"
+                        "#undef main\n"
+                        "void main() {\n"
+                        "  mainWithoutClipPlanes();\n"
+                        "  float w = 0.9999 * gl_Position.w;\n"
+                        "  gl_ClipDistance[0] = w + gl_Position.x;\n"
+                        "  gl_ClipDistance[1] = w - gl_Position.x;\n"
+                        "  gl_ClipDistance[2] = w + gl_Position.y;\n"
+                        "  gl_ClipDistance[3] = w - gl_Position.y;\n"
+                        "}\n";
+  }
+
   unsigned int ShaderProgram::compileShader(const std::string &path, unsigned int type) {
     std::string shaderCode;
     if (!readFile(path, shaderCode)) {
@@ -108,6 +131,9 @@ namespace wren {
 
 #ifdef __EMSCRIPTEN__
     shaderCode.replace(0, 17, "#version 300 es");
+#else
+    if (type == GL_VERTEX_SHADER && glstate::requiresUserClipPlanes())
+      addUserClipPlanes(shaderCode);
 #endif
 
     const char *cString = shaderCode.c_str();

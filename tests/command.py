@@ -241,3 +241,8 @@ class Command(object):
             if self.mainThread.is_alive():
                 self.stopMainProcess()
             exit()
+
+    def waitTest(self, timeout=None):
+        """Wait further for a command that runTest() left running after its timeout (forceTermination=False)."""
+        self.mainThread.join(timeout)
+        self.isTimeout = self.mainThread.is_alive()

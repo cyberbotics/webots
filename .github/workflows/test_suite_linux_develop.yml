@@ -28,6 +28,12 @@ jobs:
     - name: Install Webots Compilation Dependencies
       run: |
         sudo scripts/install/linux_compilation_dependencies.sh
+    - name: Cache Downloaded Dependencies
+      # some runners cannot reach cyberbotics.com, so its packages are only downloaded when this cache misses
+      uses: actions/cache@v6
+      with:
+        path: dependencies/lib*.tar.bz2
+        key: linux-dependencies-${{ hashFiles('dependencies/Makefile.linux') }}
     - name: Build Webots
       run: |
         export LIBGL_ALWAYS_SOFTWARE=true
@@ -55,6 +61,12 @@ jobs:
     - name: Install Webots Compilation Dependencies
       run: |
         sudo scripts/install/linux_optional_compilation_dependencies.sh
+    - name: Cache Downloaded Dependencies
+      # some runners cannot reach cyberbotics.com, so its packages are only downloaded when this cache misses
+      uses: actions/cache@v6
+      with:
+        path: dependencies/lib*.tar.bz2
+        key: linux-dependencies-${{ hashFiles('dependencies/Makefile.linux') }}
     - name: Set Commit SHA in Version
       if: ${{ github.event_name == 'schedule' }}
       run: python scripts/packaging/set_commit_and_date_in_version.py $(git log -1 --format='%H')
@@ -64,12 +76,21 @@ jobs:
         export PATH=$JAVA_HOME/bin:$PATH
         export LIBGL_ALWAYS_SOFTWARE=true
         xvfb-run --auto-servernum make distrib -j4
+    - name: Add Develop Suffix to Package Names
+      # master may carry the same version and its packages go to the same nightly release
+      run: |
+        cd distribution
+        for f in *; do
+          n=$(echo "$f" | sed -E 's/(20[0-9]{2}[a-z](-rev[0-9]+)?)/\1-develop/')
+          if [ -f "$f" ] && [ "$n" != "$f" ]; then mv "$f" "$n"; fi
+        done
     - name: Create/Update GitHub release
+      # github.ref is not the branch built here: a scheduled workflow runs for the default branch, which is master
       if: ${{ matrix.os == 'ubuntu-22.04' && (github.event_name == 'push' || github.event_name == 'schedule') }}
       run: |
         sudo python -m pip install requests PyGithub
         pip install pyopenssl --upgrade
-        scripts/packaging/publish_release.py --key=${{ secrets.GITHUB_TOKEN }} --repo=${{ github.repository }} --branch=${{ github.ref }} --commit=$(git log -1 --format='%H') --tag=${{ github.ref }}
+        scripts/packaging/publish_release.py --key=${{ secrets.GITHUB_TOKEN }} --repo=${{ github.repository }} --branch=develop --commit=$(git log -1 --format='%H') --tag=${{ github.ref }}
     - uses: actions/upload-artifact@v7
       if: ${{ contains(github.event.pull_request.labels.*.name, 'test suite') || contains(github.event.pull_request.labels.*.name, 'test worlds') }}
       with:
@@ -166,7 +187,9 @@ jobs:
     needs: [build, test-suite, test-worlds]
     # not if the build job was skipped: there is no artifact then, and listing the artifacts of a run that has just
     # started sometimes fails with "check suite does not exist"
-    if: ${{ always() && needs.build.result != 'skipped' && !contains(github.event.pull_request.labels.*.name, 'test distribution')  && !contains(github.event.pull_request.labels.*.name, 'test webots build') }}
+    # not if a job failed either: "Re-run failed jobs" does not run again the build jobs that succeeded, so the jobs
+    # it runs need the artifacts they uploaded; the artifacts that are kept expire on their own
+    if: ${{ always() && needs.build.result != 'skipped' && !contains(needs.*.result, 'failure') && !contains(github.event.pull_request.labels.*.name, 'test distribution')  && !contains(github.event.pull_request.labels.*.name, 'test webots build') }}
     strategy:
       matrix:
         os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
