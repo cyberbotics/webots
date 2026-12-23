@@ -141,19 +141,55 @@ showdown.extension('wbAPI', function() {
 showdown.extension('wbAnchors', function() {
   return [
     {
-      type: 'html',
-      regex: /<h(\d)\s([^>]*)>([^]+?)<\/h(\d)>/gi,
-      replace: function(match, level1, args, content, level2) {
-        if (level1 !== level2) {
-          console.error('wbAnchors: level mismatch');
-          return '';
-        }
+      type: 'output',
+      filter: function(text) {
+        const usedAnchors = new Set();
+        const reservedIds = new Map();
+        const headingRegex = /<h(\d)\s([^>]*)>([^]+?)<\/h(\d)>/gi;
+        const idPattern = /\bid=["']([^"']+)["']/i;
+        text.replace(headingRegex, function(match, level1, args) {
+          const idMatch = args.match(idPattern);
+          if (idMatch)
+            reservedIds.set(idMatch[1], (reservedIds.get(idMatch[1]) || 0) + 1);
+          return match;
+        });
 
-        var tmpDiv = document.createElement('DIV');
-        tmpDiv.innerHTML = content;
-        var rawContent = tmpDiv.textContent || tmpDiv.innerText || '';
+        return text.replace(headingRegex,
+          function(match, level1, args, content, level2) {
+            if (level1 !== level2) {
+              console.error('wbAnchors: level mismatch');
+              return '';
+            }
 
-        return '<h' + level1 + ' name="' + wbSlugify(rawContent) + '" ' + args + '>' + content + '</h' + level1 + '>';
+            var tmpDiv = document.createElement('DIV');
+            tmpDiv.innerHTML = content;
+            var rawContent = tmpDiv.textContent || tmpDiv.innerText || '';
+            var slug = wbSlugify(rawContent);
+            var anchor = slug;
+            const idMatch = args.match(idPattern);
+            if (idMatch) {
+              const remainingIds = reservedIds.get(idMatch[1]) - 1;
+              if (remainingIds)
+                reservedIds.set(idMatch[1], remainingIds);
+              else
+                reservedIds.delete(idMatch[1]);
+            }
+            if (usedAnchors.has(anchor) || reservedIds.has(anchor)) {
+              var suffix = 1;
+              while (usedAnchors.has(anchor + '-' + suffix) || reservedIds.has(anchor + '-' + suffix))
+                suffix++;
+              anchor += '-' + suffix;
+            }
+            usedAnchors.add(anchor);
+
+            // Keep native fragment links and generated index links aligned.
+            if (idMatch && idMatch[1] !== anchor)
+              args = args.replace(idPattern, 'id="' + anchor + '"');
+            else if (!idMatch && anchor !== slug)
+              args += ' id="' + anchor + '"';
+
+            return '<h' + level1 + ' name="' + anchor + '" ' + args + '>' + content + '</h' + level1 + '>';
+          });
       }
     }
   ];
