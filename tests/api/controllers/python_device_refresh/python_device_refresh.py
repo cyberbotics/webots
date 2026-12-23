@@ -59,7 +59,7 @@ if not isinstance(sensor, DistanceSensor):
     finish('Robot.getDevice returned a %s for "late_sensor", expected a DistanceSensor.' % type(sensor).__name__)
 
 # likewise getDeviceByIndex, before any getDevice call has refreshed the devices
-children.importMFNodeFromString(-1, 'Camera { name "late_camera" width 4 height 4 }')
+children.importMFNodeFromString(-1, 'Camera { name "late_camera" width 4 height 4 recognition Recognition { } }')
 robot.step(TIME_STEP)
 if robot.getNumberOfDevices() != devices_at_start + 2:
     finish('The number of devices should be %d after the second import, not %d.' %
@@ -78,5 +78,9 @@ robot.step(TIME_STEP)
 value = sensor.getValue()
 if not isinstance(value, float):
     finish('The imported sensor returned %r instead of a float.' % (value,))
+
+camera.recognitionEnable(samplingPeriod=TIME_STEP)
+if camera.getRecognitionSamplingPeriod() != TIME_STEP:
+    finish('The imported camera did not enable recognition with the requested sampling period.')
 
 finish(None)

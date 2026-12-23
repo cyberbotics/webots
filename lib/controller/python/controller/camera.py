@@ -235,8 +235,8 @@ class Camera(Sensor):
     def recognitionDisable(self):
         wb.wb_camera_recognition_disable(self._tag)
 
-    def recognitionEnable(self, sampling_period: int):
-        wb.wb_camera_recognition_enable(self._tag, sampling_period)
+    def recognitionEnable(self, samplingPeriod: int):
+        wb.wb_camera_recognition_enable(self._tag, samplingPeriod)
 
     def disableRecognitionSegmentation(self):
         wb.wb_camera_recognition_disable_segmentation(self._tag)
