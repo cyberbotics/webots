@@ -46,7 +46,7 @@ void wb_position_sensor_enable(WbDeviceTag tag, int sampling_period);
 void wb_position_sensor_disable(WbDeviceTag tag);
 int wb_position_sensor_get_sampling_period(WbDeviceTag tag);
 double wb_position_sensor_get_value(WbDeviceTag tag);
-int wb_position_sensor_get_type(WbDeviceTag tag);
+WbJointType wb_position_sensor_get_type(WbDeviceTag tag);
 ```
 
 %tab-end
@@ -157,8 +157,8 @@ It will return `WB_ROTATIONAL` if the sensor is associated with a [HingeJoint](h
 #include <webots/brake.h>
 #include <webots/motor.h>
 
-WbDeviceTag wb_brake_get_brake(WbDeviceTag tag);
-WbDeviceTag wb_brake_get_motor(WbDeviceTag tag);
+WbDeviceTag wb_position_sensor_get_brake(WbDeviceTag tag);
+WbDeviceTag wb_position_sensor_get_motor(WbDeviceTag tag);
 ```
 
 %tab-end
@@ -213,8 +213,8 @@ public class PositionSensor extends Device {
 %tab "MATLAB"
 
 ```MATLAB
-tag = wb_brake_get_brake(tag)
-tag = wb_brake_get_motor(tag)
+tag = wb_position_sensor_get_brake(tag)
+tag = wb_position_sensor_get_motor(tag)
 ```
 
 %tab-end
