@@ -22,11 +22,13 @@ export default class AnimationSlider extends HTMLElement {
 
     this.#shadowRoot.getElementById('range').addEventListener('mousedown', _ => this.#mouseDown(_));
     this.#shadowRoot.getElementById('range').addEventListener('touchstart', _ => this.#mouseDown(_));
-    document.addEventListener('mousemove', this.mousemoveRef = _ => this.#mouseMove(_));
-    document.addEventListener('touchmove', this.mousemoveRef = _ => this.#mouseMove(_));
-    document.addEventListener('mouseup', this.mouseupRef = () => this.#mouseUp());
-    document.addEventListener('touchend', this.mouseupRef = () => this.#mouseUp());
-    document.addEventListener('touchcancel', this.mouseupRef = () => this.#mouseUp());
+    this.mousemoveRef = _ => this.#mouseMove(_);
+    this.mouseupRef = () => this.#mouseUp();
+    document.addEventListener('mousemove', this.mousemoveRef);
+    document.addEventListener('touchmove', this.mousemoveRef);
+    document.addEventListener('mouseup', this.mouseupRef);
+    document.addEventListener('touchend', this.mouseupRef);
+    document.addEventListener('touchcancel', this.mouseupRef);
 
     this.#offset = 0; // use to center the floating time correctly
     this.#isSelected = false;
@@ -129,8 +131,11 @@ export default class AnimationSlider extends HTMLElement {
 
   removeEventListeners() {
     document.removeEventListener('mousemove', this.mousemoveRef);
+    document.removeEventListener('touchmove', this.mousemoveRef);
     this.mousemoveRef = undefined;
     document.removeEventListener('mouseup', this.mouseupRef);
+    document.removeEventListener('touchend', this.mouseupRef);
+    document.removeEventListener('touchcancel', this.mouseupRef);
     this.mouseupRef = undefined;
   }
 }
