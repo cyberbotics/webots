@@ -1,0 +1,100 @@
+#VRML_SIM R2027a utf8
+
+EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
+EXTERNPROTO "webots://projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
+
+WorldInfo {
+  basicTimeStep 16
+  physicsDisableTime 0
+}
+Viewpoint {
+  orientation -0.2 0.2 0.96 1.6
+  position 0 -2 1
+}
+Background {
+  skyColor [
+    0.4 0.7 1
+  ]
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 0
+}
+Robot {
+  translation 0 0 0.2
+  children [
+    DEF ROBOT_SHAPE Shape {
+      geometry Box {
+        size 0.2 0.4 0.4
+      }
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 1 0
+      }
+      device [
+        RotationalMotor {
+          name "solid motor"
+        }
+      ]
+      endPoint DEF SOLID Solid {
+        translation 0.3 0 0
+        children [
+          DEF SOLID_SHAPE Shape {
+            geometry Box {
+              size 0.1 0.1 0.1
+            }
+          }
+        ]
+        name "solid"
+        boundingObject USE SOLID_SHAPE
+        physics Physics {
+          density -1
+          mass 1
+        }
+      }
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 1 0
+      }
+      device [
+        RotationalMotor {
+          name "sensor motor"
+        }
+      ]
+      endPoint DEF SENSOR TouchSensor {
+        translation -0.3 0 0
+        children [
+          DEF SENSOR_SHAPE Shape {
+            geometry Box {
+              size 0.1 0.1 0.1
+            }
+          }
+        ]
+        name "sensor"
+        boundingObject USE SENSOR_SHAPE
+        physics Physics {
+          density -1
+          mass 1
+        }
+        type "force-3d"
+        lookupTable []
+      }
+    }
+    TestSuiteEmitter {
+    }
+  ]
+  boundingObject USE ROBOT_SHAPE
+  physics Physics {
+    density -1
+    mass 100
+  }
+  controller "touch_sensor_motor_feedback"
+  supervisor TRUE
+}
+Floor {
+}
+TestSuiteSupervisor {
+}

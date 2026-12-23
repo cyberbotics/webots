@@ -8,6 +8,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TREAT_WARNINGS_AS_ERRORS: 1
+  WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE: true
+
 jobs:
   webots-build:
     if: ${{ contains(github.event.pull_request.labels.*.name, 'test webots build') }}
@@ -97,7 +101,6 @@ jobs:
         python-version: 3.11
     - name: Test
       run:
-        export WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE=true
         export WEBOTS_HOME=/Applications/Webots.app
         # we currently can't run the test suite because of https://github.com/cyberbotics/webots/issues/2110
         # python tests/test_suite.py
@@ -105,7 +108,9 @@ jobs:
     needs: [build, test-suite]
     # not if the build job was skipped: there is no artifact then, and listing the artifacts of a run that has just
     # started sometimes fails with "check suite does not exist"
-    if: ${{ always() && needs.build.result != 'skipped' && !contains(github.event.pull_request.labels.*.name, 'test distribution')  && !contains(github.event.pull_request.labels.*.name, 'test webots build') }}
+    # not if a job failed either: "Re-run failed jobs" does not run again the build jobs that succeeded, so the jobs
+    # it runs need the artifacts they uploaded; the artifacts that are kept expire on their own
+    if: ${{ always() && needs.build.result != 'skipped' && !contains(needs.*.result, 'failure') && !contains(github.event.pull_request.labels.*.name, 'test distribution')  && !contains(github.event.pull_request.labels.*.name, 'test webots build') }}
     strategy:
       matrix:
         os: [macos-15]

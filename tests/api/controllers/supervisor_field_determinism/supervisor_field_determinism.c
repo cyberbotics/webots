@@ -10,6 +10,8 @@
 #include "../../../lib/ts_assertion.h"
 #include "../../../lib/ts_utils.h"
 
+#define UNUSED(x) (void)(x)
+
 #define TIME_STEP 32
 
 int main(int argc, char **argv) {
@@ -32,10 +34,11 @@ int main(int argc, char **argv) {
   int i, j;
   for (i = 0; i < 100; i++) {
     if (argv[1][0] != 'S') {  // load the CPU with randomly complex computation to perturbate system process scheduling
-      double x = 0.0;
-      int max = (rand() * rand()) % 10000000;
+      volatile double x = 0.0;
+      const int max = (int)(((unsigned int)rand() * (unsigned int)rand()) % 10000000u);
       for (j = 0; j < max; j++)
         x += sqrt((double)j) / 10000.0;
+      UNUSED(x);
     }
     switch (argv[1][0]) {
       case 'R':
@@ -47,7 +50,7 @@ int main(int argc, char **argv) {
       case 'S':
         color = *(Color *)wb_supervisor_field_get_sf_color(field);
         if (i > 1)
-          ts_assert_vec3_equal(color.red, color.green, color.blue, 0, 0, 1, "Wrong value read: %d %d %d - should be 1 0 0",
+          ts_assert_vec3_equal(color.red, color.green, color.blue, 0, 0, 1, "Wrong value read: %d %d %d - should be 0 0 1",
                                (int)color.red, (int)color.green, (int)color.blue);
         break;
     }

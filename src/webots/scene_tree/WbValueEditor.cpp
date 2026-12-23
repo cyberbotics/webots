@@ -37,7 +37,8 @@ WbValueEditor::WbValueEditor(QWidget *parent) :
   mValue(NULL),
   mSingleValue(NULL),
   mMultipleValue(NULL),
-  mIndex(-1) {
+  mIndex(-1),
+  mApplying(false) {
   mLayout->setColumnStretch(0, 0);
   mLayout->addWidget(mComboBox, 0, 1);
   mLayout->setColumnStretch(2, 0);
@@ -110,8 +111,20 @@ void WbValueEditor::apply() {
   WbUndoStack *stack = WbUndoStack::instance();
   // avoid complete reset of field editor when setting a field value
   stack->blockSignals(true);
+  mApplying = true;
   stack->push(new WbEditCommand(mValue, *mPreviousValue, *mNewValue, mIndex));
+  mApplying = false;
   stack->blockSignals(false);
+  // the changes made while applying are not shown: refresh if the field doesn't hold the applied value
+  if (!refreshesCorrectedValue()) {
+    emit valueChanged();
+    return;
+  }
+  const WbVariant appliedValue = mSingleValue   ? mSingleValue->variantValue() :
+                                 mMultipleValue ? mMultipleValue->variantValue(mIndex) :
+                                                  *mNewValue;
+  if (!(appliedValue == *mNewValue))
+    emit appliedValueCorrected();
   emit valueChanged();
 }
 

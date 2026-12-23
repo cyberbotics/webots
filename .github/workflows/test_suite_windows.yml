@@ -18,6 +18,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  LIBGL_ALWAYS_SOFTWARE: true
+  TREAT_WARNINGS_AS_ERRORS: 1
+  WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE: true
+
 jobs:
   webots-build:
     if: ${{ contains(github.event.pull_request.labels.*.name, 'test webots build') }}
@@ -146,7 +151,6 @@ jobs:
         build-type: 'release-mingw'
     - name: Test
       run: |
-        export WEBOTS_DISABLE_SAVE_SCREEN_PERSPECTIVE_ON_CLOSE=true
         python scripts/packaging/update_urls.py $(git log -1 --format='%H')
         export TESTS_HOME=$PWD # required by cache group in the test suite
         export WEBOTS_HOME="/c/Program Files/Webots"
@@ -154,13 +158,14 @@ jobs:
         export WEBOTS_HOME_PATH=$PWD # required for tests to find Makefile.include
         export BRANCH_HASH=$(git log -1 --format='%H')
         export MESA_GL_VERSION_OVERRIDE=3.3
-        export LIBGL_ALWAYS_SOFTWARE=true
         python tests/test_suite.py
   delete-artifacts:
     needs: [build, test-suite]
     # not if the build job was skipped: there is no artifact then, and listing the artifacts of a run that has just
     # started sometimes fails with "check suite does not exist"
-    if: ${{ always() && needs.build.result != 'skipped' && !contains(github.event.pull_request.labels.*.name, 'test distribution') && !contains(github.event.pull_request.labels.*.name, 'test webots build') }}
+    # not if a job failed either: "Re-run failed jobs" does not run again the build jobs that succeeded, so the jobs
+    # it runs need the artifacts they uploaded; the artifacts that are kept expire on their own
+    if: ${{ always() && needs.build.result != 'skipped' && !contains(needs.*.result, 'failure') && !contains(github.event.pull_request.labels.*.name, 'test distribution') && !contains(github.event.pull_request.labels.*.name, 'test webots build') }}
     strategy:
       matrix:
         os: [windows-2022]
