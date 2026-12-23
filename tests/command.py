@@ -183,8 +183,12 @@ class Command(object):
             queue.put('x')
 
         def mainTarget():
-            outFile = open(self.outFileName, "w")
-            errFile = open(self.errFileName, "w")
+            # the files are emptied, then written in append mode: the supervisor of the parser tests appends to them the
+            # lines that separate the output of its worlds, which would otherwise be overwritten
+            open(self.outFileName, "w").close()
+            open(self.errFileName, "w").close()
+            outFile = open(self.outFileName, "a")
+            errFile = open(self.errFileName, "a")
 
             # start the command in its own session so that the timeout handling can terminate its whole process tree
             # (on POSIX; the option is ignored on Windows)
