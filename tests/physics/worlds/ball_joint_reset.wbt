@@ -1,6 +1,5 @@
 #VRML_SIM R2027a utf8
 
-EXTERNPROTO "webots://projects/objects/backgrounds/protos/TexturedBackground.proto"
 EXTERNPROTO "webots://projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
 EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
 EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
@@ -13,7 +12,10 @@ Viewpoint {
   orientation -0.17893748710767574 -0.9740180887954226 -0.1388169240651244 1.5294095694295469
   position -0.7633347051256945 0.24038376817935225 0.1030482734348383
 }
-TexturedBackground {
+Background {
+  skyColor [
+    0.4 0.7 1
+  ]
 }
 TexturedBackgroundLight {
 }

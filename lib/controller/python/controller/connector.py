@@ -24,8 +24,8 @@ class Connector(Device):
     def disablePresence(self):
         wb.wb_connector_disable_presence(self._tag)
 
-    def enablePresence(self, sampling_period):
-        wb.wb_connector_enable_presence(self._tag, sampling_period)
+    def enablePresence(self, samplingPeriod):
+        wb.wb_connector_enable_presence(self._tag, samplingPeriod)
 
     def getPresence(self) -> int:
         return self.presence

@@ -8,6 +8,7 @@ Released on XXX XXth, 2026.
     - Fixed Webots freezing when a controller, or a program connecting to its TCP port as an extern controller, sends an invalid message ([#7176](https://github.com/cyberbotics/webots/pull/7176)).
     - Fixed stationary and nearly stationary [Track](track.md) nodes overriding the contact friction direction ([#7167](https://github.com/cyberbotics/webots/pull/7167)).
     - Fixed Python `Supervisor.getFromDevice` to accept a `Device` and corrected the return types of several Supervisor and Field methods ([#7168](https://github.com/cyberbotics/webots/pull/7168)).
+    - Fixed the Python `enable` method for sensors, the keyboard, the joystick and the mouse to accept the documented `samplingPeriod` keyword argument ([#7232](https://github.com/cyberbotics/webots/pull/7232)).
     - Fixed a crash when loading worlds containing hidden kinematic parameters inside template PROTO nodes ([#7148](https://github.com/cyberbotics/webots/pull/7148)).
     - Fixed Webots getting stuck at startup on macOS when it receives no event from the system, for example when started minimized on a continuous integration machine ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
     - Fixed objects partly or completely missing in the 3D view and in the images of the cameras, range-finders and lidars when Webots runs in a macOS virtual machine on Apple silicon, where OpenGL is only provided by a software renderer that fails to draw triangles extending beyond the viewport ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
@@ -29,6 +30,9 @@ Released on XXX XXth, 2026.
     - Fixed the [TouchSensor](touchsensor.md) nodes of type "force" and "force-3d" always returning 0 when they are the end point of a joint ([#7213](https://github.com/cyberbotics/webots/pull/7213)).
     - Fixed the sign of the force measured by the [TouchSensor](touchsensor.md) nodes of type "force" and "force-3d" when their parent has no [Physics](physics.md) node: the "force" type was returning 0 when pushed ([#7213](https://github.com/cyberbotics/webots/pull/7213)).
     - Fixed the [InertialUnit](inertialunit.md) of the Nao robot reporting a 90° roll when upright in ENU worlds and distorted angles when tilted ([#7218](https://github.com/cyberbotics/webots/issues/7218)).
+    - Fixed `GPS.convertToDegreesMinutesSeconds` in Python controllers returning zero minutes and incorrect seconds for fractional degrees ([#7231](https://github.com/cyberbotics/webots/pull/7231)).
+    - Fixed the Python methods `Camera.recognitionEnable`, `Motor.enableForceFeedback`, `Motor.enableTorqueFeedback`, `Connector.enablePresence` and `VacuumGripper.enablePresence` to accept the documented `samplingPeriod` keyword instead of `sampling_period` ([#7238](https://github.com/cyberbotics/webots/pull/7238)).
+    - Fixed stale mouse and touch event listeners in the web animation slider when closing or replacing an animation ([#7241](https://github.com/cyberbotics/webots/pull/7241)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.
