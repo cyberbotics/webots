@@ -63,13 +63,21 @@ void WbUndoStack::push(QUndoCommand *cmd) {
 }
 
 void WbUndoStack::undo() {
-  QUndoStack::undo();
+  mClearRequest = false;
+  QUndoStack::undo();  // may regenerate a PROTO and delete the fields of the commands
+  // cppcheck-suppress knownConditionTrueFalse
+  if (mClearRequest)
+    clear();
   updateActions();
   emit changed();
 }
 
 void WbUndoStack::redo() {
-  QUndoStack::redo();
+  mClearRequest = false;
+  QUndoStack::redo();  // may regenerate a PROTO and delete the fields of the commands
+  // cppcheck-suppress knownConditionTrueFalse
+  if (mClearRequest)
+    clear();
   updateActions();
   emit changed();
 }

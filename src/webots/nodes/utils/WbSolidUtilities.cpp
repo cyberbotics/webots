@@ -195,7 +195,13 @@ void WbSolidUtilities::addMass(dMass *const mass, WbNode *const node, double den
     assert(dGeomGetClass(g) == dTriMeshClass);
 
     // Computes the inertia matrix of the trimesh
-    dMassSetTrimesh(&m, density, g);
+    // dMassSetTrimesh uses the absolute position of the trimesh, whereas the mass should be expressed in the geometry frame: a
+    // temporary dGeom sharing the same data, but located at the origin, is used instead
+    // Note: when ODE runs on several threads, destroying this dGeom resets the ODE_MT clusters although it was never in a
+    // space, which is harmless for occasional changes of the bounding object
+    dGeomID localGeom = dCreateTriMesh(NULL, dGeomTriMeshGetData(g), NULL, NULL, NULL);
+    dMassSetTrimesh(&m, density, localGeom);
+    dGeomDestroy(localGeom);
     if (m.mass <= 0.0 || !dIsPositiveDefinite(m.I, 3)) {
       setDefaultMass(&m);
       if (warning)

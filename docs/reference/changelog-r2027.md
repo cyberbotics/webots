@@ -1,5 +1,35 @@
 # Webots R2027 Change Log
 
+## Webots R2027a Revision 1
+Released on XXX XXth, 2026.
+  - Enhancements
+    - Allowed the DEF paths passed to `wb_supervisor_node_get_from_def` to skip intermediate nodes, searching direct children first and then all descendants in depth-first order ([#7159](https://github.com/cyberbotics/webots/pull/7159)).
+  - Bug Fixes
+    - Fixed Webots freezing when a controller, or a program connecting to its TCP port as an extern controller, sends an invalid message ([#7176](https://github.com/cyberbotics/webots/pull/7176)).
+    - Fixed stationary and nearly stationary [Track](track.md) nodes overriding the contact friction direction ([#7167](https://github.com/cyberbotics/webots/pull/7167)).
+    - Fixed Python `Supervisor.getFromDevice` to accept a `Device` and corrected the return types of several Supervisor and Field methods ([#7168](https://github.com/cyberbotics/webots/pull/7168)).
+    - Fixed a crash when loading worlds containing hidden kinematic parameters inside template PROTO nodes ([#7148](https://github.com/cyberbotics/webots/pull/7148)).
+    - Fixed Webots getting stuck at startup on macOS when it receives no event from the system, for example when started minimized on a continuous integration machine ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
+    - Fixed objects partly or completely missing in the 3D view and in the images of the cameras, range-finders and lidars when Webots runs in a macOS virtual machine on Apple silicon, where OpenGL is only provided by a software renderer that fails to draw triangles extending beyond the viewport ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
+    - Fixed `from controller import Pen` raising an `ImportError` in Python controllers, as the `controller` package did not export the `Pen` class ([#7172](https://github.com/cyberbotics/webots/pull/7172)).
+    - Fixed `Camera.imageGetGray` returning a `float` instead of an `int` in Python controllers, as documented and as in the C API ([#7172](https://github.com/cyberbotics/webots/pull/7172)).
+    - Fixed the Python controller API star import, which raised a TypeError because `__all__` listed class objects instead of their names ([#7184](https://github.com/cyberbotics/webots/pull/7184)).
+    - Fixed a crash when instantiating a PROTO containing a field with the same name as a field of an inner PROTO ([#7177](https://github.com/cyberbotics/webots/pull/7177)).
+    - Fixed the values entered in the field editor of the scene tree, which were rounded to 6 significant digits ([#7198](https://github.com/cyberbotics/webots/pull/7198)).
+    - Fixed the center of mass and inertia matrix of [Solid](solid.md) nodes with a [Mesh](mesh.md) or [IndexedFaceSet](indexedfaceset.md) bounding object, which were wrong when computed after the world was loaded ([#7192](https://github.com/cyberbotics/webots/pull/7192)).
+    - Fixed robots made of very light bodies (insect scale) turning to NaN when a joint limit or a friction constraint was released ([#7197](https://github.com/cyberbotics/webots/pull/7197)).
+    - Fixed the `minStop` and `maxStop` of the second axis of the [Hinge2Joint](hinge2joint.md), which pushed the joint further past them instead of holding it and were left at their previous place when the joint axes were applied again (for example after a supervisor moved the robot), and the position of this axis jumping by 2π when it turns by more than about 1.7 rad per step ([#7191](https://github.com/cyberbotics/webots/pull/7191)).
+    - Fixed the messages printed by [physics plugins](physics-plugin.md) during the world load (e.g., from `webots_physics_init`), which were not displayed in the console ([#7201](https://github.com/cyberbotics/webots/pull/7201)).
+    - Fixed the field editor which was not updated when the selected field was changed by the simulation, e.g., the `position` of the `Viewpoint` when moving the camera ([#7206](https://github.com/cyberbotics/webots/pull/7206)).
+    - Fixed the physics solver silently returning NaN instead of reporting an internal error when its step length is not a number ([#7200](https://github.com/cyberbotics/webots/pull/7200)).
+    - Fixed the position of the [HingeJoint](hingejoint.md), [Hinge2Joint](hinge2joint.md) and [BallJoint](balljoint.md) jumping by 2π at every step when the joint velocity exceeds about 5.6 rad per step (e.g. 700 rad/s with a `basicTimeStep` of 8 ms) ([#7193](https://github.com/cyberbotics/webots/pull/7193)).
+    - Fixed a crash when setting a field of a PROTO to an invalid value in the scene tree, e.g., a `radius` of 0 on a `CautionSign` ([#7212](https://github.com/cyberbotics/webots/pull/7212)).
+    - Fixed the traffic sign PROTOs passing an invalid `radius` or `height` to their pole instead of the default value ([#7212](https://github.com/cyberbotics/webots/pull/7212)).
+    - Fixed `TouchSensor.getValues` in Python controllers, which returned an unbounded pointer instead of a list of 3 values and crashed the controller when iterated ([#7214](https://github.com/cyberbotics/webots/pull/7214)).
+    - Fixed the [TouchSensor](touchsensor.md) nodes of type "force" and "force-3d" always returning 0 when they are the end point of a joint ([#7213](https://github.com/cyberbotics/webots/pull/7213)).
+    - Fixed the sign of the force measured by the [TouchSensor](touchsensor.md) nodes of type "force" and "force-3d" when their parent has no [Physics](physics.md) node: the "force" type was returning 0 when pushed ([#7213](https://github.com/cyberbotics/webots/pull/7213)).
+    - Fixed `GPS.convertToDegreesMinutesSeconds` in Python controllers returning zero minutes and incorrect seconds for fractional degrees ([#7231](https://github.com/cyberbotics/webots/pull/7231)).
+
 ## Webots R2027a
 Released on December 3rd, 2026.
   - New Features
@@ -25,6 +55,7 @@ Released on December 3rd, 2026.
     - Added a `baseSlot` field to the Franka Emika `Panda` robot and aligned its joint position limits with Franka's specifications ([#7079](https://github.com/cyberbotics/webots/pull/7079)).
     - **`Transform` nodes with the default scale are no longer automatically converted to `Pose` nodes in world and PROTO files whose header declares Webots R2027a or later, so that a non-scaling `Transform` can be used on purpose; such files must use a `Pose` wherever a `Transform` is not allowed ([#7065](https://github.com/cyberbotics/webots/pull/7065)).**
     - Added the `arm_tool_link` frame of the official description to the arms of the `Tiago` and `Tiago++` robots, also exported to URDF ([#7129](https://github.com/cyberbotics/webots/pull/7129)).
+    - Added a script to set up a Distrobox build environment on immutable Linux distributions (Fedora Atomic desktops, Bazzite, SteamOS) ([#7141](https://github.com/cyberbotics/webots/pull/7141)).
     - Reduced the memory used while loading a world: the mesh normals optional rendering is no longer built and discarded for every mesh ([#7047](https://github.com/cyberbotics/webots/pull/7047)).
     - Reduced the memory used by meshes: identical vertices are uploaded to the GPU once, and the CPU copy of the mesh data is freed after the upload ([#7048](https://github.com/cyberbotics/webots/pull/7048)).
   - Cleanup
@@ -109,3 +140,4 @@ Released on December 3rd, 2026.
 - Dependency Updates
     - **Windows: switched from the MSYS2 MINGW64 environment to UCRT64. The Webots binaries and the bundled MinGW-w64 compiler are now located in `msys64\ucrt64` instead of `msys64\mingw64` ([#7033](https://github.com/cyberbotics/webots/pull/7033)).**
     - Windows: replaced the custom build of assimp 5.2.3 with the assimp package of MSYS2 ([#7033](https://github.com/cyberbotics/webots/pull/7033)).
+    - Added python3-dev (Ubuntu) and python3-devel (Fedora) to the Linux compilation dependencies ([#7141](https://github.com/cyberbotics/webots/pull/7141)).

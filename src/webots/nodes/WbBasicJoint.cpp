@@ -19,6 +19,7 @@
 #include "WbSlot.hpp"
 #include "WbSolid.hpp"
 #include "WbSolidReference.hpp"
+#include "WbTouchSensor.hpp"
 #include "WbWrenRenderingContext.hpp"
 #include "WbWrenShaders.hpp"
 
@@ -34,8 +35,10 @@
 
 void WbBasicJoint::init() {
   mJoint = NULL;
+  mFeedback = NULL;
   mIsReverseJoint = false;
   mSpringAndDamperMotor = NULL;
+  mSpringAndDamperFeedback = NULL;
   mIsEndPointPositionChangedByJoint = false;
 
   mTransform = NULL;
@@ -68,10 +71,14 @@ WbBasicJoint::~WbBasicJoint() {
   if (mJoint)
     dJointDestroy(mJoint);
   mJoint = NULL;
+  delete mFeedback;
+  mFeedback = NULL;
 
   if (mSpringAndDamperMotor)
     dJointDestroy(mSpringAndDamperMotor);
   mSpringAndDamperMotor = NULL;
+  delete mSpringAndDamperFeedback;
+  mSpringAndDamperFeedback = NULL;
 
   if (areWrenObjectsInitialized()) {
     wr_static_mesh_delete(mMesh);
@@ -182,6 +189,43 @@ void WbBasicJoint::setOdeJoint(dBodyID body, dBodyID parentBody) {
     dJointEnable(mJoint);
 
   applyToOdeSpringAndDampingConstants(body, parentBody);
+  setupTouchSensorFeedback();
+}
+
+void WbBasicJoint::setupTouchSensorFeedback() {
+  if (solidReference() || !dynamic_cast<WbTouchSensor *>(solidEndPoint()))
+    return;
+
+  // a feedback structure may already be registered by a motor or a physics plugin: never replace it
+  if (mJoint && !dJointGetFeedback(mJoint)) {
+    if (!mFeedback)
+      mFeedback = new dJointFeedback();
+    dJointSetFeedback(mJoint, mFeedback);
+  }
+  if (mSpringAndDamperMotor && !dJointGetFeedback(mSpringAndDamperMotor)) {
+    if (!mSpringAndDamperFeedback)
+      mSpringAndDamperFeedback = new dJointFeedback();
+    dJointSetFeedback(mSpringAndDamperMotor, mSpringAndDamperFeedback);
+  }
+}
+
+bool WbBasicJoint::computeFeedbackForce(WbVector3 &force) const {
+  // mJoint is used instead of jointID(), which returns the motor of a BallJoint
+  // a disabled joint is skipped by ODE, its feedback is therefore outdated
+  const dJointFeedback *const feedback = mJoint && dJointIsEnabled(mJoint) ? dJointGetFeedback(mJoint) : NULL;
+  if (!feedback)
+    return false;
+  force = WbVector3(&feedback->f1[0]);
+
+  // the spring and damper of a SliderJoint act through a separate joint attached to the same bodies
+  const dJointFeedback *const springFeedback = mSpringAndDamperMotor ? dJointGetFeedback(mSpringAndDamperMotor) : NULL;
+  if (springFeedback)
+    force += WbVector3(&springFeedback->f1[0]);
+
+  // if the parent is static, ODE swaps the two bodies and f1 is the force applied to the end point instead of the parent
+  if (mIsReverseJoint)
+    force = -force;
+  return true;
 }
 
 void WbBasicJoint::reset(const QString &id) {

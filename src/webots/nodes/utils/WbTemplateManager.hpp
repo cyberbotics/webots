@@ -39,6 +39,7 @@ public:
   // when unblocked, all the templates which have required
   // a regeneration inbetween are regenerated
   void blockRegeneration(bool block);
+  bool isRegenerationBlocked() const { return mBlockRegeneration; }
 
   static bool isRegenerating() { return cRegeneratingNodeCount > 0; }
   static bool isNodeChangeTriggeringRegeneration(const WbNode *node) {

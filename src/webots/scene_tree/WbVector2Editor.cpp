@@ -85,10 +85,19 @@ void WbVector2Editor::takeKeyboardFocus() {
   mSpinBoxes[0]->selectAll();
 }
 
+bool WbVector2Editor::isModified() const {
+  return field() && ((field()->hasRestrictedValues() && mVector2 != WbVector2(mComboBox->currentText())) ||
+                     (!field()->hasRestrictedValues() &&
+                      (mVector2.x() != mSpinBoxes[0]->value() || mVector2.y() != mSpinBoxes[1]->value())));
+}
+
+bool WbVector2Editor::hasIncompleteInput() const {
+  return field() && !field()->hasRestrictedValues() &&
+         (!mSpinBoxes[0]->hasAcceptableInput() || !mSpinBoxes[1]->hasAcceptableInput());
+}
+
 void WbVector2Editor::applyIfNeeded() {
-  if (field() &&
-      ((field()->hasRestrictedValues() && mVector2 != WbVector2(mComboBox->currentText())) ||
-       (!field()->hasRestrictedValues() && (mVector2.x() != mSpinBoxes[0]->value() || mVector2.y() != mSpinBoxes[1]->value()))))
+  if (isModified())
     apply();
 }
 
@@ -96,8 +105,7 @@ void WbVector2Editor::apply() {
   if (field()->hasRestrictedValues())
     mVector2 = WbVector2(mComboBox->currentText());
   else
-    mVector2.setXy(WbPrecision::roundValue(mSpinBoxes[0]->value(), WbPrecision::GUI_MEDIUM),
-                   WbPrecision::roundValue(mSpinBoxes[1]->value(), WbPrecision::GUI_MEDIUM));
+    mVector2.setXy(mSpinBoxes[0]->value(), mSpinBoxes[1]->value());
   mVector2.clamp();
   if (singleValue()) {
     const WbSFVector2 *const sfVector2 = static_cast<WbSFVector2 *>(singleValue());

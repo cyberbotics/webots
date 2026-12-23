@@ -186,7 +186,7 @@ void WbMotor::setupJointFeedback() {
   dJointFeedback *fb = dJointGetFeedback(jID);
   if (fb)  // already set
     return;
-  fb = new dJointFeedback;
+  fb = new dJointFeedback();
   dJointSetFeedback(jID, fb);
 }
 
@@ -688,7 +688,7 @@ void WbMotor::enableMotorFeedback(int rate) {
     // or some energy measurement requirement, otherwise create own structure
     dJointFeedback *fb = dJointGetFeedback(jID);
     if (!fb) {
-      fb = new dJointFeedback;
+      fb = new dJointFeedback();
       dJointSetFeedback(jID, fb);
       mHasAllocatedJointFeedback = true;
     }
@@ -698,6 +698,7 @@ void WbMotor::enableMotorFeedback(int rate) {
       delete fb;
       dJointSetFeedback(jID, NULL);
       mHasAllocatedJointFeedback = false;
+      joint()->setupTouchSensorFeedback();  // a TouchSensor end point may have been using it
     }
   }
 
