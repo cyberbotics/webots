@@ -931,8 +931,8 @@ public class Motor extends Device {
 %tab "MATLAB"
 
 ```MATLAB
-tag = wb_brake_get_brake(tag)
-tag = wb_brake_get_position_sensor(tag)
+tag = wb_motor_get_brake(tag)
+tag = wb_motor_get_position_sensor(tag)
 ```
 
 %tab-end
