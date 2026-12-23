@@ -1,0 +1,65 @@
+#VRML_SIM R2027a utf8
+# template language: javascript
+# Records how empty SFNode values and missing properties reach a JavaScript template.
+# Each probe is a Pose whose translation.x holds a code for what the template read.
+# The template_null_sfnode controller measures these translations.
+
+PROTO TemplateNullSFNode [
+  field SFNode emptyNode   NULL           # NULL by default and in the world
+  field SFNode filledNode  NULL           # NULL by default, an Appearance with a Material and no texture in the world
+  field SFNode clearedNode Appearance {}  # an Appearance by default, NULL in the world
+]
+{
+  %<
+    // keep these codes in sync with the template_null_sfnode controller
+    const THROWN = 0;
+    const NULL_VALUE = 1;
+    const UNDEFINED_VALUE = 2;
+    const NODE_VALUE = 3;
+    const OTHER_VALUE = 4;
+
+    // strict comparisons, so that null and undefined are never mistaken for each other
+    function kind(value) {
+      if (value === null)
+        return NULL_VALUE;
+      if (value === undefined)
+        return UNDEFINED_VALUE;
+      if (typeof value === 'object' && typeof value.node_name === 'string' && typeof value.fields === 'object')
+        return NODE_VALUE;
+      return OTHER_VALUE;
+    }
+
+    // an exception in one probe must not stop the template from generating the other probes
+    function measure(read) {
+      try {
+        return kind(read());
+      } catch (error) {
+        return THROWN;
+      }
+    }
+
+    const probes = [
+      ['EMPTY_VALUE', measure(function() { return fields.emptyNode.value; })],
+      ['EMPTY_DEFAULT_VALUE', measure(function() { return fields.emptyNode.defaultValue; })],
+      ['FILLED_VALUE', measure(function() { return fields.filledNode.value; })],
+      ['FILLED_DEFAULT_VALUE', measure(function() { return fields.filledNode.defaultValue; })],
+      ['NESTED_EMPTY_VALUE', measure(function() { return fields.filledNode.value.fields.texture.value; })],
+      ['NESTED_EMPTY_DEFAULT_VALUE', measure(function() { return fields.filledNode.value.fields.texture.defaultValue; })],
+      ['NESTED_FILLED_VALUE', measure(function() { return fields.filledNode.value.fields.material.value; })],
+      ['CLEARED_VALUE', measure(function() { return fields.clearedNode.value; })],
+      ['CLEARED_DEFAULT_VALUE', measure(function() { return fields.clearedNode.defaultValue; })],
+      ['MISSING_FIELD', measure(function() { return fields.missingNode; })],
+      ['MISSING_FIELD_PROPERTY', measure(function() { return fields.emptyNode.valeu; })],
+      ['MISSING_NESTED_FIELD', measure(function() { return fields.filledNode.value.fields.missingNode; })]
+    ];
+  >%
+  Group {
+    children [
+      %< for (const [name, code] of probes) { >%
+        DEF %<= name >% Pose {
+          translation %<= code >% 0 0
+        }
+      %< } >%
+    ]
+  }
+}
