@@ -23,8 +23,8 @@ class Sensor(Device):
         if isinstance(name, str):
             self.sampling_period = int(wb.wb_robot_get_basic_time_step()) if sampling_period is None else sampling_period
 
-    def enable(self, p: int):
-        self._enable(self._tag, p)
+    def enable(self, samplingPeriod: int):
+        self._enable(self._tag, samplingPeriod)
 
     def getSamplingPeriod(self) -> int:
         return self.sampling_period

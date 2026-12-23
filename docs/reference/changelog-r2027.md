@@ -8,6 +8,7 @@ Released on XXX XXth, 2026.
     - Fixed Webots freezing when a controller, or a program connecting to its TCP port as an extern controller, sends an invalid message ([#7176](https://github.com/cyberbotics/webots/pull/7176)).
     - Fixed stationary and nearly stationary [Track](track.md) nodes overriding the contact friction direction ([#7167](https://github.com/cyberbotics/webots/pull/7167)).
     - Fixed Python `Supervisor.getFromDevice` to accept a `Device` and corrected the return types of several Supervisor and Field methods ([#7168](https://github.com/cyberbotics/webots/pull/7168)).
+    - Fixed the Python `enable` method for sensors, the keyboard, the joystick and the mouse to accept the documented `samplingPeriod` keyword argument ([#7232](https://github.com/cyberbotics/webots/pull/7232)).
     - Fixed a crash when loading worlds containing hidden kinematic parameters inside template PROTO nodes ([#7148](https://github.com/cyberbotics/webots/pull/7148)).
     - Fixed Webots getting stuck at startup on macOS when it receives no event from the system, for example when started minimized on a continuous integration machine ([#7152](https://github.com/cyberbotics/webots/pull/7152)).
     - Fixed objects partly or completely missing in the 3D view and in the images of the cameras, range-finders and lidars when Webots runs in a macOS virtual machine on Apple silicon, where OpenGL is only provided by a software renderer that fails to draw triangles extending beyond the viewport ([#7152](https://github.com/cyberbotics/webots/pull/7152)).

@@ -73,7 +73,7 @@ if not isinstance(camera, Camera):
 if camera is not robot.getDevice('late_camera'):
     finish('Robot.getDeviceByIndex and Robot.getDevice returned different objects for "late_camera".')
 
-sensor.enable(TIME_STEP)
+sensor.enable(samplingPeriod=TIME_STEP)
 robot.step(TIME_STEP)
 value = sensor.getValue()
 if not isinstance(value, float):
