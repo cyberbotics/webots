@@ -66,6 +66,31 @@ endif
  DYNAMIC_LINK_FLAGS += -mmacosx-version-min=$(MACOSX_MIN_SDK_VERSION)
 endif
 
+# A Webots installed by the CMake build, which is not officially supported, keeps its controller and ODE libraries and
+# header files out of WEBOTS_HOME, which is <prefix>/share/webots, and describes them in pkg-config files in
+# <prefix>/<libdir>/pkgconfig. Setting WEBOTS_USE_PKG_CONFIG to 1 takes all of them from the pkg-config files of the
+# installation of WEBOTS_HOME, or, when WEBOTS_HOME is not installed, as in the build folder of the CMake build, from
+# the pkg-config files found in PKG_CONFIG_PATH. Otherwise, the libraries and header files of WEBOTS_HOME are used.
+ifeq ($(WEBOTS_USE_PKG_CONFIG),1)
+ WEBOTS_PKG_CONFIG_DIRS := $(patsubst %/,%,$(dir $(wildcard $(addprefix $(subst \,/,$(WEBOTS_HOME))/../../, \
+                             lib/pkgconfig/webots-controller.pc lib64/pkgconfig/webots-controller.pc \
+                             lib/*/pkgconfig/webots-controller.pc))))
+ ifeq ($(WEBOTS_PKG_CONFIG_DIRS),)
+  WEBOTS_PKG_CONFIG := pkg-config
+ else ifeq ($(OSTYPE),windows)
+  WEBOTS_PKG_CONFIG := PKG_CONFIG_PATH="$(subst $(space),;,$(WEBOTS_PKG_CONFIG_DIRS))" pkg-config
+ else
+  WEBOTS_PKG_CONFIG := PKG_CONFIG_PATH="$(subst $(space),:,$(WEBOTS_PKG_CONFIG_DIRS))" pkg-config
+ endif
+ webots_pkg_config = $(or $(shell $(WEBOTS_PKG_CONFIG) $(1) 2>/dev/null),$(error pkg-config did not find $(lastword $(1)).pc))
+ WEBOTS_CONTROLLER_PACKAGE := webots-controller
+ ifdef USE_CXX
+  ifndef USE_C_API
+   WEBOTS_CONTROLLER_PACKAGE := webots-cpp-controller
+  endif
+ endif
+endif
+
 ifdef USE_CXX
  ifdef BUILD_STATIC_LIBRARY
   LINKER = ar
@@ -73,19 +98,24 @@ ifdef USE_CXX
   LINKER = $(CXX)
  endif
  ifndef EXCLUDE_CONTROLLERS
-  DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lController
-  ifdef USE_C_API
-   ifeq ($(OSTYPE),darwin)
-    INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/controller/c"
-   else
-    INCLUDE += -I"$(WEBOTS_HOME)/include/controller/c"
-   endif
+  ifeq ($(WEBOTS_USE_PKG_CONFIG),1)
+   INCLUDE += $(call webots_pkg_config,--cflags $(WEBOTS_CONTROLLER_PACKAGE))
+   DYNAMIC_LIBRARIES += $(call webots_pkg_config,--libs $(WEBOTS_CONTROLLER_PACKAGE))
   else
-   DYNAMIC_LIBRARIES += -lCppController
-   ifeq ($(OSTYPE),darwin)
-    INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/controller/cpp"
+   DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lController
+   ifdef USE_C_API
+    ifeq ($(OSTYPE),darwin)
+     INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/controller/c"
+    else
+     INCLUDE += -I"$(WEBOTS_HOME)/include/controller/c"
+    endif
    else
-    INCLUDE += -I"$(WEBOTS_HOME)/include/controller/cpp"
+    DYNAMIC_LIBRARIES += -lCppController
+    ifeq ($(OSTYPE),darwin)
+     INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/controller/cpp"
+    else
+     INCLUDE += -I"$(WEBOTS_HOME)/include/controller/cpp"
+    endif
    endif
   endif
   ifeq ($(OSTYPE),windows)
@@ -103,12 +133,17 @@ else
   LINKER = $(CC)
  endif
  ifndef EXCLUDE_CONTROLLERS
-  ifeq ($(OSTYPE),darwin)
-   INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/controller/c"
+  ifeq ($(WEBOTS_USE_PKG_CONFIG),1)
+   INCLUDE += $(call webots_pkg_config,--cflags $(WEBOTS_CONTROLLER_PACKAGE))
+   DYNAMIC_LIBRARIES += $(call webots_pkg_config,--libs $(WEBOTS_CONTROLLER_PACKAGE))
   else
-   INCLUDE += -I"$(WEBOTS_HOME)/include/controller/c"
+   ifeq ($(OSTYPE),darwin)
+    INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/controller/c"
+   else
+    INCLUDE += -I"$(WEBOTS_HOME)/include/controller/c"
+   endif
+   DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lController
   endif
-  DYNAMIC_LIBRARIES += -L"$(WEBOTS_CONTROLLER_LIB_PATH)" -lController
  endif
 endif
 
@@ -156,16 +191,29 @@ endif
 ###-----------------------------------------------------------------------------
 
 ifdef USE_ODE
- DYNAMIC_LIBRARIES += -L"$(WEBOTS_LIB_PATH)" -lode
+ ifeq ($(WEBOTS_USE_PKG_CONFIG),1)
+  DYNAMIC_LIBRARIES += $(call webots_pkg_config,--libs webots-ode)
+ else
+  DYNAMIC_LIBRARIES += -L"$(WEBOTS_LIB_PATH)" -lode
+ endif
  ifeq ($(GOAL),profile)
   DYNAMIC_LIBRARIES += -lstdc++
  endif
  ifeq ($(OSTYPE),darwin)
   DYNAMIC_LINK_FLAGS += -flat_namespace -undefined suppress
   DYNAMIC_LIBRARIES += "$(WEBOTS_HOME)/Contents/Resources/projects/plugins/physics/physics.a"
-  INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/ode" -I"$(WEBOTS_HOME)/Contents/include"
+  ifneq ($(WEBOTS_USE_PKG_CONFIG),1)
+   INCLUDE += -I"$(WEBOTS_HOME)/Contents/include/ode" -I"$(WEBOTS_HOME)/Contents/include"
+  endif
  else
-  DYNAMIC_LIBRARIES += "$(WEBOTS_HOME)/resources/projects/plugins/physics/physics.o"
-  INCLUDE += -I"$(WEBOTS_HOME)/include/ode" -I"$(WEBOTS_HOME)/include"
+  ifeq ($(WEBOTS_USE_PKG_CONFIG),1)
+   DYNAMIC_LIBRARIES += "$(call webots_pkg_config,--variable=physics_object webots-ode)"
+  else
+   DYNAMIC_LIBRARIES += "$(WEBOTS_HOME)/resources/projects/plugins/physics/physics.o"
+   INCLUDE += -I"$(WEBOTS_HOME)/include/ode" -I"$(WEBOTS_HOME)/include"
+  endif
+ endif
+ ifeq ($(WEBOTS_USE_PKG_CONFIG),1)
+  INCLUDE += $(call webots_pkg_config,--cflags webots-ode)
  endif
 endif
