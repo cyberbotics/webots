@@ -24,8 +24,8 @@ class VacuumGripper(Device):
     def disablePresence(self):
         wb.wb_vacuum_gripper_disable_presence(self._tag)
 
-    def enablePresence(self, sampling_period):
-        wb.wb_vacuum_gripper_enable_presence(self._tag, sampling_period)
+    def enablePresence(self, samplingPeriod):
+        wb.wb_vacuum_gripper_enable_presence(self._tag, samplingPeriod)
 
     def getPresence(self) -> bool:
         return self.presence

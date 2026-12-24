@@ -91,8 +91,8 @@ class Motor(Device):
     def getMultiplier(self) -> float:
         return self.multiplier
 
-    def enableForceFeedback(self, sampling_period: int):
-        wb.wb_motor_enable_force_feedback(self._tag, sampling_period)
+    def enableForceFeedback(self, samplingPeriod: int):
+        wb.wb_motor_enable_force_feedback(self._tag, samplingPeriod)
 
     def disableForceFeedback(self):
         wb.wb_motor_disable_force_feedback(self._tag)
@@ -103,8 +103,8 @@ class Motor(Device):
     def getForceFeedback(self) -> float:
         return self.force_feedback
 
-    def enableTorqueFeedback(self, sampling_period: int):
-        wb.wb_motor_enable_torque_feedback(self._tag, sampling_period)
+    def enableTorqueFeedback(self, samplingPeriod: int):
+        wb.wb_motor_enable_torque_feedback(self._tag, samplingPeriod)
 
     def disableTorqueFeedback(self):
         wb.wb_motor_disable_torque_feedback(self._tag)
