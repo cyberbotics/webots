@@ -38,6 +38,7 @@
 #include <wren/renderable.h>
 #include <wren/static_mesh.h>
 #include <wren/transform.h>
+#include <cmath>
 
 #define POINT_CLOUD_RAY_REPRESENTATION_THRESHOLD 2500
 
@@ -547,7 +548,7 @@ void WbLidar::displayPointCloud() {
         const float *vertex_y = &pointArray()[k * resolution + l].y;
         const float *vertex_z = &pointArray()[k * resolution + l].z;
 
-        if (isinf(*vertex_x) || isinf(*vertex_y) || isinf(*vertex_z))
+        if (std::isinf(*vertex_x) || std::isinf(*vertex_y) || std::isinf(*vertex_z))
           continue;
 
         wr_dynamic_mesh_add_vertex(mLidarPointsMesh, vertex_x);
