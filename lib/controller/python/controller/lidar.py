@@ -33,7 +33,7 @@ class Lidar(Sensor):
     wb.wb_lidar_get_range_image.restype = ctypes.POINTER(ctypes.c_float)
     wb.wb_lidar_get_layer_range_image.restype = ctypes.POINTER(ctypes.c_float)
 
-    def __init__(self, name: Union[str, int], sampling_period: int = None):
+    def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
         self._enable = wb.wb_lidar_enable
         self._get_sampling_period = wb.wb_lidar_get_sampling_period
         super().__init__(name, sampling_period)
@@ -65,7 +65,7 @@ class Lidar(Sensor):
     def getFrequency(self) -> float:
         return self.frequency
 
-    def setFrequency(self, frequency: float):
+    def setFrequency(self, frequency: float) -> None:
         self.frequency = frequency
 
     def getNumberOfPoints(self) -> int:
@@ -78,8 +78,16 @@ class Lidar(Sensor):
         return image[:self.horizontal_resolution * self.number_of_layers]
 
     def getRangeImageArray(self) -> Optional[List[List[float]]]:
-        array = [self.getLayerRangeImage(i) for i in range(self.number_of_layers)]
-        return None if any(layer is None for layer in array) else array
+        number_of_layers = self.number_of_layers
+        if number_of_layers <= 0:
+            return None
+        array: List[List[float]] = []
+        for i in range(number_of_layers):
+            layer = self.getLayerRangeImage(i)
+            if layer is None:
+                return None
+            array.append(layer)
+        return array
 
     def getLayerRangeImage(self, layer: int) -> Optional[List[float]]:
         image = wb.wb_lidar_get_layer_range_image(self._tag, layer)
@@ -128,17 +136,17 @@ class Lidar(Sensor):
         return wb.wb_lidar_get_frequency(self._tag)
 
     @frequency.setter
-    def frequency(self, frequency: float):
+    def frequency(self, frequency: float) -> None:
         wb.wb_lidar_set_frequency(self._tag, ctypes.c_double(frequency))
 
     @property
     def number_of_points(self) -> int:
         return wb.wb_lidar_get_number_of_points(self._tag)
 
-    def disablePointCloud(self):
+    def disablePointCloud(self) -> None:
         wb.wb_lidar_disable_point_cloud(self._tag)
 
-    def enablePointCloud(self):
+    def enablePointCloud(self) -> None:
         wb.wb_lidar_enable_point_cloud(self._tag)
 
     def isPointCloudEnabled(self) -> bool:
