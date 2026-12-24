@@ -211,7 +211,7 @@ namespace webots {
 from controller import Joystick
 
 class Joystick:
-    def getModel(self):
+    def getModel(self) -> Union[str, None]:
     # ...
 ```
 
