@@ -68,9 +68,17 @@ void WbDoubleEditor::resetFocus() {
   mSpinBox->clearFocus();
 }
 
+bool WbDoubleEditor::isModified() const {
+  return field() && ((field()->hasRestrictedValues() && mDouble != mComboBox->currentText().toDouble()) ||
+                     (!field()->hasRestrictedValues() && mDouble != mSpinBox->value()));
+}
+
+bool WbDoubleEditor::hasIncompleteInput() const {
+  return field() && !field()->hasRestrictedValues() && !mSpinBox->hasAcceptableInput();
+}
+
 void WbDoubleEditor::applyIfNeeded() {
-  if (field() && ((field()->hasRestrictedValues() && mDouble != mComboBox->currentText().toDouble()) ||
-                  (!field()->hasRestrictedValues() && mDouble != mSpinBox->value())))
+  if (isModified())
     apply();
 }
 
@@ -80,8 +88,7 @@ void WbDoubleEditor::takeKeyboardFocus() {
 }
 
 void WbDoubleEditor::apply() {
-  mDouble = field()->hasRestrictedValues() ? mComboBox->currentText().toDouble() :
-                                             WbPrecision::roundValue(mSpinBox->value(), WbPrecision::GUI_MEDIUM);
+  mDouble = field()->hasRestrictedValues() ? mComboBox->currentText().toDouble() : mSpinBox->value();
   if (singleValue()) {
     const WbSFDouble *const sfDouble = static_cast<WbSFDouble *>(singleValue());
     if (sfDouble->value() == mDouble)

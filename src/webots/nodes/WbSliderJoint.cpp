@@ -212,6 +212,9 @@ void WbSliderJoint::applyToOdeSpringAndDampingConstants(dBodyID body, dBodyID pa
 
   // Initial position
   dJointSetLMotorPosition(mSpringAndDamperMotor, 0, 0.0);
+
+  // the spring and damper joint may have just been created
+  setupTouchSensorFeedback();
 }
 
 void WbSliderJoint::updateParameters() {

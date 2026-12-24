@@ -75,6 +75,7 @@ private:
   void init();
   void computeValue();
   bool forceBehavior() const;
+  bool computeForce(WbVector3 &force) const;
   void setODEDynamicFlag(const WbBaseNode *_node);
   void addConfigure(WbDataStream &);
 

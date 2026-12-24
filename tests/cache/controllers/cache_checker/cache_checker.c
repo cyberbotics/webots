@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include <webots/camera.h>
 #include <webots/distance_sensor.h>
 #include <webots/robot.h>
@@ -37,6 +38,17 @@ void test_distance(int test_number, const double expected_distance) {
                               "In test %d: wrong mesh %d is applied (distance is %f instead of %f)", test_number, i, distance,
                               expected_distance);
   }
+}
+
+// replace the file name in the URL of the field, so that the new asset is downloaded from the same location
+void set_url_file_name(WbFieldRef field, const char *file_name) {
+  char url[512];
+  const char *current_url = wb_supervisor_field_get_mf_string(field, 0);
+  const char *last_slash = strrchr(current_url, '/');
+  ts_assert_boolean_equal(last_slash != NULL, "Invalid URL: '%s'", current_url);
+  const int length = snprintf(url, sizeof(url), "%.*s%s", (int)(last_slash - current_url + 1), current_url, file_name);
+  ts_assert_boolean_equal(length < (int)sizeof(url), "Too long URL: '%s'", current_url);
+  wb_supervisor_field_set_mf_string(field, 0, url);
 }
 
 int main(int argc, char **argv) {
@@ -92,11 +104,11 @@ int main(int argc, char **argv) {
   wb_robot_step(TIME_STEP);
 
   for (int i = 0; i < NB_TEXTURES; ++i)
-    wb_supervisor_field_set_mf_string(texture_fields[i], 0, "https://cyberbotics.com/test_suite_assets/blue_texture.jpg");
+    set_url_file_name(texture_fields[i], "blue_texture.jpg");
 
   wb_robot_step(TIME_STEP);
 
-  const int expected_blue_color[3] = {27, 43, 221};
+  const int expected_blue_color[3] = {27, 35, 221};
   test_camera_color(1, expected_blue_color);
 
   // test meshes
@@ -105,11 +117,11 @@ int main(int argc, char **argv) {
   wb_robot_step(TIME_STEP);
 
   for (int i = 0; i < NB_MESHES; ++i)
-    wb_supervisor_field_set_mf_string(mesh_fields[i], 0, "https://cyberbotics.com/test_suite_assets/cube_0.2m.obj");
+    set_url_file_name(mesh_fields[i], "cube_0.1m.obj");
 
   wb_robot_step(TIME_STEP);
 
-  test_distance(3, 50.0);
+  test_distance(3, 100.0);
 
   wb_robot_step(TIME_STEP);
 

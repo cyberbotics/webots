@@ -81,6 +81,7 @@ namespace wren {
 
   private:
     static bool readFile(const std::string &path, std::string &contents);
+    static void addUserClipPlanes(std::string &vertexShaderCode);
 
     ShaderProgram();
     ~ShaderProgram() override;

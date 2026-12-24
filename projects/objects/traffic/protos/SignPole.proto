@@ -27,7 +27,7 @@ PROTO SignPole [
 
     let radius = fields.radius.value;
     if (radius <= 0.0) {
-      length = fields.radius.defaultValue;
+      radius = fields.radius.defaultValue;
       console.error('\'radius\' should be strictly positive. Value reset to ' + radius + '.');
     }
   >%
@@ -48,8 +48,8 @@ PROTO SignPole [
               roughness 0.6
             }
             geometry DEF POLE_GEOMETRY Cylinder {
-              height IS height
-              radius IS radius
+              height %<= height >%
+              radius %<= radius >%
             }
           }
         ]

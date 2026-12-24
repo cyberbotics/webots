@@ -24,8 +24,8 @@ class Joystick():
         if sampling_period != 0:
             self.sampling_period = int(wb.wb_robot_get_basic_time_step()) if sampling_period is None else sampling_period
 
-    def enable(self, p: int):
-        wb.wb_joystick_enable(p)
+    def enable(self, samplingPeriod: int):
+        wb.wb_joystick_enable(samplingPeriod)
 
     def disable(self):
         wb.wb_joystick_disable()

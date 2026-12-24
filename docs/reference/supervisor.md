@@ -61,15 +61,16 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from typing import Optional
+from controller import Device, Node, Robot, Supervisor
 
-class Supervisor (Robot):
-    def getRoot(self):
-    def getSelf(self):
-    def getFromDef(self, name):
-    def getFromId(self, id):
-    def getFromDevice(self, device):
-    def getSelected(self):
+class Supervisor(Robot):
+    def getRoot(self) -> Node:
+    def getSelf(self) -> Node:
+    def getFromDef(self, d: str) -> Optional[Node]:
+    def getFromId(self, id: int) -> Optional[Node]:
+    def getFromDevice(self, device: Device) -> Optional[Node]:
+    def getSelected(self) -> Optional[Node]:
     # ...
 ```
 
@@ -122,6 +123,8 @@ In this case, after triggering the PROTO regeneration, the nodes and fields shou
 
 It is possible to use dots (.) as scoping operator in the DEF parameter.
 Dots can be used when looking for a specific node path in the node hierarchy.
+Each name after the first one can match a descendant at any level below the preceding node, so intermediate nodes do not need to be included in the path.
+If several descendants match, direct children are searched first, then all descendants in depth-first order.
 For example:
 
 ```c
@@ -129,6 +132,7 @@ WbNodeRef node = wb_supervisor_node_get_from_def("ROBOT.JOINT.SOLID");
 ```
 
 This means that we are searching for a node named "SOLID" inside a node named "JOINT", inside a node named "ROBOT".
+A path such as "ROBOT.SOLID" can also find "SOLID" when it is nested below intermediate nodes inside "ROBOT".
 
 The `wb_supervisor_node_get_from_id` function retrieves a handle to a node, but from its unique identifier (the `id` parameter).
 The function returns NULL if the given identifier doesn't match with any node of the current world.
@@ -196,15 +200,16 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Node
+from typing import Optional
+from controller import Node, Proto
 
 class Node:
-    def getId(self):
-    def getDef(self):
-    def getParentNode(self):
-    def isProto(self):
-    def getProto(self):
-    def getFromProtoDef(self, name):
+    def getId(self) -> int:
+    def getDef(self) -> str:
+    def getParentNode(self) -> Optional[Node]:
+    def isProto(self) -> bool:
+    def getProto(self) -> Optional[Proto]:
+    def getFromProtoDef(self, DEF: str) -> Optional[Node]:
     # ...
 ```
 
@@ -443,9 +448,9 @@ class Node:
     IMMERSION_PROPERTIES, JOINT_PARAMETERS, LENS, LENS_FLARE, PHYSICS, RECOGNITION,
     SLIDER_JOINT, SLOT, SOLID, SOLID_REFERENCE, TRACK, TRACK_WHEEL, WORLD_INFO, ZOOM
 
-    def getType(self):
-    def getTypeName(self):
-    def getBaseTypeName(self):
+    def getType(self) -> int:
+    def getTypeName(self) -> str:
+    def getBaseTypeName(self) -> str:
     # ...
 ```
 
@@ -586,7 +591,7 @@ namespace webots {
 from controller import Node
 
 class Node:
-    def remove(self):
+    def remove(self) -> None:
     # ...
 ```
 
@@ -659,7 +664,7 @@ namespace webots {
 from controller import Node
 
 class Node:
-    def exportString(self):
+    def exportString(self) -> str:
     # ...
 ```
 
@@ -745,15 +750,16 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Node
+from typing import Optional
+from controller import Field, Node
 
 class Node:
-    def getField(self, fieldName):
-    def getFieldByIndex(self, index):
-    def getNumberOfFields(self):
-    def getBaseNodeField(self, fieldName):
-    def getBaseNodeFieldByIndex(self, index):
-    def getNumberOfBaseNodeFields(self):
+    def getField(self, fieldName: str) -> Optional[Field]:
+    def getFieldByIndex(self, index: int) -> Optional[Field]:
+    def getNumberOfFields(self) -> int:
+    def getBaseNodeField(self, fieldName: str) -> Optional[Field]:
+    def getBaseNodeFieldByIndex(self, index: int) -> Optional[Field]:
+    def getNumberOfBaseNodeFields(self) -> int:
     # ...
 ```
 
@@ -861,14 +867,15 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import List, Optional
 from controller import Node
 
 class Node:
-    def getPosition(self):
-    def getOrientation(self):
-    def getPose(self, fromNode=None):
-    def enablePoseTracking(self, samplingPeriod, fromNode=None):
-    def disablePoseTracking(self, fromNode=None):
+    def getPosition(self) -> List[float]:
+    def getOrientation(self) -> List[float]:
+    def getPose(self, fromNode: Optional[Node] = None) -> List[float]:
+    def enablePoseTracking(self, samplingPeriod: int, fromNode: Optional[Node] = None) -> None:
+    def disablePoseTracking(self, fromNode: Optional[Node] = None) -> None:
     # ...
 ```
 
@@ -1003,10 +1010,11 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import List
 from controller import Node
 
 class Node:
-    def getCenterOfMass(self):
+    def getCenterOfMass(self) -> List[float]:
     # ...
 ```
 
@@ -1089,12 +1097,13 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Node
+from typing import List
+from controller import ContactPoint, Node
 
 class Node:
-    def getContactPoints(includeDescendants=False):
-    def enableContactPointsTracking(samplingPeriod, includeDescendants=False):
-    def disableContactPointsTracking():
+    def getContactPoints(self, includeDescendants: bool = False) -> List[ContactPoint]:
+    def enableContactPointsTracking(self, samplingPeriod: int, includeDescendants: bool = False) -> None:
+    def disableContactPointsTracking(self) -> None:
     # ...
 ```
 
@@ -1185,7 +1194,7 @@ namespace webots {
 from controller import Node
 
 class Node:
-    def getStaticBalance(self):
+    def getStaticBalance(self) -> bool:
     # ...
 ```
 
@@ -1261,11 +1270,12 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import List
 from controller import Node
 
 class Node:
-    def getVelocity(self):
-    def setVelocity(self, velocity):
+    def getVelocity(self) -> List[float]:
+    def setVelocity(self, velocity: List[float]) -> None:
     # ...
 ```
 
@@ -1355,9 +1365,9 @@ namespace webots {
 from controller import Node
 
 class Node:
-    def saveState(self, stateName):
-    def loadState(self, stateName):
-    def resetPhysics(self):
+    def saveState(self, stateName: str) -> None:
+    def loadState(self, stateName: str) -> None:
+    def resetPhysics(self) -> None:
     # ...
 ```
 
@@ -1447,7 +1457,7 @@ namespace webots {
 from controller import Node
 
 class Node:
-    def setJointPosition(self, position, index=1):
+    def setJointPosition(self, position: float, index: int = 1) -> None:
     # ...
 ```
 
@@ -1534,7 +1544,7 @@ namespace webots {
 from controller import Node
 
 class Node:
-    def restartController(self):
+    def restartController(self) -> None:
     # ...
 ```
 
@@ -1609,7 +1619,7 @@ namespace webots {
 from controller import Node
 
 class Node:
-    def moveViewpoint(self):
+    def moveViewpoint(self) -> None:
     # ...
 ```
 
@@ -1682,7 +1692,7 @@ namespace webots {
 from controller import Node
 
 class Node:
-    def setVisibility(self, from, visible):
+    def setVisibility(self, fromNode: Node, visible: bool) -> None:
     # ...
 ```
 
@@ -1767,12 +1777,13 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import List
 from controller import Node
 
 class Node:
-    def addForce(self, force, relative)
-    def addForceWithOffset(self, force, offset, relative)
-    def addTorque(self, torque, relative)
+    def addForce(self, force: List[float], relative: bool) -> None:
+    def addForceWithOffset(self, force: List[float], offset: List[float], relative: bool) -> None:
+    def addTorque(self, torque: List[float], relative: bool) -> None:
     # ...
 ```
 
@@ -1848,10 +1859,11 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from controller import Robot, Supervisor
 
-class Supervisor (Robot):
-    def setLabel(self, id, label, x, y, size, color, transparency=0, font='Arial'):
+class Supervisor(Robot):
+    def setLabel(self, id: int, label: str, x: float, y: float, size: float, color: int,
+                 transparency: float = 0, font: str = 'Arial') -> None:
     # ...
 ```
 
@@ -1973,10 +1985,10 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from controller import Robot, Supervisor
 
-class Supervisor (Robot):
-    def simulationQuit(self, status):
+class Supervisor(Robot):
+    def simulationQuit(self, status: int) -> None:
     # ...
 ```
 
@@ -2118,13 +2130,13 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from controller import Robot, Supervisor
 
-class Supervisor (Robot):
+class Supervisor(Robot):
     SIMULATION_MODE_PAUSE, SIMULATION_MODE_REAL_TIME, SIMULATION_MODE_FAST
 
-    def simulationGetMode(self):
-    def simulationSetMode(self, mode):
+    def simulationGetMode(self) -> int:
+    def simulationSetMode(self, mode: int) -> None:
     # ...
 ```
 
@@ -2218,10 +2230,10 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from controller import Robot, Supervisor
 
-class Supervisor (Robot):
-    def simulationReset(self):
+class Supervisor(Robot):
+    def simulationReset(self) -> None:
     # ...
 ```
 
@@ -2470,10 +2482,10 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from controller import Robot, Supervisor
 
-class Supervisor (Robot):
-    def simulationResetPhysics(self):
+class Supervisor(Robot):
+    def simulationResetPhysics(self) -> None:
     # ...
 ```
 
@@ -2553,12 +2565,13 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from typing import Optional
+from controller import Robot, Supervisor
 
-class Supervisor (Robot):
-    def worldLoad(self, file):
-    def worldSave(self, file=None):
-    def worldReload(self):
+class Supervisor(Robot):
+    def worldLoad(self, filename: str) -> None:
+    def worldSave(self, filename: Optional[str] = None) -> bool:
+    def worldReload(self) -> None:
     # ...
 ```
 
@@ -2650,10 +2663,10 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from controller import Robot, Supervisor
 
-class Supervisor (Robot):
-    def exportImage(self, file, quality):
+class Supervisor(Robot):
+    def exportImage(self, filename: str, quality: int) -> None:
     # ...
 ```
 
@@ -2736,13 +2749,14 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from controller import Robot, Supervisor
 
-class Supervisor (Robot):
-    def movieStartRecording(self, file, width, height, codec, quality, acceleration, caption):
-    def movieStopRecording(self):
-    def movieIsReady(self):
-    def movieFailed(self):
+class Supervisor(Robot):
+    def movieStartRecording(self, filename: str, width: int, height: int, codec: int, quality: int,
+                            acceleration: int, caption: bool) -> None:
+    def movieStopRecording(self) -> None:
+    def movieIsReady(self) -> bool:
+    def movieFailed(self) -> bool:
     # ...
 ```
 
@@ -2842,11 +2856,11 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from controller import Robot, Supervisor
 
-class Supervisor (Robot):
-    def animationStartRecording(self, file):
-    def animationStopRecording(self):
+class Supervisor(Robot):
+    def animationStartRecording(self, filename: str) -> bool:
+    def animationStopRecording(self) -> bool:
     # ...
 ```
 
@@ -2955,6 +2969,7 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import Optional
 from controller import Field
 
 class Field:
@@ -2962,13 +2977,13 @@ class Field:
     SF_NODE, MF, MF_BOOL, MF_INT32, MF_FLOAT, MF_VEC2F, MF_VEC3F, MF_ROTATION, MF_COLOR,
     MF_STRING, MF_NODE
 
-    def getName(self):
-    def getType(self):
-    def getTypeName(self):
-    def getCount(self):
-    def getActualField(self):
-    def enableSFTracking(self, samplingPeriod):
-    def disableSFTracking(self):
+    def getName(self) -> str:
+    def getType(self) -> int:
+    def getTypeName(self) -> str:
+    def getCount(self) -> int:
+    def getActualField(self) -> Optional[Field]:
+    def enableSFTracking(self, samplingPeriod: int) -> None:
+    def disableSFTracking(self) -> None:
     # ...
 ```
 
@@ -3138,27 +3153,28 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Field
+from typing import List, Optional
+from controller import Field, Node
 
 class Field:
-    def getSFBool(self):
-    def getSFInt32(self):
-    def getSFFloat(self):
-    def getSFVec2f(self):
-    def getSFVec3f(self):
-    def getSFRotation(self):
-    def getSFColor(self):
-    def getSFString(self):
-    def getSFNode(self):
-    def getMFBool(self, index):
-    def getMFInt32(self, index):
-    def getMFFloat(self, index):
-    def getMFVec2f(self, index):
-    def getMFVec3f(self, index):
-    def getMFRotation(self, index):
-    def getMFColor(self, index):
-    def getMFString(self, index):
-    def getMFNode(self, index):
+    def getSFBool(self) -> bool:
+    def getSFInt32(self) -> int:
+    def getSFFloat(self) -> float:
+    def getSFVec2f(self) -> List[float]:
+    def getSFVec3f(self) -> List[float]:
+    def getSFRotation(self) -> List[float]:
+    def getSFColor(self) -> List[float]:
+    def getSFString(self) -> str:
+    def getSFNode(self) -> Optional[Node]:
+    def getMFBool(self, index: int) -> bool:
+    def getMFInt32(self, index: int) -> int:
+    def getMFFloat(self, index: int) -> float:
+    def getMFVec2f(self, index: int) -> List[float]:
+    def getMFVec3f(self, index: int) -> List[float]:
+    def getMFRotation(self, index: int) -> List[float]:
+    def getMFColor(self, index: int) -> List[float]:
+    def getMFString(self, index: int) -> str:
+    def getMFNode(self, index: int) -> Optional[Node]:
     # ...
 ```
 
@@ -3319,25 +3335,26 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import List
 from controller import Field
 
 class Field:
-    def setSFBool(self, value):
-    def setSFInt32(self, value):
-    def setSFFloat(self, value):
-    def setSFVec2f(self, values):
-    def setSFVec3f(self, values):
-    def setSFRotation(self, values):
-    def setSFColor(self, values):
-    def setSFString(self, value):
-    def setMFBool(self, index, value):
-    def setMFInt32(self, index, value):
-    def setMFFloat(self, index, value):
-    def setMFVec2f(self, index, values):
-    def setMFVec3f(self, index, values):
-    def setMFRotation(self, index, values):
-    def setMFColor(self, index, values):
-    def setMFString(self, index, value):
+    def setSFBool(self, value: bool) -> None:
+    def setSFInt32(self, value: int) -> None:
+    def setSFFloat(self, value: float) -> None:
+    def setSFVec2f(self, value: List[float]) -> None:
+    def setSFVec3f(self, value: List[float]) -> None:
+    def setSFRotation(self, value: List[float]) -> None:
+    def setSFColor(self, value: List[float]) -> None:
+    def setSFString(self, value: str) -> None:
+    def setMFBool(self, index: int, value: bool) -> None:
+    def setMFInt32(self, index: int, value: int) -> None:
+    def setMFFloat(self, index: int, value: float) -> None:
+    def setMFVec2f(self, index: int, value: List[float]) -> None:
+    def setMFVec3f(self, index: int, value: List[float]) -> None:
+    def setMFRotation(self, index: int, value: List[float]) -> None:
+    def setMFColor(self, index: int, value: List[float]) -> None:
+    def setMFString(self, index: int, value: str) -> None:
     # ...
 ```
 
@@ -3505,19 +3522,20 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import List
 from controller import Field
 
 class Field:
-    def insertMFBool(self, index, value):
-    def insertMFInt32(self, index, value):
-    def insertMFFloat(self, index, value):
-    def insertMFVec2f(self, index, values):
-    def insertMFVec3f(self, index, values):
-    def insertMFRotation(self, index, values):
-    def insertMFColor(self, index, values):
-    def insertMFString(self, index, value):
-    def removeMF(self, index):
-    def removeSF(self):
+    def insertMFBool(self, index: int, value: bool) -> None:
+    def insertMFInt32(self, index: int, value: int) -> None:
+    def insertMFFloat(self, index: int, value: float) -> None:
+    def insertMFVec2f(self, index: int, value: List[float]) -> None:
+    def insertMFVec3f(self, index: int, value: List[float]) -> None:
+    def insertMFRotation(self, index: int, value: List[float]) -> None:
+    def insertMFColor(self, index: int, value: List[float]) -> None:
+    def insertMFString(self, index: int, value: str) -> None:
+    def removeMF(self, index: int) -> None:
+    def removeSF(self) -> None:
     # ...
 ```
 
@@ -3624,8 +3642,8 @@ namespace webots {
 from controller import Field
 
 class Field:
-    def importMFNodeFromString(self, position, nodeString):
-    def importSFNodeFromString(self, nodeString):
+    def importMFNodeFromString(self, position: int, nodeString: str) -> None:
+    def importSFNodeFromString(self, nodeString: str) -> None:
     # ...
 ```
 
@@ -3767,12 +3785,13 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import Optional
 from controller import Proto
 
 class Proto:
-    def getTypeName(self):
-    def isDerived(self):
-    def getParent(self):
+    def getTypeName(self) -> str:
+    def isDerived(self) -> bool:
+    def getParent(self) -> Optional[Proto]:
     # ...
 ```
 
@@ -3856,12 +3875,13 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Proto
+from typing import Optional
+from controller import Field, Proto
 
 class Proto:
-    def getField(self, fieldName):
-    def getFieldByIndex(self, index):
-    def getNumberOfFields(self):
+    def getField(self, name: str) -> Optional[Field]:
+    def getFieldByIndex(self, index: int) -> Optional[Field]:
+    def getNumberOfFields(self) -> int:
     # ...
 ```
 
@@ -3947,12 +3967,13 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Supervisor
+from typing import List
+from controller import Robot, Supervisor
 
-class Supervisor (Robot):
-    def virtualRealityHeadsetIsUsed(self):
-    def virtualRealityHeadsetGetPosition(self):
-    def virtualRealityHeadsetGetOrientation(self):
+class Supervisor(Robot):
+    def virtualRealityHeadsetIsUsed(self) -> bool:
+    def virtualRealityHeadsetGetPosition(self) -> List[float]:
+    def virtualRealityHeadsetGetOrientation(self) -> List[float]:
     # ...
 ```
 
@@ -4039,14 +4060,16 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import Tuple
 from controller import ContactPoint
 
-ContactPoint:
-    def __init__(self):
-        self.point -> list[float]
-        self.node_id -> int
-    def getPoint(self):
-    def getNodeId(self):
+class ContactPoint:
+    point: Tuple[float, float, float]
+    node_id: int
+
+    def __init__(self, point: Tuple[float, float, float, int]) -> None:
+    def getPoint(self) -> Tuple[float, float, float]:
+    def getNodeId(self) -> int:
 ```
 
 %tab-end

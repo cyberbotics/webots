@@ -96,12 +96,12 @@ namespace webots {
 from controller import GPS
 
 class GPS (Device):
-    def enable(self, samplingPeriod):
-    def disable(self):
-    def getSamplingPeriod(self):
-    def getValues(self):
-    def getSpeed(self):
-    def getSpeedVector(self):
+    def enable(self, samplingPeriod: int) -> None:
+    def disable(self) -> None:
+    def getSamplingPeriod(self) -> int:
+    def getValues(self) -> list[float]:
+    def getSpeed(self) -> float:
+    def getSpeedVector(self) -> list[float]:
     # ...
 ```
 
@@ -217,7 +217,7 @@ from controller import GPS
 class GPS (Device):
     LOCAL, WGS84
 
-    def getCoordinateSystem(self):
+    def getCoordinateSystem(self) -> int:
     # ...
 ```
 
@@ -295,7 +295,7 @@ from controller import GPS
 
 class GPS (Device):
     @staticmethod
-    def convertToDegreesMinutesSeconds(decimalDegree):
+    def convertToDegreesMinutesSeconds(decimalDegrees: float) -> str:
     # ...
 ```
 

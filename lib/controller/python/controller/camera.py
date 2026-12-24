@@ -118,7 +118,7 @@ class Camera(Sensor):
 
     @staticmethod
     def imageGetGray(image: bytes, width: int, x: int, y: int) -> int:
-        return (image[4 * (y * width + x) + 2] + image[4 * (y * width + x) + 1] + image[4 * (y * width + x)]) / 3
+        return (image[4 * (y * width + x) + 2] + image[4 * (y * width + x) + 1] + image[4 * (y * width + x)]) // 3
 
     def getMaxFocalDistance(self) -> float:
         return self.max_focal_distance
@@ -235,8 +235,8 @@ class Camera(Sensor):
     def recognitionDisable(self):
         wb.wb_camera_recognition_disable(self._tag)
 
-    def recognitionEnable(self, sampling_period: int):
-        wb.wb_camera_recognition_enable(self._tag, sampling_period)
+    def recognitionEnable(self, samplingPeriod: int):
+        wb.wb_camera_recognition_enable(self._tag, samplingPeriod)
 
     def disableRecognitionSegmentation(self):
         wb.wb_camera_recognition_disable_segmentation(self._tag)
