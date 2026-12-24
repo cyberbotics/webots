@@ -36,6 +36,9 @@ class Joystick():
     def isConnected(self) -> bool:
         return self.is_connected
 
+    def getModel(self) -> Union[str, None]:
+        return self.model
+
     def getNumberOfAxes(self) -> int:
         return self.number_of_axes
 
@@ -81,8 +84,9 @@ class Joystick():
         return wb.wb_joystick_is_connected() != 0
 
     @property
-    def model(self) -> str:
-        return wb.wb_joystick_get_model().decode()
+    def model(self) -> Union[str, None]:
+        model = wb.wb_joystick_get_model()
+        return None if model is None else model.decode()
 
     @property
     def number_of_axes(self) -> int:

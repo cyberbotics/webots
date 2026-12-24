@@ -35,7 +35,7 @@ class Speaker(Device):
         return wb.wb_speaker_set_engine(self._tag, str.encode(engine)) != 0
 
     def setLanguage(self, language: str) -> bool:
-        return wb.wb_speaker_set_engine(self._tag, str.encode(language)) != 0
+        return wb.wb_speaker_set_language(self._tag, str.encode(language)) != 0
 
     def getLanguage(self) -> str:
         return wb.wb_speaker_get_language(self._tag).decode()
