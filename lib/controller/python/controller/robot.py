@@ -370,7 +370,8 @@ class Robot:
         return wb.wb_robot_get_urdf(str.encode(prefix)).decode()
 
     def wwiSendText(self, text: str):
-        wb.wb_robot_wwi_send(str.encode(text), len(text) + 1)
+        data = str.encode(text)
+        wb.wb_robot_wwi_send(data, len(data) + 1)
 
     def wwiReceiveText(self) -> typing.Union[str, None]:
         text = wb.wb_robot_wwi_receive_text()

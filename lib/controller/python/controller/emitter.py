@@ -41,7 +41,8 @@ class Emitter(Device):
                 length = len(message)
             wb.wb_emitter_send(self._tag, message, length)
         elif isinstance(message, str):
-            wb.wb_emitter_send(self._tag, str.encode(message), len(message))
+            data = str.encode(message)
+            wb.wb_emitter_send(self._tag, data, len(data))
         elif isinstance(message, list) or isinstance(message, tuple):
             length = len(message)
             if length == 0:
