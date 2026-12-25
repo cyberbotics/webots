@@ -89,8 +89,11 @@ namespace webots {
 from controller import LidarPoint
 
 class LidarPoint:
-    @property
-    x, y, z, layer_id, time
+    x: float
+    y: float
+    z: float
+    layer_id: int
+    time: float
 ```
 
 %tab-end
@@ -243,9 +246,9 @@ namespace webots {
 from controller import Lidar
 
 class Lidar (Device):
-    def enable(self, samplingPeriod):
-    def disable(self):
-    def getSamplingPeriod(self):
+    def enable(self, samplingPeriod: int) -> None:
+    def disable(self) -> None:
+    def getSamplingPeriod(self) -> int:
     # ...
 ```
 
@@ -335,9 +338,9 @@ namespace webots {
 from controller import Lidar
 
 class Lidar (Device):
-    def enablePointCloud(self):
-    def disablePointCloud(self):
-    def isPointCloudEnabled(self):
+    def enablePointCloud(self) -> None:
+    def disablePointCloud(self) -> None:
+    def isPointCloudEnabled(self) -> bool:
     # ...
 ```
 
@@ -420,11 +423,13 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import List, Optional
 from controller import Lidar
 
 class Lidar (Device):
-    def getRangeImage(self):
-    def getLayerRangeImage(self, layer):
+    def getRangeImage(self) -> Optional[List[float]]:
+    def getRangeImageArray(self) -> Optional[List[List[float]]]:
+    def getLayerRangeImage(self, layer: int) -> Optional[List[float]]:
     # ...
 ```
 
@@ -480,8 +485,8 @@ The `wb_lidar_get_layer_range_image` function is a convenient way of getting dir
 
 > **Note** [Python]: The Lidar class has two methods for getting the lidar image.
 The `getRangeImage` function returns a one-dimensional list of floats, while the `getRangeImageArray` function returns a two-dimensional list of floats.
-Their content are identical but their handling is of course different.
 `getRangeImage`, `getRangeImageArray` and `getLayerRangeImage` return `None` if no range image is available, for example before the first step.
+After the lidar is disabled, `getRangeImageArray` and `getLayerRangeImage` return `None`, while `getRangeImage` may still return the last image.
 
 ---
 
@@ -523,12 +528,13 @@ namespace webots {
 %tab "Python"
 
 ```python
-from controller import Lidar
+from typing import List, Optional, Union
+from controller import Lidar, LidarPoint
 
 class Lidar (Device):
-    def getPointCloud(self, data_type='list'):
-    def getLayerPointCloud(self, layer, data_type='list'):
-    def getNumberOfPoints(self):
+    def getPointCloud(self, data_type: str = 'list') -> Optional[Union[List[LidarPoint], bytes]]:
+    def getLayerPointCloud(self, layer: int, data_type: str = 'list') -> Optional[Union[List[LidarPoint], bytes]]:
+    def getNumberOfPoints(self) -> int:
     # ...
 ```
 
@@ -637,8 +643,8 @@ namespace webots {
 from controller import Lidar
 
 class Lidar (Device):
-    def getFrequency(self):
-    def setFrequency(self, frequency):
+    def getFrequency(self) -> float:
+    def setFrequency(self, frequency: float) -> None:
     # ...
 ```
 
@@ -718,8 +724,8 @@ namespace webots {
 from controller import Lidar
 
 class Lidar (Device):
-    def getHorizontalResolution(self):
-    def getNumberOfLayers(self):
+    def getHorizontalResolution(self) -> int:
+    def getNumberOfLayers(self) -> int:
     # ...
 ```
 
@@ -798,8 +804,8 @@ namespace webots {
 from controller import Lidar
 
 class Lidar (Device):
-    def getMinFrequency(self):
-    def getMaxFrequency(self):
+    def getMinFrequency(self) -> float:
+    def getMaxFrequency(self) -> float:
     # ...
 ```
 
@@ -876,8 +882,8 @@ namespace webots {
 from controller import Lidar
 
 class Lidar (Device):
-    def getFov(self):
-    def getVerticalFov(self):
+    def getFov(self) -> float:
+    def getVerticalFov(self) -> float:
     # ...
 ```
 
@@ -956,8 +962,8 @@ namespace webots {
 from controller import Lidar
 
 class Lidar (Device):
-    def getMinRange(self):
-    def getMaxRange(self):
+    def getMinRange(self) -> float:
+    def getMaxRange(self) -> float:
     # ...
 ```
 

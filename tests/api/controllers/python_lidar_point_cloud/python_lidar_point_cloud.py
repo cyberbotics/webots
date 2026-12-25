@@ -43,7 +43,9 @@ def finish(message):
 
 
 def point_values(point):
-    return (point.x, point.y, point.z, point.layer, point.time)
+    if point.layer_id != point.layer:
+        raise AssertionError('LidarPoint.layer_id (%d) should match LidarPoint.layer (%d).' % (point.layer_id, point.layer))
+    return (point.x, point.y, point.z, point.layer_id, point.time)
 
 
 def same_points(actual, expected):
@@ -94,6 +96,15 @@ def test_point_cloud():
     if not any(all(math.isfinite(v) for v in point[:3]) and any(v != 0 for v in point[:3]) for point in values):
         finish('The test scene should produce a sampled, finite point.')
 
+    point = points[0]
+    original_layer = point.layer
+    point.layer_id = original_layer + 1
+    if point.layer != original_layer + 1:
+        finish('Writing layer_id should update layer.')
+    point.layer = original_layer
+    if point.layer_id != original_layer:
+        finish('Writing layer should update layer_id.')
+
     for layer in range(layers):
         start = layer * width
         end = start + width
@@ -121,6 +132,10 @@ def test_point_cloud():
             finish('A disabled layer point cloud should return None.')
     lidar.enablePointCloud()
     lidar.disable()
+    if lidar.getLayerRangeImage(0) is not None:
+        finish('A disabled lidar should have no layer range image.')
+    if lidar.getRangeImageArray() is not None:
+        finish('A disabled lidar should have no range image array.')
     for data_type in ('list', 'buffer'):
         if lidar.getPointCloud(data_type) is not None:
             finish('A disabled lidar should have no point cloud.')

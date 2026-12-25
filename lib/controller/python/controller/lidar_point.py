@@ -16,10 +16,18 @@ import struct
 
 
 class LidarPoint:
-    def __init__(self, data: bytes, offset):
+    def __init__(self, data: bytes, offset: int) -> None:
         t = struct.unpack_from('fffif', data, offset * 20)
-        self.x = t[0]
-        self.y = t[1]
-        self.z = t[2]
-        self.layer = t[3]
-        self.time = t[4]
+        self.x: float = t[0]
+        self.y: float = t[1]
+        self.z: float = t[2]
+        self.layer: int = t[3]
+        self.time: float = t[4]
+
+    @property
+    def layer_id(self) -> int:
+        return self.layer
+
+    @layer_id.setter
+    def layer_id(self, value: int) -> None:
+        self.layer = value

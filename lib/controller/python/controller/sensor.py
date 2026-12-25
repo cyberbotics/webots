@@ -14,22 +14,25 @@
 
 from .wb import wb
 from .device import Device
-from typing import Union
+from typing import Callable, Union
 
 
 class Sensor(Device):
-    def __init__(self, name: Union[str, int], sampling_period: int = None):
+    _enable: Callable[[int, int], None]
+    _get_sampling_period: Callable[[int], int]
+
+    def __init__(self, name: Union[str, int], sampling_period: Union[int, None] = None):
         super().__init__(name)
         if isinstance(name, str):
             self.sampling_period = int(wb.wb_robot_get_basic_time_step()) if sampling_period is None else sampling_period
 
-    def enable(self, samplingPeriod: int):
+    def enable(self, samplingPeriod: int) -> None:
         self._enable(self._tag, samplingPeriod)
 
     def getSamplingPeriod(self) -> int:
         return self.sampling_period
 
-    def disable(self):
+    def disable(self) -> None:
         self._enable(self._tag, 0)
 
     @property
