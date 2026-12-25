@@ -25,7 +25,7 @@ class Proto:
     wb.wb_supervisor_proto_get_field_by_index.restype = ctypes.c_void_p
 
     def __init__(self, ref: ctypes.c_void_p):
-        self._ref = ref
+        self._ref = ctypes.c_void_p(ref)
 
     def getTypeName(self) -> str:
         return self.type_name
