@@ -158,7 +158,7 @@ PROTO Car [
     // front wheels, the slot should be a proto with the 'tireRadius' fields
     let frontTireRadius = -1;
     let node = fields.wheelFrontRight.value;
-    if (node !== undefined) {
+    if (node) {
       if (node.fields.tireRadius && node.fields.tireRadius.value)
         frontTireRadius = node.fields.tireRadius.value;
       else
@@ -167,7 +167,7 @@ PROTO Car [
     // rear wheels, the slot should be a proto with the 'tireRadius' fields
     let rearTireRadius = -1;
     node = fields.wheelRearRight.value;
-    if (node !== undefined) {
+    if (node) {
       if (node.fields.tireRadius && node.fields.tireRadius.value)
         rearTireRadius = node.fields.tireRadius.value;
       else
