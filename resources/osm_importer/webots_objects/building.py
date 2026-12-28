@@ -83,6 +83,21 @@ class Building(WebotsObject):
         self.roofShape = ""
 
     @staticmethod
+    def is_valid_color(osmid, tags, key):
+        """Return True if this tag is defined and is either a hexadecimal color or a CSS color name."""
+        if key not in tags:
+            return False
+        try:
+            if tags[key].startswith("#"):
+                int(tags[key][1:], 16)
+            else:
+                name_to_rgb(tags[key], spec='css3')
+        except ValueError:
+            print('Warning: Invalid "%s" tag for "%s" OSMID.: %a' % (key, osmid, tags[key]))
+            return False
+        return True
+
+    @staticmethod
     def add_to_list(osmid, tags, ref):
         """Add a new building to the list of buildings."""
         if 'building' in tags or 'building:part' in tags:
@@ -96,7 +111,7 @@ class Building(WebotsObject):
                 building.roofMaterial = tags['roof:material']
             elif 'material' in tags:
                 building.material = tags['material']
-            if 'building:colour' in tags:
+            if Building.is_valid_color(osmid, tags, 'building:colour'):
                 if tags['building:colour'].startswith("#"):
                     building.color = int(tags['building:colour'][1:], 16)
                     building.red = float((building.color & 0xFF0000) >> 16) / 255.0
@@ -111,7 +126,7 @@ class Building(WebotsObject):
                         building.blue = float(blue) / 255.0
                     else:
                         building.color = ""
-            if 'roof:colour' in tags:
+            if Building.is_valid_color(osmid, tags, 'roof:colour'):
                 if tags['roof:colour'].startswith("#"):
                     building.roofColor = int(tags['roof:colour'][1:], 16)
                     building.roofRed = float((building.roofColor & 0xFF0000) >> 16) / 255.0

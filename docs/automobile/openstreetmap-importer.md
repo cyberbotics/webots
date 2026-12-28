@@ -161,7 +161,7 @@ The [building](https://wiki.openstreetmap.org/wiki/Key:building) or [building:pa
 
 The [highway](https://wiki.openstreetmap.org/wiki/Key:highway) keyword will result in a road. The following associated keywords are taken into account:
   - `maxspeed`.
-  - `addr:country`: if the `maxspeed` keyword is not defined, the `addr:country` keyword is used to determine the speed limit of the road according to [this conversion table](https://wiki.openstreetmap.org/wiki/Speed_limits#Country_code.2Fcategory_conversion_table).
+  - `addr:country`: if the `maxspeed` keyword is not defined or does not give a speed (e.g. `none` or `signals`), the `addr:country` keyword is used to determine the speed limit of the road according to [this conversion table](https://wiki.openstreetmap.org/wiki/Speed_limits#Country_code.2Fcategory_conversion_table).
   - `oneway`: the value should be `yes`.
   - `name`.
   - `lanes`.

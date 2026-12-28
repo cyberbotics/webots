@@ -19,6 +19,8 @@ from osm_objects import OSMCoord
 from osm_objects import OSMMultipolygon
 from osm_objects import OSMNode
 
+from utils.misc_utils import extract_float_from_string
+
 from webots_objects.area import Area
 from webots_objects.barrier import Barrier
 from webots_objects.building import Building
@@ -84,11 +86,13 @@ class Parser(object):
         if 'natural' in tags:
             tree = Tree()
             if 'height' in tags:
-                tree.height = float(tags['height'])
+                tree.height = extract_float_from_string(tags['height'], None)
             if 'leaf_type' in tags:
                 tree.leafType = tags['leaf_type']
             if 'diameter_crown' in tags:
-                tree.radius = tags['diameter_crown'] / 2.0
+                diameter = extract_float_from_string(tags['diameter_crown'], None)
+                if diameter is not None:
+                    tree.radius = diameter / 2.0
             tree.coord = OSMCoord.coordDictionnary[osmId]
             Tree.list.append(tree)
 
@@ -102,7 +106,7 @@ class Parser(object):
         self.wayRefList[osmId] = refs  # we need to store them because the can then be usefull when parsin 'relations'
 
         # dont take into acount underground structure
-        if min(float(layer) for layer in tags.get('layer', '0').split(';')) < 0:
+        if min(extract_float_from_string(layer) for layer in tags.get('layer', '0').split(';')) < 0:
             return
 
         if 'building' in tags or 'building:part' in tags:

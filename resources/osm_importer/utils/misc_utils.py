@@ -161,8 +161,8 @@ def get_intersection(x1, y1, x2, y2, x3, y3, x4, y4):
     return (x, y)
 
 
-def extract_float_from_string(str):
-    """Extract a float from a given string.
+def extract_float_from_string(str, default=0.0):
+    """Extract a float from a given string, or return the default value if there is no number in it.
 
     Algorithm from: http://stackoverflow.com/questions/4703390/how-to-extract-a-floating-number-from-a-string-in-python
     Examples:
@@ -182,7 +182,7 @@ def extract_float_from_string(str):
     """, re.VERBOSE)
     floats = rx.findall(str)
     if not floats:
-        return 0.0
+        return default
     return float(floats[0])
 
 
