@@ -23,6 +23,8 @@ from osm_objects import OSMNode
 from shapely.geometry import LineString
 from shapely.geometry import Point
 
+from utils.misc_utils import extract_float_from_string
+
 from utils.shapely_utils import convert_polygon_to_vector2d_list
 from utils.shapely_utils import cut_line_string
 from utils.shapely_utils import cut_piece_line_string
@@ -106,15 +108,20 @@ class Road(WebotsObject):
         if 'name' in self.tags:
             self.streetName = self.tags['name']
 
-        if 'lanes' in self.tags:
-            self.lanes = int(self.tags['lanes'])
-            self.forwardLanes = self.lanes - self.backwardLanes
-            assert self.lanes > 0
-        elif Settings.has_option(settingsSection, 'laneNumber'):
+        if Settings.has_option(settingsSection, 'laneNumber'):
             self.lanes = Settings.getint(settingsSection, 'laneNumber')
 
+        try:
+            if 'lanes' in self.tags:
+                lanes = int(self.tags['lanes'])
+                assert lanes > 0
+                self.lanes = lanes
+                self.forwardLanes = self.lanes - self.backwardLanes
+        except (ValueError, AssertionError):
+            print('Warning: Invalid "lanes" tag for "%s" OSMID.: %a' % (self.osmid, self.tags['lanes']))
+
         if 'layer' in self.tags:
-            self.layer = float(self.tags['layer'])
+            self.layer = extract_float_from_string(self.tags['layer'])
 
         try:
             if 'lanes:forward' in self.tags:

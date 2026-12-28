@@ -52,7 +52,8 @@ class SpeedLimit:
                             return value[1] / 3.6
 
             # Case 2: The OSM 'maxspeed' is defined as a specific speed, possibly containing the 'mph' suffix.
-            m = re.match(r'(\d*)\s*(.*)?', speed)
+            # Note: other values such as 'none' (no speed limit), 'signals' or 'variable' are handled by case 3.
+            m = re.match(r'(\d+)\s*(.*)?', speed)
             if m is not None:
                 speedLimit = int(m.group(1)) / 3.6
                 if m.group(2).lower() == 'mph':
@@ -60,7 +61,7 @@ class SpeedLimit:
                 if speedLimit > 0.0:
                     return speedLimit
 
-        # Case 3: 'maxspeed' is not specified, then the default speed should be computed.
+        # Case 3: 'maxspeed' is not specified or does not give a speed, then the default speed should be computed.
         # A rule per country should be implemented.
         if self.country is not None and self.country == 'CH':
             # Switzerland.
@@ -139,6 +140,7 @@ class SpeedLimit:
     milesFactor = 1.60934
     # ref: http://wiki.openstreetmap.org/wiki/Speed_limits#Country_code.2Fcategory_conversion_table
     speedTags = {
+        'walk': 7,  # walking speed, same value as 'DE:living_street'.
         'AT:urban': 50,
         'AT:rural': 100,
         'AT:trunk': 100,

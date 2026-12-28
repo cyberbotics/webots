@@ -94,7 +94,7 @@ maxlon = None
 with codecs.open(options.inFile, 'r', 'utf-8') as f:
     lines = f.read().splitlines()
     for line in lines:
-        if 'bounds' in line:
+        if '<bounds' in line:
             temp = float(re.findall(r'[-+]?\d*\.\d+|\d+', line[line.find('minlat'):])[0])
             if minlat is None or minlat > temp:
                 minlat = temp
