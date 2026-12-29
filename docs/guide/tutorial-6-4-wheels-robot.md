@@ -345,7 +345,7 @@ int main(int argc, char **argv) {
   wb_robot_init();
   const int time_step = (int) wb_robot_get_basic_time_step();
   int i;
-  bool avoid_obstacle_counter = 0;
+  int avoid_obstacle_counter = 0;
   WbDeviceTag ds[2];
   char ds_names[2][10] = {"ds_left", "ds_right"};
   for (i = 0; i < 2; i++) {
