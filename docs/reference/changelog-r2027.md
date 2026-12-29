@@ -32,6 +32,7 @@ Released on XXX XXth, 2026.
     - Fixed `GPS.convertToDegreesMinutesSeconds` in Python controllers returning zero minutes and incorrect seconds for fractional degrees ([#7231](https://github.com/cyberbotics/webots/pull/7231)).
     - Fixed the Python methods `Camera.recognitionEnable`, `Motor.enableForceFeedback`, `Motor.enableTorqueFeedback`, `Connector.enablePresence` and `VacuumGripper.enablePresence` to accept the documented `samplingPeriod` keyword instead of `sampling_period` ([#7238](https://github.com/cyberbotics/webots/pull/7238)).
     - Fixed stale mouse and touch event listeners in the web animation slider when closing or replacing an animation ([#7241](https://github.com/cyberbotics/webots/pull/7241)).
+    - Fixed [Cylinder](cylinder.md) solids losing buoyancy and drag when crossing a shallow [Fluid](fluid.md) bounded by a [Box](box.md) ([#7257](https://github.com/cyberbotics/webots/pull/7257)).
 
 ## Webots R2027a
 Released on December 3rd, 2026.
