@@ -582,12 +582,12 @@ from controller import Display
 class Display (Device):
     RGB, RGBA, ARGB, BGRA, ABGR
 
-    def imageNew(self, data, format, width=None, height=None):
-    def imageLoad(self, filename):
-    def imageCopy(self, x, y, width, height):
-    def imagePaste(self, ir, x, y, blend=False):
-    def imageSave(self, ir, filename):
-    def imageDelete(self, ir):
+    def imageNew(self, data: bytes, format: int, width: int, height: int) -> int:
+    def imageLoad(self, filename: str) -> int:
+    def imageCopy(self, x: int, y: int, width: int, height: int) -> int:
+    def imagePaste(self, image, x: int, y: int, blend: bool):
+    def imageSave(self, image, filename: str):
+    def imageDelete(self, image):
     # ...
 ```
 
