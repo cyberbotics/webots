@@ -14,6 +14,8 @@
 
 from .wb import wb
 from .device import Device
+from abc import abstractmethod
+import ctypes
 from typing import Optional, Union
 
 
@@ -41,3 +43,11 @@ class Sensor(Device):
         if p is None:
             p = 0
         self._enable(self._tag, p)
+
+    @abstractmethod
+    def _enable(self, tag: ctypes.c_char_p, sampling_period: int):
+        ...
+
+    @abstractmethod
+    def _get_sampling_period(self, tag: ctypes.c_char_p) -> int:
+        ...
