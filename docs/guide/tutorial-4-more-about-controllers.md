@@ -489,7 +489,7 @@ In the main loop, just after the comment `// process behavior`, detect if a coll
 > ```
 Finally, use the information about the obstacle to actuate the wheels as follows:
 > ```java
-> int MAX_SPEED = 6.28;
+> double MAX_SPEED = 6.28;
 > ...
 > // initialize motor speeds at 50% of MAX_SPEED.
 > double leftSpeed  = 0.5 * MAX_SPEED;
