@@ -35,6 +35,7 @@ dImmersionGeom::g1 and dImmersionGeom::g2.
 #include <ode/fluid_dynamics/odemath_fluid_dynamics.h>
 #include "immersion_revolution_data.h"
 #include "../collision_kernel.h"
+#include "../collision_libccd.h"
 #include "../collision_std.h"
 #include "../collision_trimesh_internal.h"
 #include "immersion_kernel.h"
@@ -160,9 +161,8 @@ int dImmerseCylinderBox (dxGeom *o1, dxGeom *o2, int flags, dImmersionGeom *imme
   dIASSERT ((flags & NUMI_MASK) >= 1);
   dUASSERT (o1->body && o2->fluid, "The first argument of dImmerseCylinderBox has no body or the second has no fluid");
 
-  dContactGeom c[1];
-  const int collision = dCollideCylinderBox(o1, o2, 1, c, sizeof(dContact));
-  if (collision == 0)
+  // The cylinder's contact line can lie below a shallow box even while the two volumes overlap.
+  if (!dCollideBoxCylinderCCD(o2, o1, 1 | CONTACTS_UNIMPORTANT, nullptr, 0))
     return 0;
 
   const dxCylinder *const cylinder = (dxCylinder *) o1;
