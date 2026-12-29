@@ -44,7 +44,9 @@ class Supervisor(Robot):
     @typing.overload
     def getFromDevice(self, *, tag: typing.Optional[int]): ...
 
-    def getFromDevice(self, device: typing.Optional[Device] = None, *, tag: typing.Optional[int] = None) -> typing.Optional[Node]:
+    def getFromDevice(
+        self, device: typing.Optional[Device] = None, *, tag: typing.Optional[int] = None
+    ) -> typing.Optional[Node]:
         # Older controllers pass an integer tag, either positionally or by name.
         if device is None:
             if tag is None:

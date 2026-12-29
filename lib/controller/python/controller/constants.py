@@ -16,12 +16,14 @@ from typing import overload
 import ctypes
 from .wb import wb
 
+
 @overload
 def constant(name: str) -> int: ...
 @overload
 def constant(name: str, type: type[int]) -> int: ...
 @overload
 def constant(name: str, type: type[str]) -> str: ...
+
 
 def constant(name: str, type: type[int | str] = int):
     if type == int:

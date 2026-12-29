@@ -32,6 +32,7 @@ class ContactPoint:
     def getNodeId(self):
         return self.node_id
 
+
 class Node:
     wb.wb_supervisor_node_get_root.restype = ctypes.c_void_p
     wb.wb_supervisor_node_get_selected.restype = ctypes.c_void_p
@@ -247,7 +248,6 @@ class Node:
     def number_of_base_node_fields(self) -> int:
         return wb.wb_supervisor_node_get_number_of_base_node_fields(self._ref)
 
-
     NO_NODE = constant('NODE_NO_NODE')
     APPEARANCE = constant('NODE_APPEARANCE')
     BACKGROUND = constant('NODE_BACKGROUND')
@@ -334,6 +334,7 @@ class Node:
     ZOOM = constant('NODE_ZOOM')
     MICROPHONE = constant('NODE_MICROPHONE')
     RADIO = constant('NODE_RADIO')
+
 
 wb.wb_supervisor_field_get_mf_node.restype = ctypes.c_void_p
 wb.wb_supervisor_field_get_sf_node.restype = ctypes.c_void_p
