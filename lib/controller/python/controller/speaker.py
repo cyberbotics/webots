@@ -50,7 +50,7 @@ class Speaker(Device):
         wb.wb_speaker_speak(self._tag, str.encode(text), ctypes.c_double(volume))
 
     @staticmethod
-    def playSound(left: Speaker, right: Speaker, sound: str, volume: float, pitch: float, balance: float, loop: bool):
+    def playSound(left: 'Speaker', right: 'Speaker', sound: str, volume: float, pitch: float, balance: float, loop: bool):
         wb.wb_speaker_play_sound(left._tag, right._tag, str.encode(sound),
                                  ctypes.c_double(volume), ctypes.c_double(pitch), ctypes.c_double(balance),
                                  1 if loop else 0)

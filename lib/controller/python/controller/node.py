@@ -207,7 +207,7 @@ class Node:
     def moveViewpoint(self):
         wb.wb_supervisor_node_move_viewpoint(self._ref)
 
-    def setVisibility(self, fromNode: Node, visible: bool):
+    def setVisibility(self, fromNode: 'Node', visible: bool):
         wb.wb_supervisor_node_set_visibility(self._ref, fromNode._ref, 1 if visible else 0)
 
     def addForce(self, force: typing.List[float], relative: bool):
