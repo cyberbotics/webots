@@ -109,18 +109,36 @@ ifeq ($(OSTYPE),windows)
  QT_INCLUDE_DIR = $(WEBOTS_HOME)/include/qt
  MOC = /ucrt64/share/qt6/bin/moc
  MOC_PLATFORM_FLAGS = -D_WIN32
- DYNAMIC_LIBRARIES += -L"$(WEBOTS_HOME)/msys64/ucrt64/bin" -lQt6Core -lQt6Gui -lQt6Widgets
- INCLUDE += -isystem "$(QT_INCLUDE_DIR)/QtCore" -isystem "$(QT_INCLUDE_DIR)/QtGui" -isystem "$(QT_INCLUDE_DIR)/QtWidgets"
+ QT_LIBRARIES ?= -lQt6Core -lQt6Gui -lQt6Widgets
+ DYNAMIC_LIBRARIES += -L"$(WEBOTS_HOME)/msys64/ucrt64/bin" $(QT_LIBRARIES)
+ INCLUDE += -isystem "$(QT_INCLUDE_DIR)" -isystem "$(QT_INCLUDE_DIR)/QtCore" -isystem "$(QT_INCLUDE_DIR)/QtGui" -isystem "$(QT_INCLUDE_DIR)/QtWidgets"
  OBJECTS += $(addprefix $(BUILD_GOAL_DIR)/,$(notdir $(MOC_SOURCES:.cpp=.o)))
 endif
 
 ifeq ($(OSTYPE),linux)
- QT_INCLUDE_DIR = $(WEBOTS_HOME)/include/qt
- QT_LIB_DIR = $(WEBOTS_HOME)/lib/webots
- MOC = "$(WEBOTS_HOME)/bin/qt/moc"
+ QT_INCLUDE_DIR ?= $(WEBOTS_HOME)/include/qt
+ QT_LIB_DIR ?= $(WEBOTS_HOME)/lib/webots
+ ifneq ($(wildcard $(WEBOTS_HOME)/bin/qt/moc),)
+  MOC ?= "$(WEBOTS_HOME)/bin/qt/moc"
+ else
+  MOC ?= $(shell if command -v moc-qt6 >/dev/null 2>&1; then command -v moc-qt6; elif [ -x /usr/lib/qt6/moc ]; then echo /usr/lib/qt6/moc; elif [ -x /usr/lib/qt6/libexec/moc ]; then echo /usr/lib/qt6/libexec/moc; elif command -v moc >/dev/null 2>&1; then command -v moc; else echo "$(WEBOTS_HOME)/bin/qt/moc"; fi)
+ endif
+ ifeq ($(wildcard $(QT_INCLUDE_DIR)/QtCore),)
+  QT_CFLAGS ?= $(shell pkg-config --cflags Qt6Core Qt6Gui Qt6Widgets 2>/dev/null)
+  QT_LIBRARIES ?= $(shell pkg-config --libs Qt6Core Qt6Gui Qt6Widgets 2>/dev/null)
+ endif
  MOC_PLATFORM_FLAGS = -D__linux__
- DYNAMIC_LIBRARIES += -L"$(QT_LIB_DIR)" -lQt6Core -lQt6Gui -lQt6Widgets
- INCLUDE += -isystem "$(QT_INCLUDE_DIR)/QtCore" -isystem "$(QT_INCLUDE_DIR)/QtGui" -isystem "$(QT_INCLUDE_DIR)/QtWidgets"
+ ifeq ($(strip $(QT_CFLAGS)),)
+  INCLUDE += -isystem "$(QT_INCLUDE_DIR)" -isystem "$(QT_INCLUDE_DIR)/QtCore" -isystem "$(QT_INCLUDE_DIR)/QtGui" -isystem "$(QT_INCLUDE_DIR)/QtWidgets"
+ else
+  INCLUDE += $(QT_CFLAGS)
+ endif
+ ifeq ($(strip $(QT_LIBRARIES)),)
+  QT_LIBRARIES = -lQt6Core -lQt6Gui -lQt6Widgets
+  DYNAMIC_LIBRARIES += -L"$(QT_LIB_DIR)" $(QT_LIBRARIES)
+ else
+  DYNAMIC_LIBRARIES += $(QT_LIBRARIES)
+ endif
  OBJECTS += $(addprefix $(BUILD_GOAL_DIR)/,$(notdir $(MOC_SOURCES:.cpp=.o)))
 endif
 
@@ -142,7 +160,7 @@ vpath %.hpp $(MOC_DIRECTORIES)
 
 .PRECIOUS: $(MOC_SOURCES)
 
-$(BUILD_DIR)/%.moc.cpp: %.hpp
+$(BUILD_DIR)/%.moc.cpp: %.hpp | $(BUILD_DIR)
 	@echo "# moc-generating" $(notdir $<)
 	$(SILENT)$(MOC) $(MOC_PLATFORM_FLAGS) $(INCLUDE:-isystem:-I) $< -o $@
 
