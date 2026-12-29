@@ -18,6 +18,9 @@ from .constants import constant
 import sys
 import typing
 
+if typing.TYPE_CHECKING:
+    from .node import Node
+
 
 class Field:
     SF_BOOL = constant('SF_BOOL')
@@ -290,3 +293,7 @@ class Field:
             wb.wb_supervisor_field_set_sf_color(self._ref, (ctypes.c_double * 3)(*value))
         else:
             print("Error: new field value has wrong type or length.", file=sys.stderr)
+
+    # Defined in node.py
+    def getSFNode(self) -> typing.Optional[Node]: ...
+    def getMFNode(self, index: int) -> typing.Optional[Node]: ...
