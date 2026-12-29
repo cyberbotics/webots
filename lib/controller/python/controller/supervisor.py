@@ -38,7 +38,12 @@ class Supervisor(Robot):
         node = Node(id=id)
         return node if node._ref else None
 
-    def getFromDevice(self, device: Device = None, *, tag: int = None) -> typing.Optional[Node]:
+    @typing.overload
+    def getFromDevice(self, device: Device) -> typing.Optional[Node]: ...
+    @typing.overload
+    def getFromDevice(self, *, tag: typing.Optional[int]): ...
+
+    def getFromDevice(self, device: typing.Optional[Device] = None, *, tag: typing.Optional[int] = None) -> typing.Optional[Node]:
         # Older controllers pass an integer tag, either positionally or by name.
         if device is None:
             if tag is None:
@@ -48,7 +53,7 @@ class Supervisor(Robot):
         elif isinstance(device, int):
             tag = device
         else:
-            tag = device._tag
+            tag = device._tag  # type: ignore
             if not tag:
                 return None
         node = Node(tag=tag)
