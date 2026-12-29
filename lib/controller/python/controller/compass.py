@@ -22,7 +22,7 @@ class Compass(Sensor):
     wb.wb_compass_get_values.restype = ctypes.POINTER(ctypes.c_double)
     wb.wb_compass_get_lookup_table.restype = ctypes.POINTER(ctypes.c_double)
 
-    def __init__(self, name: typing.Union[str, int], sampling_period: int = None):
+    def __init__(self, name: typing.Union[str, int], sampling_period: typing.Optional[int] = None):
         self._enable = wb.wb_compass_enable
         self._get_sampling_period = wb.wb_compass_get_sampling_period
         super().__init__(name, sampling_period)

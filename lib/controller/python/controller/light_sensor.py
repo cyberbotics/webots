@@ -15,14 +15,14 @@
 import ctypes
 from .wb import wb
 from .sensor import Sensor
-from typing import Union, List
+from typing import Union, List, Optional
 
 
 class LightSensor(Sensor):
     wb.wb_light_sensor_get_value.restype = ctypes.c_double
     wb.wb_light_sensor_get_lookup_table.restype = ctypes.POINTER(ctypes.c_double)
 
-    def __init__(self, name: Union[str, int], sampling_period: int = None):
+    def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
         self._enable = wb.wb_light_sensor_enable
         self._get_sampling_period = wb.wb_light_sensor_get_sampling_period
         super().__init__(name, sampling_period)

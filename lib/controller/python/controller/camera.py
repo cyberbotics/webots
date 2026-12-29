@@ -15,7 +15,7 @@
 import ctypes
 from .sensor import Sensor
 from .wb import wb
-from typing import List, Union
+from typing import List, Optional, Union
 
 
 class CameraRecognitionObject(ctypes.Structure):
@@ -72,7 +72,7 @@ class Camera(Sensor):
     wb.wb_camera_get_min_focal_distance.restype = ctypes.c_double
     wb.wb_camera_get_near.restype = ctypes.c_double
 
-    def __init__(self, name: Union[str, int], sampling_period: int = None):
+    def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
         self._enable = wb.wb_camera_enable
         self._get_sampling_period = wb.wb_camera_get_sampling_period
         super().__init__(name, sampling_period)

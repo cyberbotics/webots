@@ -16,7 +16,7 @@ import ctypes
 from .sensor import Sensor
 from .radar_target import RadarTarget
 from .wb import wb
-from typing import List, Union
+from typing import List, Optional, Union
 
 
 class Radar(Sensor):
@@ -26,7 +26,7 @@ class Radar(Sensor):
     wb.wb_radar_get_vertical_fov.restype = ctypes.c_double
     wb.wb_radar_get_targets.restype = ctypes.POINTER(ctypes.c_double)
 
-    def __init__(self, name: Union[str, int], sampling_period: int = None):
+    def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
         self._enable = wb.wb_radar_enable
         self._get_sampling_period = wb.wb_radar_get_sampling_period
         super().__init__(name, sampling_period)

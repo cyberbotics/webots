@@ -26,7 +26,7 @@ class TouchSensor(Sensor):
     wb.wb_touch_sensor_get_values.restype = ctypes.POINTER(ctypes.c_double)
     wb.wb_touch_sensor_get_lookup_table.restype = ctypes.POINTER(ctypes.c_double)
 
-    def __init__(self, name: typing.Union[str, int], sampling_period: int = None):
+    def __init__(self, name: typing.Union[str, int], sampling_period: typing.Optional[int] = None):
         self._enable = wb.wb_touch_sensor_enable
         self._get_sampling_period = wb.wb_touch_sensor_get_sampling_period
         super().__init__(name, sampling_period)
