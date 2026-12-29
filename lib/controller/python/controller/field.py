@@ -63,11 +63,12 @@ class Field:
     wb.wb_supervisor_virtual_reality_headset_get_orientation.restype = ctypes.POINTER(ctypes.c_double)
 
     def __init__(self, ref: ctypes.c_void_p):
-        self._ref = ctypes.c_void_p(ref)
-        if self._ref:
-            self.type = wb.wb_supervisor_field_get_type(self._ref)
-        else:
-            self.type = None
+        self._ref = ref
+        if not self._ref:
+            # This should never occur. A null ref should be handled by returning None
+            raise ValueError('Attempted to instantiate a WB_NO_FIELD')
+
+        self.type = wb.wb_supervisor_field_get_type(self._ref)
 
     def getName(self) -> str:
         return self.name
