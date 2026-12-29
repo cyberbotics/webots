@@ -86,7 +86,7 @@ class Supervisor(Robot):
     def worldLoad(self, filename: str):
         wb.wb_supervisor_world_load(str.encode(filename))
 
-    def worldSave(self, filename: str = None) -> bool:
+    def worldSave(self, filename: typing.Optional[str] = None) -> bool:
         return wb.wb_supervisor_world_save(str.encode(filename) if filename else None) != 0
 
     def worldReload(self):
