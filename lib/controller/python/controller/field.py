@@ -63,11 +63,12 @@ class Field:
     wb.wb_supervisor_virtual_reality_headset_get_orientation.restype = ctypes.POINTER(ctypes.c_double)
 
     def __init__(self, ref: ctypes.c_void_p):
-        self._ref = ctypes.c_void_p(ref)
-        if self._ref:
-            self.type = wb.wb_supervisor_field_get_type(self._ref)
-        else:
-            self.type = None
+        self._ref = ref
+        if not self._ref:
+            # This should never occur. A null ref should be handled by returning None
+            raise ValueError('Attempted to instantiate a WB_NO_FIELD')
+
+        self.type = wb.wb_supervisor_field_get_type(self._ref)
 
     def getName(self) -> str:
         return self.name
@@ -92,28 +93,28 @@ class Field:
         wb.wb_supervisor_field_disable_sf_tracking(self._ref)
 
     def getSFBool(self) -> bool:
-        return self.value
+        return wb.wb_supervisor_field_get_sf_bool(self._ref) != 0
 
     def getSFInt32(self) -> int:
-        return self.value
+        return wb.wb_supervisor_field_get_sf_int32(self._ref)
 
     def getSFFloat(self) -> float:
-        return self.value
+        return wb.wb_supervisor_field_get_sf_float(self._ref)
 
     def getSFVec2f(self) -> typing.List[float]:
-        return self.value
+        return wb.wb_supervisor_field_get_sf_vec2f(self._ref)[:2]
 
     def getSFVec3f(self) -> typing.List[float]:
-        return self.value
+        return wb.wb_supervisor_field_get_sf_vec3f(self._ref)[:3]
 
     def getSFRotation(self) -> typing.List[float]:
-        return self.value
+        return wb.wb_supervisor_field_get_sf_rotation(self._ref)[:4]
 
     def getSFColor(self) -> typing.List[float]:
-        return self.value
+        return wb.wb_supervisor_field_get_sf_color(self._ref)[:3]
 
     def getSFString(self) -> str:
-        return self.value
+        return wb.wb_supervisor_field_get_sf_string(self._ref).decode()
 
     def getMFBool(self, index: int) -> bool:
         return wb.wb_supervisor_field_get_mf_bool(self._ref, index) != 0
@@ -140,35 +141,35 @@ class Field:
         return wb.wb_supervisor_field_get_mf_color(self._ref, index)[:3]
 
     def setSFBool(self, value: bool):
-        self.value = value
+        wb.wb_supervisor_field_set_sf_bool(self._ref, 1 if value else 0)
 
     def setSFInt32(self, value: int):
-        self.value = value
+        wb.wb_supervisor_field_set_sf_int32(self._ref, value)
 
     def setSFFloat(self, value: float):
-        self.value = value
+        wb.wb_supervisor_field_set_sf_float(self._ref, ctypes.c_double(value))
 
     def setSFVec2f(self, value: typing.List[float]):
         if len(value) == 2:
-            self.value = value
+            wb.wb_supervisor_field_set_sf_vec2f(self._ref, (ctypes.c_double * 2)(*value))
         else:
             print("Error: setSFVec2f(): length of 'value' argument should be 2.", file=sys.stderr)
 
     def setSFVec3f(self, value: typing.List[float]):
         if len(value) == 3:
-            self.value = value
+            wb.wb_supervisor_field_set_sf_vec3f(self._ref, (ctypes.c_double * 3)(*value))
         else:
             print("Error: setSFVec3f(): length of 'value' argument should be 3.", file=sys.stderr)
 
     def setSFRotation(self, value: typing.List[float]):
         if len(value) == 4:
-            self.value = value
+            wb.wb_supervisor_field_set_sf_rotation(self._ref, (ctypes.c_double * 4)(*value))
         else:
             print("Error: setSFRotation(): length of 'value' argument should be 4.", file=sys.stderr)
 
     def setSFColor(self, value: typing.List[float]):
         if len(value) == 3:
-            self.value = value
+            wb.wb_supervisor_field_set_sf_color(self._ref, (ctypes.c_double * 3)(*value))
         else:
             print("Error: setSFColor(): length of 'value' argument should be 3.", file=sys.stderr)
 
@@ -246,47 +247,3 @@ class Field:
     @property
     def count(self) -> int:
         return wb.wb_supervisor_field_get_count(self._ref)
-
-    @property
-    def value(self) -> typing.Union[bool, int, float, str, typing.List[float]]:
-        if self.type == Field.SF_BOOL:
-            return wb.wb_supervisor_field_get_sf_bool(self._ref) != 0
-        elif self.type == Field.SF_INT32:
-            return wb.wb_supervisor_field_get_sf_int32(self._ref)
-        elif self.type == Field.SF_FLOAT:
-            return wb.wb_supervisor_field_get_sf_float(self._ref)
-        elif self.type == Field.SF_STRING:
-            return wb.wb_supervisor_field_get_sf_string(self._ref).decode()
-        elif self.type == Field.SF_VEC2F:
-            return wb.wb_supervisor_field_get_sf_vec2f(self._ref)[:2]
-        elif self.type == Field.SF_VEC3F:
-            return wb.wb_supervisor_field_get_sf_vec3f(self._ref)[:3]
-        elif self.type == Field.SF_ROTATION:
-            return wb.wb_supervisor_field_get_sf_rotation(self._ref)[:4]
-        elif self.type == Field.SF_COLOR:
-            return wb.wb_supervisor_field_get_sf_color(self._ref)[:3]
-        elif self.type == Field.SF_NODE:
-            return self.getSFNode()
-        else:
-            return None
-
-    @value.setter
-    def value(self, value: typing.Union[bool, int, float, str, typing.List[float]]):
-        if self.type == Field.SF_BOOL and isinstance(value, bool):
-            wb.wb_supervisor_field_set_sf_bool(self._ref, 1 if value else 0)
-        elif self.type == Field.SF_INT32 and isinstance(value, int):
-            wb.wb_supervisor_field_set_sf_int32(self._ref, value)
-        elif self.type == Field.SF_FLOAT and isinstance(value, float):
-            wb.wb_supervisor_field_set_sf_float(self._ref, ctypes.c_double(value))
-        elif self.type == Field.SF_STRING and isinstance(value, str):
-            wb.wb_supervisor_field_set_sf_string(self._ref, str.encode(value))
-        elif self.type == Field.SF_VEC2F and isinstance(value, list) and len(value) == 2:
-            wb.wb_supervisor_field_set_sf_vec2f(self._ref, (ctypes.c_double * 2)(*value))
-        elif self.type == Field.SF_VEC3F and isinstance(value, list) and len(value) == 3:
-            wb.wb_supervisor_field_set_sf_vec3f(self._ref, (ctypes.c_double * 3)(*value))
-        elif self.type == Field.SF_ROTATION and isinstance(value, list) and len(value) == 4:
-            wb.wb_supervisor_field_set_sf_rotation(self._ref, (ctypes.c_double * 4)(*value))
-        elif self.type == Field.SF_COLOR and isinstance(value, list) and len(value) == 3:
-            wb.wb_supervisor_field_set_sf_color(self._ref, (ctypes.c_double * 3)(*value))
-        else:
-            print("Error: new field value has wrong type or length.", file=sys.stderr)
