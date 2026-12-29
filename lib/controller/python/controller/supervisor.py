@@ -13,7 +13,6 @@
 # limitations under the License.
 
 from .wb import wb
-from .constants import constant
 from .device import Device
 from .node import Node
 from .robot import Robot
@@ -40,14 +39,11 @@ class Supervisor(Robot):
         return node if node._ref else None
 
     @typing.overload
-    @staticmethod
-    def getFromDevice(device: Device) -> typing.Optional[Node]: ...
+    def getFromDevice(self, device: Device) -> typing.Optional[Node]: ...
     @typing.overload
-    @staticmethod
-    def getFromDevice(*, tag: typing.Optional[int]): ...
+    def getFromDevice(self, *, tag: typing.Optional[int]): ...
 
-    @staticmethod
-    def getFromDevice(device: typing.Optional[Device] = None, *, tag: typing.Optional[int] = None) -> typing.Optional[Node]:
+    def getFromDevice(self, device: typing.Optional[Device] = None, *, tag: typing.Optional[int] = None) -> typing.Optional[Node]:
         # Older controllers pass an integer tag, either positionally or by name.
         if device is None:
             if tag is None:
@@ -89,7 +85,7 @@ class Supervisor(Robot):
     def worldLoad(self, filename: str):
         wb.wb_supervisor_world_load(str.encode(filename))
 
-    def worldSave(self, filename: typing.Optional[str] = None) -> bool:
+    def worldSave(self, filename: str = None) -> bool:
         return wb.wb_supervisor_world_save(str.encode(filename) if filename else None) != 0
 
     def worldReload(self):
@@ -138,6 +134,6 @@ class Supervisor(Robot):
         return wb.wb_supervisor_simulation_set_mode(mode)
 
 
-    SIMULATION_MODE_PAUSE = constant('WB_SUPERVISOR_SIMULATION_MODE_PAUSE')
-    SIMULATION_MODE_REAL_TIME = constant('WB_SUPERVISOR_SIMULATION_MODE_REAL_TIME')
-    SIMULATION_MODE_FAST = constant('WB_SUPERVISOR_SIMULATION_MODE_FAST')
+Supervisor.SIMULATION_MODE_PAUSE = 0
+Supervisor.SIMULATION_MODE_REAL_TIME = 1
+Supervisor.SIMULATION_MODE_FAST = 2
