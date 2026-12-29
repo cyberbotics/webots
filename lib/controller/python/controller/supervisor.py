@@ -54,7 +54,7 @@ class Supervisor(Robot):
         elif isinstance(device, int):
             tag = device
         else:
-            tag = device._tag  # type: ignore
+            tag = device._tag
             if not tag:
                 return None
         node = Node(tag=tag)
