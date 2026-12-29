@@ -1,0 +1,59 @@
+#VRML_SIM R2027a utf8
+
+EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
+EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  position 0 0 2
+}
+Fluid {
+  name "river"
+  streamVelocity 3 0 0
+  boundingObject Box {
+    size 2 0.8 0.1
+  }
+}
+# The cylinder crosses both the bottom and the surface of the fluid.
+DEF SUBMERGED Solid {
+  translation 0 0 0.01
+  rotation 0 1 0 1.57079632679
+  name "immersed cylinder"
+  immersionProperties [
+    DEF RIVER_DRAG ImmersionProperties {
+      fluidName "river"
+      dragForceCoefficients 0.1 0 0
+    }
+  ]
+  boundingObject DEF CYLINDER Cylinder {
+    height 0.5
+    radius 0.12
+  }
+  physics Physics {
+    density 500
+  }
+}
+# The bounding boxes overlap, but the curved surface misses the corner.
+DEF DRY Solid {
+  translation 0 0.505 0.13
+  rotation 0 1 0 1.57079632679
+  name "dry cylinder"
+  immersionProperties [
+    USE RIVER_DRAG
+  ]
+  boundingObject USE CYLINDER
+  physics Physics {
+    density 500
+  }
+}
+Robot {
+  children [
+    TestSuiteEmitter {
+    }
+  ]
+  controller "cylinder_fluid"
+  supervisor TRUE
+}
+TestSuiteSupervisor {
+}
