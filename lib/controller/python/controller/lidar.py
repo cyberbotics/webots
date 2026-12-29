@@ -17,7 +17,7 @@ import sys
 from .sensor import Sensor
 from .lidar_point import LidarPoint
 from .wb import wb
-from typing import List, Optional, Union
+from typing import cast, List, Optional, Union
 
 
 class Lidar(Sensor):
@@ -79,7 +79,7 @@ class Lidar(Sensor):
 
     def getRangeImageArray(self) -> Optional[List[List[float]]]:
         array = [self.getLayerRangeImage(i) for i in range(self.number_of_layers)]
-        return None if any(layer is None for layer in array) else array
+        return None if any(layer is None for layer in array) else cast(List[List[float]], array)
 
     def getLayerRangeImage(self, layer: int) -> Optional[List[float]]:
         image = wb.wb_lidar_get_layer_range_image(self._tag, layer)

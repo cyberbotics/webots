@@ -376,12 +376,12 @@ class Robot:
         text = wb.wb_robot_wwi_receive_text()
         return None if text is None else text.decode()
 
-    def step(self, time_step: int = None) -> int:
+    def step(self, time_step: typing.Optional[int] = None) -> int:
         if time_step is None:
             time_step = int(self.basic_time_step)
         return wb.wb_robot_step(time_step)
 
-    def stepBegin(self, time_step: int = None) -> int:
+    def stepBegin(self, time_step: typing.Optional[int] = None) -> int:
         if time_step is None:
             time_step = int(self.basic_time_step)
         return wb.wb_robot_step_begin(time_step)

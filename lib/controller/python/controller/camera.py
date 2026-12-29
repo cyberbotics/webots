@@ -95,7 +95,7 @@ class Camera(Sensor):
     def getImage(self) -> bytes:
         return self.image
 
-    def getImageArray(self) -> List[List[List[int]]]:
+    def getImageArray(self) -> Optional[List[List[List[int]]]]:
         image = self.image
         if not image:
             return None
@@ -253,7 +253,7 @@ class Camera(Sensor):
     def getRecognitionSegmentationImage(self) -> bytes:
         return self.segmentation_image
 
-    def getRecognitionSegmentationImageArray(self) -> List[List[List[int]]]:
+    def getRecognitionSegmentationImageArray(self) -> Optional[List[List[List[int]]]]:
         image = self.getRecognitionSegmentationImage()
         if not image:
             return None
