@@ -23,7 +23,6 @@
 #include <QtCore/QDir>
 #include <QtCore/QDirIterator>
 #include <QtCore/QFile>
-#include <QtCore/QFileInfo>
 #include <QtCore/QRegularExpression>
 #include <QtCore/QStringList>
 #include <QtCore/QTemporaryFile>
@@ -33,7 +32,6 @@
 
 #include <cassert>
 
-static bool gValidJavaScriptResources = true;
 static QString gJavaScriptTemplateFileContent;
 
 namespace {
@@ -44,27 +42,18 @@ namespace {
 };                              // namespace
 
 void WbTemplateEngine::initializeJavaScript() {
-  // copy JavaScript modules to the temporary directory
-  QDirIterator it(WbStandardPaths::resourcesPath() + "web/wwi/protoVisualizer/templating/", QDirIterator::Subdirectories);
+  // Iterate over files directly because some file systems omit the "." directory entry.
+  QDirIterator it(WbStandardPaths::resourcesPath() + "web/wwi/protoVisualizer/templating/", QStringList("*.js"),
+                  QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
   while (it.hasNext()) {
-    QDir jsModulesPath(it.next());
-
-    if (jsModulesPath.exists()) {
-      QStringList filter("*.js");
-      QFileInfoList files = jsModulesPath.entryInfoList(filter, QDir::Files | QDir::NoSymLinks);
-      foreach (const QFileInfo &file, files)
-        QFile::copy(file.absoluteFilePath(), WbStandardPaths::webotsTmpPath() + file.fileName());
-    }
+    it.next();
+    QFile::copy(it.filePath(), WbStandardPaths::webotsTmpPath() + it.fileName());
   }
 
   // load template skeleton only once
   QFile templateFile(WbStandardPaths::webotsTmpPath() + "jsTemplate.js");
-  if (!templateFile.open(QIODevice::ReadOnly)) {
-    gValidJavaScriptResources = false;
-    return;
-  }
-
-  gJavaScriptTemplateFileContent = templateFile.readAll();
+  if (templateFile.open(QIODevice::ReadOnly))
+    gJavaScriptTemplateFileContent = templateFile.readAll();
 }
 
 WbTemplateEngine::WbTemplateEngine(const QString &templateContent) : mTemplateContent(templateContent) {
@@ -103,6 +92,11 @@ bool WbTemplateEngine::generate(QHash<QString, QString> tags, const QString &log
 bool WbTemplateEngine::generateJavascript(QHash<QString, QString> tags, const QString &logHeaderName) {
   mResult.clear();
   mError = "";
+
+  if (gJavaScriptTemplateFileContent.isEmpty()) {
+    mError = tr("Cannot read JavaScript template 'jsTemplate.js' or the file is empty.");
+    return false;
+  }
 
   QString initialDir = QDir::currentPath();
 
@@ -227,6 +221,11 @@ bool WbTemplateEngine::generateJavascript(QHash<QString, QString> tags, const QS
   }
 
   QJSValue generateVrml = module.property("generateVrml");
+  if (!generateVrml.isCallable()) {
+    mError = tr("JavaScript template 'jsTemplate.js' does not export a callable 'generateVrml' function.");
+    QDir::setCurrent(initialDir);
+    return false;
+  }
   QJSValue r = generateVrml.call();
   if (r.isError()) {
     mError = tr("failed to execute JavaScript template: %1").arg(r.property("message").toString());
