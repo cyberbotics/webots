@@ -4,6 +4,8 @@
 Released on XXX XXth, 2026.
   - Enhancements
     - Allowed the DEF paths passed to `wb_supervisor_node_get_from_def` to skip intermediate nodes, searching direct children first and then all descendants in depth-first order ([#7159](https://github.com/cyberbotics/webots/pull/7159)).
+    - Exported the `wb_SIMULATION_MODE_*` symbols in the controller shared library objects ([#7259](https://github.com/cyberbotics/webots/pull/7259)).
+    - The `Supervisor.WB_SIMULATION_MODE_*` constants in the Python API now derive their values directly from their C-API equivalents ([#7259](https://github.com/cyberbotics/webots/pull/7259)).
   - Bug Fixes
     - Fixed Webots freezing when a controller, or a program connecting to its TCP port as an extern controller, sends an invalid message ([#7176](https://github.com/cyberbotics/webots/pull/7176)).
     - Fixed stationary and nearly stationary [Track](track.md) nodes overriding the contact friction direction ([#7167](https://github.com/cyberbotics/webots/pull/7167)).
