@@ -81,7 +81,7 @@ Robot {
     TestSuiteEmitter {
     }
   ]
-  controller "lidar_layer_range_image"
+  controller "python_lidar_layer_range_image"
 }
 TestSuiteSupervisor {
 }
