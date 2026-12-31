@@ -59,20 +59,19 @@ class TSUtils(Supervisor):
             ext = 'png' if type == Node.CAMERA else 'txt'
             filename = os.path.join(path, f'{self.testName}_{device_name}.{ext}')
 
-            match type:
-                case Node.CAMERA:
-                    dev = cast(Camera, dev)
-                    if dev.getSamplingPeriod() > 0 and dev.getImage():
-                        dev.saveImage(filename, 100)
-                case Node.RANGE_FINDER:
-                    dev = cast(RangeFinder, dev)
-                    if dev.getSamplingPeriod() > 0:
-                        self._saveRangeImage(filename, dev.getRangeImage(), dev.getWidth(), dev.getHeight())
-                case Node.LIDAR:
-                    dev = cast(Lidar, dev)
-                    if dev.getSamplingPeriod() > 0:
-                        self._saveRangeImage(filename, dev.getRangeImage(), dev.getHorizontalResolution(),
-                                             dev.getNumberOfLayers())
+            if type == Node.CAMERA:
+                dev = cast(Camera, dev)
+                if dev.getSamplingPeriod() > 0 and dev.getImage():
+                    dev.saveImage(filename, 100)
+            elif type == Node.RANGE_FINDER:
+                dev = cast(RangeFinder, dev)
+                if dev.getSamplingPeriod() > 0:
+                    self._saveRangeImage(filename, dev.getRangeImage(), dev.getWidth(), dev.getHeight())
+            elif type == Node.LIDAR:
+                dev = cast(Lidar, dev)
+                if dev.getSamplingPeriod() > 0:
+                    self._saveRangeImage(filename, dev.getRangeImage(), dev.getHorizontalResolution(),
+                                         dev.getNumberOfLayers())
 
     def sendErrorAndExit(self, errorMsg):
         with open(tsResultsFilename, 'a') as tsResultsFile:
