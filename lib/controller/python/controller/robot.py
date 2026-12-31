@@ -308,7 +308,7 @@ class Robot:
         print('DEPRECATION: Robot.getTouchSensor is deprecated, please use Robot.getDevice instead.', file=sys.stderr)
         return self.getDevice(name)
 
-    def getDevice(self, name: str) -> Device:
+    def getDevice(self, name: str) -> typing.Optional[Device]:
         if name not in self.devices:
             self._updateDevices()
         if name not in self.devices:
