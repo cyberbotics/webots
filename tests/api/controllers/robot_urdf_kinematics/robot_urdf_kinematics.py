@@ -20,7 +20,6 @@ give the joint anchors and the link orientations computed by Webots.
 
 import math
 import xml.etree.ElementTree as ET
-from controller import Supervisor
 from wbTSUtils import TestSuiteRobot
 
 POSITION_TOLERANCE = 1e-4  # [m]
