@@ -45,9 +45,9 @@ class Sensor(Device):
         self._enable(self._tag, p)
 
     @abstractmethod
-    def _enable(self, tag: ctypes.c_char_p, sampling_period: int):
+    def _enable(self, tag: int, sampling_period: int):
         ...
 
     @abstractmethod
-    def _get_sampling_period(self, tag: ctypes.c_char_p) -> int:
+    def _get_sampling_period(self, tag: int) -> int:
         ...
