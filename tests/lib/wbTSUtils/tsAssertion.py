@@ -1,12 +1,12 @@
 import math
 import numbers
 from typing import Optional, TypeVar
-import sys
 
 from . import tsUtils
 from .typeGuardSupport import TypeGuard
 
 T = TypeVar('T')
+
 
 def _isNanSafe(x, /):
     return isinstance(x, float) and math.isnan(x)
