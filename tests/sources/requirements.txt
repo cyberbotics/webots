@@ -1,3 +1,4 @@
 pycodestyle
 pyflakes
 image
+typing_extensions

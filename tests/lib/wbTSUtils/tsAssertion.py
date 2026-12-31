@@ -1,6 +1,7 @@
 import math
 import numbers
-from typing import Optional, TypeIs, TypeVar
+from typing import Optional, TypeVar
+from typing_extensions import TypeIs
 
 from . import tsUtils
 
