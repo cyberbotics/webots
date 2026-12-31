@@ -1,12 +1,12 @@
 import math
 import numbers
 from typing import Optional, TypeVar
-from typing_extensions import TypeIs
+import sys
 
 from . import tsUtils
+from .typeGuardSupport import TypeGuard
 
 T = TypeVar('T')
-
 
 def _isNanSafe(x, /):
     return isinstance(x, float) and math.isnan(x)
@@ -31,21 +31,21 @@ class TestSuiteRobot(tsUtils.TSUtils):
         if correct:
             self.sendErrorAndExit(errorMsg)
 
-    def assertIsNone(self, value: Optional[T], errorMsg) -> TypeIs[None]:
+    def assertIsNone(self, value: Optional[T], errorMsg) -> TypeGuard[None]:
         if value is not None:
             self.sendErrorAndExit(errorMsg)
 
         # Type-hinting: If this function returns, value is None
         return True
 
-    def assertIsNotNone(self, value: Optional[T], errorMsg) -> TypeIs[T]:
+    def assertIsNotNone(self, value: Optional[T], errorMsg) -> TypeGuard[T]:
         if value is None:
             self.sendErrorAndExit(errorMsg)
 
         # Type-hinting: If this function returns, value is not None
         return True
 
-    def assertTypeIs(self, value, expectedType: type[T], errorMsg) -> TypeIs[T]:
+    def assertTypeIs(self, value, expectedType: type[T], errorMsg) -> TypeGuard[T]:
         if not isinstance(value, expectedType):
             self.sendErrorAndExit(errorMsg)
 
