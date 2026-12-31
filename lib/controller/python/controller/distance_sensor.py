@@ -30,9 +30,11 @@ class DistanceSensor(Sensor):
     wb.wb_distance_sensor_get_lookup_table.restype = ctypes.POINTER(ctypes.c_double)
 
     def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
-        self._enable = wb.wb_distance_sensor_enable
-        self._get_sampling_period = wb.wb_distance_sensor_get_sampling_period
         super().__init__(name, sampling_period)
+
+
+    _enable = wb.wb_distance_sensor_enable
+    _get_sampling_period = wb.wb_distance_sensor_get_sampling_period
 
     def getAperture(self) -> float:
         return self.aperture

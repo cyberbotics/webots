@@ -24,9 +24,10 @@ class InertialUnit(Sensor):
     wb.wb_inertial_unit_get_noise.restype = ctypes.c_double
 
     def __init__(self, name: typing.Union[str, int], sampling_period: typing.Optional[int] = None):
-        self._enable = wb.wb_inertial_unit_enable
-        self._get_sampling_period = wb.wb_inertial_unit_get_sampling_period
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_inertial_unit_enable
+    _get_sampling_period = wb.wb_inertial_unit_get_sampling_period
 
     def getRollPitchYaw(self) -> typing.List[float]:
         return self.roll_pitch_yaw

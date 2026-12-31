@@ -73,9 +73,10 @@ class Camera(Sensor):
     wb.wb_camera_get_near.restype = ctypes.c_double
 
     def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
-        self._enable = wb.wb_camera_enable
-        self._get_sampling_period = wb.wb_camera_get_sampling_period
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_camera_enable
+    _get_sampling_period = wb.wb_camera_get_sampling_period
 
     def getExposure(self) -> float:
         return self.exposure

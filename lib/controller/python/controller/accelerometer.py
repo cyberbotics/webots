@@ -23,9 +23,10 @@ class Accelerometer(Sensor):
     wb.wb_accelerometer_get_lookup_table.restype = ctypes.POINTER(ctypes.c_double)
 
     def __init__(self, name: typing.Union[str, int], sampling_period: typing.Optional[int] = None):
-        self._enable = wb.wb_accelerometer_enable
-        self._get_sampling_period = wb.wb_accelerometer_get_sampling_period
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_accelerometer_enable
+    _get_sampling_period = wb.wb_accelerometer_get_sampling_period
 
     def getValues(self) -> typing.List[float]:
         return self.value

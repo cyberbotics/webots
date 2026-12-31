@@ -23,9 +23,10 @@ class LightSensor(Sensor):
     wb.wb_light_sensor_get_lookup_table.restype = ctypes.POINTER(ctypes.c_double)
 
     def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
-        self._enable = wb.wb_light_sensor_enable
-        self._get_sampling_period = wb.wb_light_sensor_get_sampling_period
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_light_sensor_enable
+    _get_sampling_period = wb.wb_light_sensor_get_sampling_period
 
     def getLookupTable(self) -> List[float]:
         return self.lookup_table[:3 * wb.wb_light_sensor_get_lookup_table_size(self._tag)]

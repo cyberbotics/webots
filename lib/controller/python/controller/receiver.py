@@ -26,9 +26,10 @@ class Receiver(Sensor):
     wb.wb_receiver_get_emitter_direction.restype = ctypes.POINTER(ctypes.c_double)
 
     def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
-        self._enable = wb.wb_receiver_enable
-        self._get_sampling_period = wb.wb_receiver_get_sampling_period
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_receiver_enable
+    _get_sampling_period = wb.wb_receiver_get_sampling_period
 
     def getBytes(self) -> bytes:
         return bytes(self.data[0:self.data_size])

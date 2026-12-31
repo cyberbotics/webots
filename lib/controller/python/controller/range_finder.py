@@ -25,9 +25,10 @@ class RangeFinder(Sensor):
     wb.wb_range_finder_get_range_image.restype = ctypes.POINTER(ctypes.c_float)
 
     def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
-        self._enable = wb.wb_range_finder_enable
-        self._get_sampling_period = wb.wb_range_finder_get_sampling_period
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_range_finder_enable
+    _get_sampling_period = wb.wb_range_finder_get_sampling_period
 
     def getFov(self) -> float:
         return self.fov
