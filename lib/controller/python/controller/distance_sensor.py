@@ -32,7 +32,6 @@ class DistanceSensor(Sensor):
     def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
         super().__init__(name, sampling_period)
 
-
     _enable = wb.wb_distance_sensor_enable
     _get_sampling_period = wb.wb_distance_sensor_get_sampling_period
 
