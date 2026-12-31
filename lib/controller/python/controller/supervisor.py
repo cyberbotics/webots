@@ -129,7 +129,6 @@ class Supervisor(Robot):
     def simulation_mode(self, mode: int):
         return wb.wb_supervisor_simulation_set_mode(mode)
 
-
     SIMULATION_MODE_PAUSE = constant('SUPERVISOR_SIMULATION_MODE_PAUSE')
     SIMULATION_MODE_REAL_TIME = constant('SUPERVISOR_SIMULATION_MODE_REAL_TIME')
     SIMULATION_MODE_FAST = constant('SUPERVISOR_SIMULATION_MODE_FAST')
