@@ -64,9 +64,9 @@ robot.step(TIME_STEP)
 if robot.getNumberOfDevices() != devices_at_start + 2:
     finish('The number of devices should be %d after the second import, not %d.' %
            (devices_at_start + 2, robot.getNumberOfDevices()))
-try:
-    camera = robot.getDeviceByIndex(devices_at_start + 1)
-except KeyError:
+
+camera = robot.getDeviceByIndex(devices_at_start + 1)
+if not camera:
     finish('Robot.getDeviceByIndex did not find the imported camera.')
 if not isinstance(camera, Camera):
     finish('Robot.getDeviceByIndex returned a %s for the imported camera, expected a Camera.' % type(camera).__name__)
