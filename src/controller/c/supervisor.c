@@ -1519,6 +1519,10 @@ const int wb_SF_BOOL = WB_SF_BOOL, wb_SF_INT32 = WB_SF_INT32, wb_SF_FLOAT = WB_S
           wb_MF_VEC2F = WB_MF_VEC2F, wb_MF_VEC3F = WB_MF_VEC3F, wb_MF_ROTATION = WB_MF_ROTATION, wb_MF_COLOR = WB_MF_COLOR,
           wb_MF_STRING = WB_MF_STRING, wb_MF_NODE = WB_MF_NODE;
 
+const int wb_SUPERVISOR_SIMULATION_MODE_PAUSE = WB_SUPERVISOR_SIMULATION_MODE_PAUSE,
+          wb_SUPERVISOR_SIMULATION_MODE_REAL_TIME = WB_SUPERVISOR_SIMULATION_MODE_REAL_TIME,
+          wb_SUPERVISOR_SIMULATION_MODE_FAST = WB_SUPERVISOR_SIMULATION_MODE_REAL_TIME;
+
 void wb_supervisor_init(WbDevice *d) {
   d->write_request = supervisor_write_request;
   d->read_answer = supervisor_read_answer;
