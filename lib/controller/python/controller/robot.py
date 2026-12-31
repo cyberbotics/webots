@@ -326,12 +326,13 @@ class Robot:
     def getJoystick(self) -> Joystick:
         return self.joystick
 
-    def getDeviceByIndex(self, index: int) -> Device:
+    def getDeviceByIndex(self, index: int) -> typing.Optional[Device]:
         tag = wb.wb_robot_get_device_by_index(index)
+        if not tag:
+            # Invalid index. wb_robot_get_device_by_index will print an error
+            return None
         name = wb.wb_device_get_name(tag).decode()
-        if name not in self.devices:
-            self._updateDevices()
-        return self.devices[name]
+        return self.getDevice(name)
 
     def getBasicTimeStep(self) -> float:
         return self.basic_time_step
