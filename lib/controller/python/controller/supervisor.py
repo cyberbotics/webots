@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from .wb import wb
+from .constants import constant
 from .device import Device
 from .node import Node
 from .robot import Robot
@@ -128,7 +129,6 @@ class Supervisor(Robot):
     def simulation_mode(self, mode: int):
         return wb.wb_supervisor_simulation_set_mode(mode)
 
-
-Supervisor.SIMULATION_MODE_PAUSE = 0
-Supervisor.SIMULATION_MODE_REAL_TIME = 1
-Supervisor.SIMULATION_MODE_FAST = 2
+    SIMULATION_MODE_PAUSE = constant('SUPERVISOR_SIMULATION_MODE_PAUSE')
+    SIMULATION_MODE_REAL_TIME = constant('SUPERVISOR_SIMULATION_MODE_REAL_TIME')
+    SIMULATION_MODE_FAST = constant('SUPERVISOR_SIMULATION_MODE_FAST')
