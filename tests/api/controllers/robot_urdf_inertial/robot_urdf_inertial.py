@@ -15,30 +15,10 @@
 """Test that the URDF export contains the mass, center of mass and inertia matrix of the solids having a Physics node."""
 
 import math
-import os
-import sys
 import xml.etree.ElementTree as ET
-from controller import Robot
+from wbTSUtils import TestSuiteRobot
 
-TEST_NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0]
-RESULTS_FILENAME = '../../../output.txt'
-
-robot = Robot()
-emitter = robot.getDevice('ts_emitter')
-
-
-def notify(running):
-    emitter.send(f'ts {int(running)} {os.getpid()}'.encode())
-
-
-def finish(message):
-    success = message is None
-    with open(RESULTS_FILENAME, 'a') as f:
-        f.write('OK: ' + TEST_NAME + '\n' if success else 'FAILURE with ' + TEST_NAME + ': ' + message + '\n')
-    print('OK: ' + TEST_NAME if success else 'FAILURE with ' + TEST_NAME + ': ' + message)
-    notify(False)
-    robot.step(0)  # flush the final packet now, the supervisor waits for it
-    sys.exit(0 if success else 1)
+robot = TestSuiteRobot()
 
 
 def box_inertia(mass, x, y, z):
@@ -65,7 +45,6 @@ EXPECTED = {
     'link D': (1.0, [0.15, 0, 0], box_inertia(1.0, 0.1, 0.2, 0.3)),
 }
 
-notify(True)
 robot.step(int(robot.getBasicTimeStep()))
 urdf = ET.fromstring(robot.getUrdf())
 errors = []
@@ -80,9 +59,29 @@ for link in urdf.findall('link'):
         errors.append(f'link "{name}" has no inertial element')
         continue
     mass, center_of_mass, inertia = EXPECTED.pop(name)
-    exported_mass = float(inertial.find('mass').get('value'))
-    exported_center_of_mass = [float(v) for v in inertial.find('origin').get('xyz').split()]
-    i = {k: float(v) for k, v in inertial.find('inertia').attrib.items()}
+
+    inertial_mass = inertial.find('mass')
+    inertial_mass = inertial_mass.get('value') if inertial_mass is not None else None
+    if inertial_mass is None:
+        errors.append(f'link "{name}" has no inertial mass')
+        continue
+
+    exported_mass = float(inertial_mass)
+
+    origin = inertial.find('origin')
+    origin = origin.get('xyz') if origin is not None else None
+    if origin is None:
+        errors.append(f'link "{name}" has no origin')
+        continue
+
+    exported_center_of_mass = [float(v) for v in origin.split()]
+
+    exported_inertia = inertial.find('inertia')
+    if exported_inertia is None:
+        errors.append(f'link "{name}" has no inertia')
+        continue
+
+    i = {k: float(v) for k, v in exported_inertia.attrib.items()}
     exported_inertia = [[i['ixx'], i['ixy'], i['ixz']], [i['ixy'], i['iyy'], i['iyz']], [i['ixz'], i['iyz'], i['izz']]]
     if abs(exported_mass - mass) > 1e-6:
         errors.append(f'link "{name}": mass {exported_mass} instead of {mass}')
@@ -92,4 +91,6 @@ for link in urdf.findall('link'):
         errors.append(f'link "{name}": inertia matrix {exported_inertia} instead of {inertia}')
 for name in EXPECTED:
     errors.append(f'link "{name}" is missing')
-finish('; '.join(errors) if errors else None)
+
+robot.assertFalse(errors, '; '.join(errors))
+robot.sendSuccess()

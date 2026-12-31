@@ -14,35 +14,15 @@
 
 """Test that Lidar.getLayerRangeImage and Lidar.getRangeImageArray return the range image of each layer."""
 
-import os
-import sys
-from controller import Robot
+from controller import Lidar
+from wbTSUtils import TestSuiteRobot
 
 TIME_STEP = 64
-TEST_NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0]
-RESULTS_FILENAME = '../../../output.txt'
 
-robot = Robot()
-emitter = robot.getDevice('ts_emitter')
-
-
-def notify(running):
-    emitter.send(f'ts {int(running)} {os.getpid()}'.encode())
-
-
-def finish(message):
-    success = message is None
-    with open(RESULTS_FILENAME, 'a') as f:
-        f.write('OK: ' + TEST_NAME + '\n' if success else 'FAILURE with ' + TEST_NAME + ': ' + message + '\n')
-    print('OK: ' + TEST_NAME if success else 'FAILURE with ' + TEST_NAME + ': ' + message)
-    notify(False)
-    robot.step(0)  # flush the final packet now, the supervisor waits for it
-    sys.exit(0 if success else 1)
-
-
-notify(True)
+robot = TestSuiteRobot()
 
 lidar = robot.getDevice('lidar')
+assert robot.assertTypeIs(lidar, Lidar, f'"lidar" is a {type(lidar)}, not a Lidar.')
 lidar.enable(TIME_STEP)
 robot.step(TIME_STEP)
 robot.step(TIME_STEP)
@@ -50,24 +30,23 @@ robot.step(TIME_STEP)
 width = lidar.getHorizontalResolution()
 layers = lidar.getNumberOfLayers()
 image = lidar.getRangeImage()
+assert robot.assertIsNotNone(image, 'getRangeImage returned None')
 rows = [image[i * width:(i + 1) * width] for i in range(layers)]
 
 # the test is only meaningful if the layers differ from each other
-if all(row == rows[0] for row in rows):
-    finish('The layers of the range image should differ from each other.')
+robot.assertFalse(all(row == rows[0] for row in rows), 'The layers of the range image should differ from each other.')
 
 array = lidar.getRangeImageArray()
-if len(array) != layers:
-    finish('getRangeImageArray should return %d layers, not %d.' % (layers, len(array)))
+assert robot.assertIsNotNone(array, 'getRangeImageArray returned None')
+robot.assertEqual(len(array), layers, 'getRangeImageArray should return %d layers, not %d.' % (layers, len(array)))
 
 for i in range(layers):
-    if lidar.getLayerRangeImage(i) != rows[i]:
-        finish('getLayerRangeImage(%d) should be %s, not %s.' % (i, rows[i], lidar.getLayerRangeImage(i)))
-    if array[i] != rows[i]:
-        finish('getRangeImageArray()[%d] should be %s, not %s.' % (i, rows[i], array[i]))
+    robot.assertEqual(lidar.getLayerRangeImage(i), rows[i],
+                      'getLayerRangeImage(%d) should be %s, not %s.' % (i, rows[i], lidar.getLayerRangeImage(i)))
+    robot.assertEqual(array[i], rows[i], 'getRangeImageArray()[%d] should be %s, not %s.' % (i, rows[i], array[i]))
 
 # a layer that does not exist has no image
-if lidar.getLayerRangeImage(layers) is not None:
-    finish('getLayerRangeImage(%d) should be None, not %s.' % (layers, lidar.getLayerRangeImage(layers)))
+rangeImage = lidar.getLayerRangeImage(layers)
+robot.assertIsNone(rangeImage, 'getLayerRangeImage(%d) should be None, not %s.' % (layers, rangeImage))
 
-finish(None)
+robot.sendSuccess()

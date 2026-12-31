@@ -14,39 +14,16 @@
 
 """Test that the documented 'from controller import *' form imports the API classes."""
 
-import os
-import sys
-from controller import Supervisor
+from wbTSUtils import TestSuiteRobot
 
-TEST_NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0]
-RESULTS_FILENAME = '../../../output.txt'
-
-robot = Supervisor()
-emitter = robot.getDevice('ts_emitter')
-
-
-def notify(running):
-    emitter.send(f'ts {int(running)} {os.getpid()}'.encode())
-
-
-def finish(message):
-    success = message is None
-    with open(RESULTS_FILENAME, 'a') as f:
-        f.write('OK: ' + TEST_NAME + '\n' if success else 'FAILURE with ' + TEST_NAME + ': ' + message + '\n')
-    print('OK: ' + TEST_NAME if success else 'FAILURE with ' + TEST_NAME + ': ' + message)
-    notify(False)
-    robot.step(0)  # flush the final packet now, the supervisor waits for it
-    sys.exit(0 if success else 1)
-
-
-notify(True)
+robot = TestSuiteRobot()
 
 namespace = {}
 try:
     # A literal star import would be reported by pyflakes, while this is exactly the documented usage to test.
     exec('from controller import *', namespace)
 except Exception as e:
-    finish('from controller import * raised %s: %s' % (type(e).__name__, e))
+    robot.sendErrorAndExit('from controller import * raised %s: %s' % (type(e).__name__, e))
 
 expected = [
     'Accelerometer', 'Altimeter', 'AnsiCodes', 'Brake', 'Camera', 'CameraRecognitionObject', 'Compass', 'Connector',
@@ -56,7 +33,6 @@ expected = [
     'TouchSensor', 'VacuumGripper'
 ]
 missing = [name for name in expected if name not in namespace]
-if missing:
-    finish('The star import did not provide: ' + ', '.join(missing))
+robot.assertFalse(missing, 'The star import did not provide: ' + ', '.join(missing))
 
-finish(None)
+robot.sendSuccess()
