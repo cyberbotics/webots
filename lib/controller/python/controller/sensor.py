@@ -15,7 +15,6 @@
 from .wb import wb
 from .device import Device
 from abc import abstractmethod
-import ctypes
 from typing import Optional, Union
 
 
