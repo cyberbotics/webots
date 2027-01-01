@@ -10,4 +10,4 @@ else:
     # This doesn't have much semantic meaning, but it effectively acts
     # as a no-op on versions without a specific type guard
     T = typing.TypeVar('T')
-    TypeGuard = bool | T
+    TypeGuard = typing.Union[bool, T]
