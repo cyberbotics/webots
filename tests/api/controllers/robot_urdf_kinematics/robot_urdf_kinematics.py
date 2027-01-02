@@ -19,33 +19,14 @@ give the joint anchors and the link orientations computed by Webots.
 """
 
 import math
-import os
-import sys
 import xml.etree.ElementTree as ET
-from controller import Supervisor
+from wbTSUtils import TestSuiteRobot
 
-TEST_NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0] + '_' + sys.argv[1]
-RESULTS_FILENAME = '../../../output.txt'
 POSITION_TOLERANCE = 1e-4  # [m]
 ROTATION_TOLERANCE = 1e-3  # [rad]
 
-robot = Supervisor()
+robot = TestSuiteRobot()
 time_step = int(robot.getBasicTimeStep())
-emitter = robot.getDevice('ts_emitter')
-
-
-def notify(running):
-    emitter.send(f'ts {int(running)} {os.getpid()}'.encode())
-
-
-def finish(message):
-    success = message is None
-    with open(RESULTS_FILENAME, 'a') as f:
-        f.write('OK: ' + TEST_NAME + '\n' if success else 'FAILURE with ' + TEST_NAME + ': ' + message + '\n')
-    print('OK: ' + TEST_NAME if success else 'FAILURE with ' + TEST_NAME + ': ' + message)
-    notify(False)
-    robot.step(0)  # flush the final packet now, the supervisor waits for it
-    sys.exit(0 if success else 1)
 
 
 def multiply(a, b):
@@ -127,10 +108,8 @@ def visit(node):
             visit(children.getMFNode(i))
 
 
-notify(True)
 visit(robot.getSelf())
-if not joints:
-    finish('No joint found.')
+robot.assertTrue(joints, 'No joint found.')
 
 # move the joints away from their zero position
 for joint in joints:
@@ -161,11 +140,11 @@ urdf = ET.fromstring(robot.getUrdf())
 children = {}
 child_links = set()
 for element in urdf.findall('joint'):
-    children.setdefault(element.find('parent').get('link'), []).append(element)
-    child_links.add(element.find('child').get('link'))
+    children.setdefault(element.find('parent').get('link'), []).append(element)  # type: ignore
+    child_links.add(element.find('child').get('link'))                           # type: ignore
+
 roots = [link.get('name') for link in urdf.findall('link') if link.get('name') not in child_links]
-if len(roots) != 1:
-    finish(f'The URDF file should have one root link, found {len(roots)}.')
+robot.assertEqual(len(roots), 1, f'The URDF file should have one root link, found {len(roots)}.')
 
 errors = []
 checked = set()
@@ -202,4 +181,6 @@ def check(link, position, rotation):
 check(roots[0], robot.getSelf().getPosition(), orientation(robot.getSelf()))
 if len(checked) != len(joints):
     errors.append(f'{len(joints) - len(checked)} joint(s) of the robot are not in the URDF file')
-finish('; '.join(errors) if errors else None)
+
+robot.assertFalse(errors, '; '.join(errors))
+robot.sendSuccess()

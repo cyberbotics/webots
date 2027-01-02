@@ -14,73 +14,59 @@
 
 """Test that Robot.getDevice and Robot.getDeviceByIndex find devices imported after the controller started."""
 
-import os
-import sys
-from controller import Camera, DistanceSensor, Supervisor
+from typing import cast
+
+from controller import Camera, DistanceSensor, Field
+from wbTSUtils import TestSuiteRobot
 
 TIME_STEP = 64
-TEST_NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0]
-RESULTS_FILENAME = '../../../output.txt'
 
-robot = Supervisor()
-emitter = robot.getDevice('ts_emitter')
-
-
-def notify(running):
-    emitter.send(f'ts {int(running)} {os.getpid()}'.encode())
-
-
-def finish(message):
-    success = message is None
-    with open(RESULTS_FILENAME, 'a') as f:
-        f.write('OK: ' + TEST_NAME + '\n' if success else 'FAILURE with ' + TEST_NAME + ': ' + message + '\n')
-    print('OK: ' + TEST_NAME if success else 'FAILURE with ' + TEST_NAME + ': ' + message)
-    notify(False)
-    robot.step(0)  # flush the final packet now, the supervisor waits for it
-    sys.exit(0 if success else 1)
-
-
-notify(True)
+robot = TestSuiteRobot()
 
 devices_at_start = robot.getNumberOfDevices()
 
-children = robot.getSelf().getField('children')
+children = cast(Field, robot.getSelf().getField('children'))
 
 # getDevice must find a device imported after startup on its own, before anything else refreshed the devices
 children.importMFNodeFromString(-1, 'DistanceSensor { name "late_sensor" }')
 robot.step(TIME_STEP)
-if robot.getNumberOfDevices() != devices_at_start + 1:
-    finish('The number of devices should be %d after the first import, not %d.' %
-           (devices_at_start + 1, robot.getNumberOfDevices()))
+
+robot.assertEqual(robot.getNumberOfDevices(), devices_at_start + 1,
+                  'The number of devices should be %d after the first import, not %d.' %
+                  (devices_at_start + 1, robot.getNumberOfDevices()))
+
 sensor = robot.getDevice('late_sensor')
-if sensor is None:
-    finish('Robot.getDevice did not find the imported device "late_sensor".')
-if not isinstance(sensor, DistanceSensor):
-    finish('Robot.getDevice returned a %s for "late_sensor", expected a DistanceSensor.' % type(sensor).__name__)
+robot.assertIsNotNone(sensor, 'Robot.getDevice did not find the imported device "late_sensor".')
+assert robot.assertTypeIs(sensor, DistanceSensor,
+                          'Robot.getDevice returned a %s for "late_sensor", expected a DistanceSensor.'
+                          % type(sensor).__name__)
 
 # likewise getDeviceByIndex, before any getDevice call has refreshed the devices
 children.importMFNodeFromString(-1, 'Camera { name "late_camera" width 4 height 4 recognition Recognition { } }')
 robot.step(TIME_STEP)
-if robot.getNumberOfDevices() != devices_at_start + 2:
-    finish('The number of devices should be %d after the second import, not %d.' %
-           (devices_at_start + 2, robot.getNumberOfDevices()))
+
+robot.assertEqual(robot.getNumberOfDevices(), devices_at_start + 2,
+                  'The number of devices should be %d after the second import, not %d.' %
+                  (devices_at_start + 2, robot.getNumberOfDevices()))
+
 try:
     camera = robot.getDeviceByIndex(devices_at_start + 1)
 except KeyError:
-    finish('Robot.getDeviceByIndex did not find the imported camera.')
-if not isinstance(camera, Camera):
-    finish('Robot.getDeviceByIndex returned a %s for the imported camera, expected a Camera.' % type(camera).__name__)
-if camera is not robot.getDevice('late_camera'):
-    finish('Robot.getDeviceByIndex and Robot.getDevice returned different objects for "late_camera".')
+    robot.sendErrorAndExit('Robot.getDeviceByIndex did not find the imported camera.')
+
+assert robot.assertTypeIs(camera, Camera,
+                          'Robot.getDeviceByIndex returned a %s for the imported camera, expected a Camera.'
+                          % type(camera).__name__)
+robot.assertTrue(camera is robot.getDevice('late_camera'),
+                 'Robot.getDeviceByIndex and Robot.getDevice returned different objects for "late_camera".')
 
 sensor.enable(samplingPeriod=TIME_STEP)
 robot.step(TIME_STEP)
 value = sensor.getValue()
-if not isinstance(value, float):
-    finish('The imported sensor returned %r instead of a float.' % (value,))
+robot.assertTypeIs(value, float, 'The imported sensor returned %r instead of a float.' % (value,))
 
 camera.recognitionEnable(samplingPeriod=TIME_STEP)
-if camera.getRecognitionSamplingPeriod() != TIME_STEP:
-    finish('The imported camera did not enable recognition with the requested sampling period.')
+robot.assertEqual(camera.getRecognitionSamplingPeriod(), TIME_STEP,
+                  'The imported camera did not enable recognition with the requested sampling period.')
 
-finish(None)
+robot.sendSuccess()

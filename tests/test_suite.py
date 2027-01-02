@@ -73,6 +73,7 @@ testGroups = []
 testsFolderPath = os.path.dirname(os.path.abspath(__file__))
 outputFilename = os.path.join(testsFolderPath, 'output.txt')
 defaultProjectPath = os.path.join(testsFolderPath, 'default')
+pythonTSLibPath = os.path.join(testsFolderPath, 'lib')
 supervisorControllerName = 'test_suite_supervisor'
 tempWorldCounterFilename = os.path.join(testsFolderPath, 'world_counter.txt')
 webotsStdOutFilename = os.path.join(testsFolderPath, 'webots_stdout.txt')
@@ -96,6 +97,8 @@ def setupWebots():
     os.putenv('WEBOTS_EMPTY_PROJECT_PATH', defaultProjectPath)
     # where a test that fails saves what its cameras, range-finders and lidars measure
     os.putenv('TEST_SUITE_DIAGNOSTICS_PATH', diagnosticsFolderPath)
+    # ensure that Python tests can access the helper library
+    os.putenv('PYTHONPATH', pythonTSLibPath + os.pathsep + os.getenv('PYTHONPATH', ''))
 
     if sys.platform == 'win32':
         webotsFullPath = os.path.join(os.path.normpath(os.environ['WEBOTS_HOME']), 'msys64', 'ucrt64', 'bin', 'webots.exe')

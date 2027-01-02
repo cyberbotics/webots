@@ -15,31 +15,13 @@
 """Test the Python lidar point cloud getters, including unavailable data and buffer decoding."""
 
 import math
-import os
 import struct
-import sys
-from controller import Robot
+from controller import Lidar
+from wbTSUtils import TestSuiteRobot
 
 TIME_STEP = 64
-TEST_NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0]
-RESULTS_FILENAME = '../../../output.txt'
 
-robot = Robot()
-emitter = robot.getDevice('ts_emitter')
-
-
-def notify(running):
-    emitter.send(f'ts {int(running)} {os.getpid()}'.encode())
-
-
-def finish(message):
-    success = message is None
-    with open(RESULTS_FILENAME, 'a') as f:
-        f.write('OK: ' + TEST_NAME + '\n' if success else 'FAILURE with ' + TEST_NAME + ': ' + message + '\n')
-    print('OK: ' + TEST_NAME if success else 'FAILURE with ' + TEST_NAME + ': ' + message)
-    notify(False)
-    robot.step(0)  # flush the final packet now, the supervisor waits for it
-    sys.exit(0 if success else 1)
+robot = TestSuiteRobot()
 
 
 def point_values(point):
@@ -54,83 +36,67 @@ def same_points(actual, expected):
     )
 
 
-def test_point_cloud():
-    lidar = robot.getDevice('lidar')
-    lidar.enable(TIME_STEP)
-    lidar.enablePointCloud()
+lidar = robot.getDevice('lidar')
+assert robot.assertTypeIs(lidar, Lidar, f'"lidar" is a {type(lidar)}, not a Lidar.')
+lidar.enable(TIME_STEP)
+lidar.enablePointCloud()
 
-    # The C API has not mapped the image data before the first step.
-    if lidar.getRangeImage() is not None:
-        finish('getRangeImage should return None before the first step.')
-    if lidar.getRangeImageArray() is not None:
-        finish('getRangeImageArray should return None before the first step.')
-    if lidar.getLayerRangeImage(0) is not None:
-        finish('getLayerRangeImage should return None before the first step.')
-    for data_type in ('list', 'buffer'):
-        if lidar.getPointCloud(data_type) is not None:
-            finish('getPointCloud should return None before the first step.')
-        if lidar.getLayerPointCloud(0, data_type) is not None:
-            finish('getLayerPointCloud should return None before the first step.')
+# The C API has not mapped the image data before the first step.
+robot.assertIsNone(lidar.getRangeImage(), 'getRangeImage should return None before the first step.')
+robot.assertIsNone(lidar.getRangeImageArray(), 'getRangeImageArray should return None before the first step.')
+robot.assertIsNone(lidar.getLayerRangeImage(0), 'getLayerRangeImage should return None before the first step.')
+for data_type in ('list', 'buffer'):
+    robot.assertIsNone(lidar.getPointCloud(data_type), 'getPointCloud should return None before the first step.')
+    robot.assertIsNone(lidar.getLayerPointCloud(0, data_type), 'getLayerPointCloud should return None before the first step.')
 
-    if robot.step(TIME_STEP) == -1:
-        raise RuntimeError('The simulation ended before the first sample.')
-    count = lidar.getNumberOfPoints()
-    width = lidar.getHorizontalResolution()
-    layers = lidar.getNumberOfLayers()
-    if count != width * layers:
-        finish('The number of points should include every layer.')
-    if len(lidar.getRangeImage()) != count:
-        finish('The range image should contain one value per point.')
+res = robot.step(TIME_STEP)
+robot.assertNotEqual(res, -1, 'The simulation ended before the first sample.')
 
-    points = lidar.getPointCloud()
-    buffer = lidar.getPointCloud(data_type='buffer')
-    if not isinstance(points, list) or len(points) != count:
-        finish('The list should contain every point.')
-    if not isinstance(buffer, bytes) or len(buffer) != 20 * count:
-        finish('The buffer should contain 20 bytes per point.')
-    values = [point_values(point) for point in points]
-    if not same_points(values, list(struct.iter_unpack('fffif', buffer))):
-        finish('List and buffer points should match.')
-    if not any(all(math.isfinite(v) for v in point[:3]) and any(v != 0 for v in point[:3]) for point in values):
-        finish('The test scene should produce a sampled, finite point.')
+count = lidar.getNumberOfPoints()
+width = lidar.getHorizontalResolution()
+layers = lidar.getNumberOfLayers()
 
-    for layer in range(layers):
-        start = layer * width
-        end = start + width
-        layer_points = lidar.getLayerPointCloud(layer)
-        layer_buffer = lidar.getLayerPointCloud(layer, data_type='buffer')
-        if not same_points([point_values(point) for point in layer_points], values[start:end]):
-            finish('Layer %d should match the corresponding full-cloud slice.' % layer)
-        if layer_buffer != buffer[20 * start:20 * end]:
-            finish('Layer %d buffers should match.' % layer)
+robot.assertEqual(count, width * layers, 'The number of points should include every layer.')
+rangeImage = lidar.getRangeImage()
+assert robot.assertIsNotNone(rangeImage, 'getRangeImage returned None.')
+robot.assertEqual(len(rangeImage), count, 'The range image should contain one value per point.')
 
-    for data_type in ('list', 'buffer'):
-        for layer in (-1, layers):
-            if lidar.getLayerPointCloud(layer, data_type) is not None:
-                finish('An invalid layer should return None.')
-    if lidar.getPointCloud(data_type='invalid') is not None:
-        finish('An invalid data_type should return None.')
-    if lidar.getLayerPointCloud(0, data_type='invalid') is not None:
-        finish('An invalid layer data_type should return None.')
+points = lidar.getPointCloud()
+buffer = lidar.getPointCloud(data_type='buffer')
+assert robot.assertTypeIs(points, list, 'The point cloud is not a list.')
+robot.assertEqual(len(points), count, 'The list should contain every point.')
+assert robot.assertTypeIs(buffer, bytes, 'The buffer is not a byte array')
+robot.assertEqual(len(buffer), 20 * count, 'The buffer should contain 20 bytes per point.')
+values = [point_values(point) for point in points]
+robot.assertTrue(same_points(values, list(struct.iter_unpack('fffif', buffer))), 'List and buffer points should match.')
+robot.assertTrue(any(all(math.isfinite(v) for v in point[:3]) and any(v != 0 for v in point[:3]) for point in values),
+                 'The test scene should produce a sampled, finite point.')
 
-    lidar.disablePointCloud()
-    for data_type in ('list', 'buffer'):
-        if lidar.getPointCloud(data_type) is not None:
-            finish('A disabled point cloud should return None.')
-        if lidar.getLayerPointCloud(0, data_type) is not None:
-            finish('A disabled layer point cloud should return None.')
-    lidar.enablePointCloud()
-    lidar.disable()
-    for data_type in ('list', 'buffer'):
-        if lidar.getPointCloud(data_type) is not None:
-            finish('A disabled lidar should have no point cloud.')
-        if lidar.getLayerPointCloud(0, data_type) is not None:
-            finish('A disabled lidar should have no layer point cloud.')
+for layer in range(layers):
+    start = layer * width
+    end = start + width
+    layer_points = lidar.getLayerPointCloud(layer)
+    layer_buffer = lidar.getLayerPointCloud(layer, data_type='buffer')
+    assert robot.assertIsNotNone(layer_points, 'getLayerPointCloud returned None.')
+    robot.assertTrue(same_points([point_values(point) for point in layer_points], values[start:end]),
+                     'Layer %d should match the corresponding full-cloud slice.' % layer)
+    robot.assertEqual(layer_buffer, buffer[20 * start:20 * end], 'Layer %d buffers should match.' % layer)
+
+for data_type in ('list', 'buffer'):
+    for layer in (-1, layers):
+        robot.assertIsNone(lidar.getLayerPointCloud(layer, data_type), 'An invalid layer should return None.')
+robot.assertIsNone(lidar.getPointCloud(data_type='invalid'), 'An invalid data_type should return None.')
+robot.assertIsNone(lidar.getLayerPointCloud(0, data_type='invalid'), 'An invalid layer data_type should return None.')
+
+lidar.disablePointCloud()
+for data_type in ('list', 'buffer'):
+    robot.assertIsNone(lidar.getPointCloud(data_type), 'A disabled point cloud should return None.')
+    robot.assertIsNone(lidar.getLayerPointCloud(0, data_type), 'A disabled layer point cloud should return None.')
+lidar.enablePointCloud()
+lidar.disable()
+for data_type in ('list', 'buffer'):
+    robot.assertIsNone(lidar.getPointCloud(data_type), 'A disabled lidar should have no point cloud.')
+    robot.assertIsNone(lidar.getLayerPointCloud(0, data_type), 'A disabled lidar should have no layer point cloud.')
 
 
-notify(True)
-try:
-    test_point_cloud()
-except Exception as error:
-    finish(str(error))
-finish(None)
+robot.sendSuccess()
