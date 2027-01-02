@@ -723,8 +723,7 @@ PROTO Nao [
       }
       DEF INERTIAL_UNIT InertialUnit {
         translation -0.008 0.006 0.029
-        rotation 1 0 0 1.5708
-        yAxis FALSE
+        rotation 1 0 0 %<= context.coordinate_system === 'ENU' ? 0 : Math.PI / 2 >%
       }
       DEF US1 Pose {
         translation 0.0537 -0.0341 0.0698
