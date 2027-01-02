@@ -41,7 +41,7 @@ namespace webots {
 from controller import Motion
 
 class Motion:
-    def __init__(self, fileName):
+    def __init__(self, filename: str):
     def __del__(self):
     def isValid(self):
     # ...
@@ -149,8 +149,8 @@ from controller import Motion
 class Motion:
     def play(self):
     def stop(self):
-    def setLoop(self, loop):
-    def setReverse(self, reverse):
+    def setLoop(self, loop: bool):
+    def setReverse(self, reverse: bool):
     # ...
 ```
 
@@ -270,10 +270,10 @@ namespace webots {
 from controller import Motion
 
 class Motion:
-    def isOver(self):
-    def getDuration(self):
-    def getTime(self):
-    def setTime(self, time):
+    def isOver(self) -> bool:
+    def getDuration(self) -> int:
+    def getTime(self) -> int:
+    def setTime(self, time: int):
     # ...
 ```
 
