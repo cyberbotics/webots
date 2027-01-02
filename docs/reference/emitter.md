@@ -113,10 +113,11 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import List, Optional, Union
 from controller import Emitter
 
 class Emitter (Device):
-    def send(self, data):
+    def send(self, message: Union[str, bytes, List[float]], length: Optional[int] = None):
     # ...
 ```
 
@@ -174,15 +175,13 @@ double array[5] = { 3.0, x, y, -1/z, -5.5 };
 wb_emitter_send(tag, array, 5 * sizeof(double));
 ```
 
-> **Note** [Python]: The `send` function sends a string.
-For sending primitive data types into this string, the *struct* module can be used.
-This module performs conversions between Python values and C structs represented as Python strings.
-Here is an example:
+> **Note** [Python]: You can pass the `bytes` returned by `struct.pack` directly to `send`.
+If you omit `length`, `send` transmits all the bytes in the message.
+In this example, the `c` format requires a single byte, so the first value is `b"a"`.
 
 > ```python
 > import struct
-> #...
-> message = struct.pack("chd","a",45,120.08)
+> message = struct.pack("chd", b"a", 45, 120.08)
 > emitter.send(message)
 > ```
 
