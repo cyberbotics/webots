@@ -11,13 +11,22 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from typing import overload
 
 import ctypes
 from .wb import wb
 
 
-def constant(name, type=int):
+@overload
+def constant(name: str) -> int: ...
+@overload
+def constant(name: str, type: type[int]) -> int: ...
+@overload
+def constant(name: str, type: type[str]) -> str: ...
+
+
+def constant(name: str, type: type[int | str] = int):
     if type == int:
         return ctypes.c_int.in_dll(wb, 'wb_' + name).value
     if type == str:
-        return ctypes.c_char_p.in_dll(wb, 'wb_' + name).value.decode()
+        return ctypes.c_char_p.in_dll(wb, 'wb_' + name).value.decode()  # type: ignore

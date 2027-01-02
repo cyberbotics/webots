@@ -21,10 +21,11 @@ import typing
 class Altimeter(Sensor):
     wb.wb_altimeter_get_value.restype = ctypes.c_double
 
-    def __init__(self, name: typing.Union[str, int], sampling_period: int = None):
-        self._enable = wb.wb_altimeter_enable
-        self._get_sampling_period = wb.wb_altimeter_get_sampling_period
+    def __init__(self, name: typing.Union[str, int], sampling_period: typing.Optional[int] = None):
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_altimeter_enable
+    _get_sampling_period = wb.wb_altimeter_get_sampling_period
 
     def getValue(self) -> float:
         return self.value

@@ -14,11 +14,12 @@
 
 from .wb import wb
 from .device import Device
-from typing import Union
+from abc import abstractmethod
+from typing import Optional, Union
 
 
 class Sensor(Device):
-    def __init__(self, name: Union[str, int], sampling_period: int = None):
+    def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
         super().__init__(name)
         if isinstance(name, str):
             self.sampling_period = int(wb.wb_robot_get_basic_time_step()) if sampling_period is None else sampling_period
@@ -41,3 +42,11 @@ class Sensor(Device):
         if p is None:
             p = 0
         self._enable(self._tag, p)
+
+    @abstractmethod
+    def _enable(self, tag: int, sampling_period: int):
+        ...
+
+    @abstractmethod
+    def _get_sampling_period(self, tag: int) -> int:
+        ...

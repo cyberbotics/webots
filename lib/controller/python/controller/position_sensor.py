@@ -16,17 +16,18 @@ import ctypes
 from .constants import constant
 from .wb import wb
 from .sensor import Sensor
-from typing import Union
+from typing import Optional, Union
 
 
 class PositionSensor(Sensor):
     ROTATIONAL = constant('ROTATIONAL')
     LINEAR = constant('LINEAR')
 
-    def __init__(self, name: Union[str, int], sampling_period: int = None):
-        self._enable = wb.wb_position_sensor_enable
-        self._get_sampling_period = wb.wb_position_sensor_get_sampling_period
+    def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_position_sensor_enable
+    _get_sampling_period = wb.wb_position_sensor_get_sampling_period
 
     wb.wb_position_sensor_get_value.restype = ctypes.c_double
 

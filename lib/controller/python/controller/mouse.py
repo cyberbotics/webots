@@ -15,7 +15,7 @@
 from .wb import wb
 import ctypes
 import struct
-from typing import Union
+from typing import Optional, Union
 
 
 class MouseState():
@@ -33,7 +33,7 @@ class MouseState():
 class Mouse():
     wb.wb_mouse_get_state_pointer.restype = ctypes.POINTER(ctypes.c_ubyte)
 
-    def __init__(self, sampling_period: int = None):
+    def __init__(self, sampling_period: Optional[int] = None):
         if sampling_period != 0:
             self.sampling_period = int(wb.wb_robot_get_basic_time_step()) if sampling_period is None else sampling_period
 

@@ -38,7 +38,14 @@ class Supervisor(Robot):
         node = Node(id=id)
         return node if node._ref else None
 
-    def getFromDevice(self, device: Device = None, *, tag: int = None) -> typing.Optional[Node]:
+    @typing.overload
+    def getFromDevice(self, device: Device) -> typing.Optional[Node]: ...
+    @typing.overload
+    def getFromDevice(self, *, tag: typing.Optional[int]): ...
+
+    def getFromDevice(
+        self, device: typing.Optional[Device] = None, *, tag: typing.Optional[int] = None
+    ) -> typing.Optional[Node]:
         # Older controllers pass an integer tag, either positionally or by name.
         if device is None:
             if tag is None:
@@ -80,7 +87,7 @@ class Supervisor(Robot):
     def worldLoad(self, filename: str):
         wb.wb_supervisor_world_load(str.encode(filename))
 
-    def worldSave(self, filename: str = None) -> bool:
+    def worldSave(self, filename: typing.Optional[str] = None) -> bool:
         return wb.wb_supervisor_world_save(str.encode(filename) if filename else None) != 0
 
     def worldReload(self):
@@ -128,7 +135,6 @@ class Supervisor(Robot):
     def simulation_mode(self, mode: int):
         return wb.wb_supervisor_simulation_set_mode(mode)
 
-
-Supervisor.SIMULATION_MODE_PAUSE = 0
-Supervisor.SIMULATION_MODE_REAL_TIME = 1
-Supervisor.SIMULATION_MODE_FAST = 2
+    SIMULATION_MODE_PAUSE = 0
+    SIMULATION_MODE_REAL_TIME = 1
+    SIMULATION_MODE_FAST = 2

@@ -26,10 +26,11 @@ class GPS(Sensor):
     wb.wb_gps_get_speed_vector.restype = ctypes.POINTER(ctypes.c_double)
     wb.wb_gps_get_values.restype = ctypes.POINTER(ctypes.c_double)
 
-    def __init__(self, name: typing.Union[str, int], sampling_period: int = None):
-        self._enable = wb.wb_gps_enable
-        self._get_sampling_period = wb.wb_gps_get_sampling_period
+    def __init__(self, name: typing.Union[str, int], sampling_period: typing.Optional[int] = None):
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_gps_enable
+    _get_sampling_period = wb.wb_gps_get_sampling_period
 
     def getCoordinateSystem(self) -> int:
         return self.coordinate_system

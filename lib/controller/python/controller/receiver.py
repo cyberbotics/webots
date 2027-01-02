@@ -17,7 +17,7 @@ import struct
 import sys
 from .wb import wb
 from .sensor import Sensor
-from typing import Union, Tuple, List
+from typing import Union, Tuple, List, Optional
 
 
 class Receiver(Sensor):
@@ -25,10 +25,11 @@ class Receiver(Sensor):
     wb.wb_receiver_get_signal_strength.restype = ctypes.c_double
     wb.wb_receiver_get_emitter_direction.restype = ctypes.POINTER(ctypes.c_double)
 
-    def __init__(self, name: Union[str, int], sampling_period: int = None):
-        self._enable = wb.wb_receiver_enable
-        self._get_sampling_period = wb.wb_receiver_get_sampling_period
+    def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_receiver_enable
+    _get_sampling_period = wb.wb_receiver_get_sampling_period
 
     def getBytes(self) -> bytes:
         return bytes(self.data[0:self.data_size])

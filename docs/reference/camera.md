@@ -792,7 +792,7 @@ from controller import Camera
 
 class Camera (Device):
     def getImage(self) -> bytes:
-    def getImageArray(self) -> list[list[list[int]]]:
+    def getImageArray(self) -> Optional[list[list[list[int]]]]:
     @staticmethod
     def imageGetRed(image: bytes, width: int, x: int, y: int) -> int:
     @staticmethod

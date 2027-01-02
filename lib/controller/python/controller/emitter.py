@@ -17,7 +17,7 @@ import sys
 from .wb import wb
 from .device import Device
 import ctypes
-from typing import Union, List
+from typing import Union, List, Optional
 
 
 class Emitter(Device):
@@ -35,7 +35,7 @@ class Emitter(Device):
     def buffer_size(self) -> int:
         return wb.wb_emitter_get_buffer_size(self._tag)
 
-    def send(self, message: Union[str, bytes, List[float]], length: int = None):
+    def send(self, message: Union[str, bytes, List[float]], length: Optional[int] = None):
         if isinstance(message, bytes):
             if length is None:
                 length = len(message)

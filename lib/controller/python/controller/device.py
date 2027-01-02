@@ -13,16 +13,17 @@
 # limitations under the License.
 
 from .wb import wb
+from abc import ABC
 import ctypes
 from typing import Union
 
 
-class Device:
+class Device(ABC):
     wb.wb_device_get_name.restype = ctypes.c_char_p
     wb.wb_device_get_model.restype = ctypes.c_char_p
 
     def __init__(self, name: Union[str, int]):
-        self._tag = name if isinstance(name, int) else wb.wb_robot_get_device(str.encode(name))
+        self._tag: int = name if isinstance(name, int) else wb.wb_robot_get_device(str.encode(name))
 
     def getName(self) -> str:
         return self.name

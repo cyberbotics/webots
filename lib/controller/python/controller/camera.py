@@ -15,7 +15,7 @@
 import ctypes
 from .sensor import Sensor
 from .wb import wb
-from typing import List, Union
+from typing import List, Optional, Union
 
 
 class CameraRecognitionObject(ctypes.Structure):
@@ -72,10 +72,11 @@ class Camera(Sensor):
     wb.wb_camera_get_min_focal_distance.restype = ctypes.c_double
     wb.wb_camera_get_near.restype = ctypes.c_double
 
-    def __init__(self, name: Union[str, int], sampling_period: int = None):
-        self._enable = wb.wb_camera_enable
-        self._get_sampling_period = wb.wb_camera_get_sampling_period
+    def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_camera_enable
+    _get_sampling_period = wb.wb_camera_get_sampling_period
 
     def getExposure(self) -> float:
         return self.exposure
@@ -95,7 +96,7 @@ class Camera(Sensor):
     def getImage(self) -> bytes:
         return self.image
 
-    def getImageArray(self) -> List[List[List[int]]]:
+    def getImageArray(self) -> Optional[List[List[List[int]]]]:
         image = self.image
         if not image:
             return None
@@ -253,7 +254,7 @@ class Camera(Sensor):
     def getRecognitionSegmentationImage(self) -> bytes:
         return self.segmentation_image
 
-    def getRecognitionSegmentationImageArray(self) -> List[List[List[int]]]:
+    def getRecognitionSegmentationImageArray(self) -> Optional[List[List[List[int]]]]:
         image = self.getRecognitionSegmentationImage()
         if not image:
             return None

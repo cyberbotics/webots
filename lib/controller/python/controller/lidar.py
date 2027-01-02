@@ -17,7 +17,7 @@ import sys
 from .sensor import Sensor
 from .lidar_point import LidarPoint
 from .wb import wb
-from typing import List, Optional, Union
+from typing import cast, List, Optional, Union
 
 
 class Lidar(Sensor):
@@ -33,10 +33,11 @@ class Lidar(Sensor):
     wb.wb_lidar_get_range_image.restype = ctypes.POINTER(ctypes.c_float)
     wb.wb_lidar_get_layer_range_image.restype = ctypes.POINTER(ctypes.c_float)
 
-    def __init__(self, name: Union[str, int], sampling_period: int = None):
-        self._enable = wb.wb_lidar_enable
-        self._get_sampling_period = wb.wb_lidar_get_sampling_period
+    def __init__(self, name: Union[str, int], sampling_period: Optional[int] = None):
         super().__init__(name, sampling_period)
+
+    _enable = wb.wb_lidar_enable
+    _get_sampling_period = wb.wb_lidar_get_sampling_period
 
     def getFov(self) -> float:
         return self.fov
@@ -79,7 +80,7 @@ class Lidar(Sensor):
 
     def getRangeImageArray(self) -> Optional[List[List[float]]]:
         array = [self.getLayerRangeImage(i) for i in range(self.number_of_layers)]
-        return None if any(layer is None for layer in array) else array
+        return None if any(layer is None for layer in array) else cast(List[List[float]], array)
 
     def getLayerRangeImage(self, layer: int) -> Optional[List[float]]:
         image = wb.wb_lidar_get_layer_range_image(self._tag, layer)

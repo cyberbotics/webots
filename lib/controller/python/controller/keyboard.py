@@ -14,7 +14,7 @@
 
 from .wb import wb
 from .constants import constant
-from typing import Union
+from typing import Optional, Union
 
 
 class Keyboard():
@@ -37,7 +37,7 @@ class Keyboard():
     CONTROL = constant('KEYBOARD_CONTROL')
     ALT = constant('KEYBOARD_ALT')
 
-    def __init__(self, sampling_period: int = None):
+    def __init__(self, sampling_period: Optional[int] = None):
         if sampling_period != 0:
             self.sampling_period = int(wb.wb_robot_get_basic_time_step()) if sampling_period is None else sampling_period
 
