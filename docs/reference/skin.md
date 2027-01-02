@@ -119,8 +119,8 @@ namespace webots {
 from controller import Skin
 
 class Skin (Device):
-    def getBoneCount(self):
-    def getBoneName(self, index):
+    def getBoneCount(self) -> int:
+    def getBoneName(self, index: int) -> str:
     # ...
 ```
 
@@ -206,13 +206,14 @@ namespace webots {
 %tab "Python"
 
 ```python
+from typing import List
 from controller import Skin
 
 class Skin (Device):
-    def getBoneOrientation(index, absolute):
-    def getBonePosition(index, absolute):
-    def setBoneOrientation(index, orientation, absolute):
-    def setBonePosition(index, position, absolute):
+    def getBoneOrientation(self, index: int, absolute: bool):
+    def getBonePosition(self, index: int, absolute: bool):
+    def setBoneOrientation(self, index: int, orientation: List[float], absolute: bool):
+    def setBonePosition(self, index: int, position: List[float], absolute: bool):
     # ...
 ```
 
